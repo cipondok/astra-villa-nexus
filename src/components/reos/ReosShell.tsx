@@ -1,6 +1,10 @@
 import { ReactNode, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Sheet, SheetContent, SheetTitle, SheetDescription } from "@/components/ui/sheet";
+import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import {
   Search, Bell, Globe, Heart, Sparkles, ChevronDown, ChevronRight,
   LayoutDashboard, Building2, TrendingUp, Banknote, Scale, Wrench,
@@ -26,7 +30,7 @@ import { formatDistanceToNow } from "date-fns";
 
 
 /* ============================================================
-   ReosShell — Shared "Bloomberg Terminal" Black/Gold layout
+   ReosShell — Shared ASTRA marketplace navigation and footer
    Provides theme tokens, sticky header, and footer used across
    the marketing surfaces (home, properties, etc.)
    ============================================================ */
@@ -37,25 +41,25 @@ export const REOS_OPEN_MENU_EVENT = "reos:open-menu";
 export const reosTokens = `
   .reos {
     /* ASTRA Villa REOS — Matte charcoal + satin champagne gold (approved emblem palette) */
-    --bg: #30343A;            /* primary background — charcoal gray */
-    --header: #2B3036;        /* header / sidebar */
-    --bg-2: #363B42;          /* secondary / section */
-    --surface: #3B4149;       /* card surface */
-    --surface-2: #424851;     /* elevated / popover */
-    --inset: #292E34;         /* inset fields */
-    --line: rgba(255,255,255,0.08);          /* dividers */
-    --line-gold: rgba(198,166,107,0.22);     /* restrained gold border */
-    --line-strong: rgba(198,166,107,0.34);   /* selected / hover border */
-    --gold: #C6A66B;          /* primary champagne */
-    --gold-2: #C6A66B;        /* gold text */
+    --bg: hsl(var(--background));            /* primary background — charcoal gray */
+    --header: hsl(var(--surface-header));        /* header / sidebar */
+    --bg-2: hsl(var(--secondary));          /* secondary / section */
+    --surface: hsl(var(--card));       /* card surface */
+    --surface-2: hsl(var(--popover));     /* elevated / popover */
+    --inset: hsl(var(--surface-inset));         /* inset fields */
+    --line: hsl(var(--border));          /* dividers */
+    --line-gold: var(--tint-gold);     /* restrained gold border */
+    --line-strong: var(--line-gold-strong);   /* selected / hover border */
+    --gold: hsl(var(--primary));          /* primary champagne */
+    --gold-2: hsl(var(--primary-strong));        /* gold text */
     --gold-hover: #B99A62;    /* secondary muted gold */
-    --gold-soft: rgba(198,166,107,0.07);
-    --text: #F5F3EE;
-    --text-2: #C2C0BA;
-    --text-3: #96999D;
+    --gold-soft: var(--tint-gold);
+    --text: hsl(var(--foreground));
+    --text-2: hsl(var(--muted-foreground));
+    --text-3: hsl(var(--muted-foreground));
     --success: #4ADE80;
     --danger: #F87171;
-    --gold-fg: #1F2328;
+    --gold-fg: hsl(var(--primary-foreground));
     --promo-gradient: linear-gradient(180deg, #363B42, #30343A);
     --promo-gradient-diag: linear-gradient(135deg, #363B42, #30343A);
     --hotspot-bg: #292E34;
@@ -70,29 +74,29 @@ export const reosTokens = `
     color: var(--text);
     background: var(--bg);
     font-family: 'Inter', 'SF Pro Display', system-ui, sans-serif;
-    letter-spacing: -0.005em;
+    letter-spacing: 0;
   }
   html:not(.dark) .reos {
     /* ASTRA Villa REOS — Warm pearl + muted champagne gold */
-    --bg: #F5F3EE;
-    --bg-2: #FCFBF8;
-    --surface: #FCFBF8;
-    --surface-2: #F8F6F1;
-    --inset: #EFEBE3;
-    --header: #FCFBF8;
-    --line: #E0DBD2;
-    --line-gold: rgba(198,166,107,0.32);
-    --line-strong: rgba(160,128,72,0.45);
-    --gold: #C6A66B;
-    --gold-2: #846A3C;        /* deeper champagne for text on pearl (AA) */
+    --bg: hsl(var(--background));
+    --bg-2: hsl(var(--secondary));
+    --surface: hsl(var(--card));
+    --surface-2: hsl(var(--popover));
+    --inset: hsl(var(--surface-inset));
+    --header: hsl(var(--surface-header));
+    --line: hsl(var(--border));
+    --line-gold: var(--tint-gold);
+    --line-strong: var(--line-gold-strong);
+    --gold: hsl(var(--primary));
+    --gold-2: hsl(var(--primary-strong));        /* deeper champagne for text on pearl (AA) */
     --gold-hover: #B99A62;
-    --gold-soft: rgba(198,166,107,0.10);
-    --text: #171614;
-    --text-2: #5F5A52;
-    --text-3: #5F5A52;
+    --gold-soft: var(--tint-gold);
+    --text: hsl(var(--foreground));
+    --text-2: hsl(var(--muted-foreground));
+    --text-3: hsl(var(--muted-foreground));
     --success: #22C55E;
     --danger: #EF4444;
-    --gold-fg: #1F2328;
+    --gold-fg: hsl(var(--primary-foreground));
     --promo-gradient: linear-gradient(180deg, #FCFBF8 0%, #F5F3EE 100%);
     --promo-gradient-diag: linear-gradient(135deg, #FCFBF8 0%, #F5F3EE 100%);
     --hotspot-bg: #FCFBF8;
@@ -115,7 +119,7 @@ export const reosTokens = `
     --on-photo-2: rgba(245,243,238,0.84);
     --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
   }
-  .reos .mk-display { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.01em; }
+  .reos .mk-display { font-family: var(--font-display); font-weight: 600; letter-spacing: 0; }
   .reos .mk-label { display:block; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.14em; color: var(--text-2); margin-bottom: 6px; }
   .reos .mk-field { width:100%; height:48px; border-radius:12px; background: var(--inset); border:1px solid var(--line); color: var(--text); font-size:15px; padding-left:12px; padding-right:12px; outline:none; transition: border-color 160ms ease; }
   .reos .mk-field.mk-has-icon { padding-left: 38px; padding-right: 44px; }
@@ -183,6 +187,7 @@ const sideNav = [
   { icon: Calendar, tKey: "shell.side.calendar", to: "/profile" },
   { icon: FileText, tKey: "shell.side.documents", to: "/documents" },
   { icon: LifeBuoy, tKey: "shell.side.support", to: "/support" },
+  { icon: Bell, tKey: "shell.notifications", to: "/notifications" },
 ];
 
 
@@ -199,7 +204,7 @@ export function ReosHeader() {
     if (p === "/") return isHome;
     return pathname === p && (!q || search.replace(/^\?/, "") === q);
   };
-  const { theme, setTheme } = useTheme();
+  const { theme, toggleTheme } = useTheme();
   const { logoUrl: headerLogo } = useBrandingLogo("headerLogo", "/astra-logo.png");
   const { data: userRoles = [] } = useUserRoles();
   const dashboardPath = resolveDashboardPath(userRoles);
@@ -266,24 +271,14 @@ export function ReosHeader() {
 
   // Mobile drawer: close on navigation, close on Escape, lock page scroll while open.
   const drawerCloseRef = useRef<HTMLButtonElement>(null);
+  const mobileMenuTriggerRef = useRef<HTMLButtonElement>(null);
   useEffect(() => { setMobileMenuOpen(false); }, [pathname]);
   useEffect(() => {
     const open = () => setMobileMenuOpen(true);
     window.addEventListener(REOS_OPEN_MENU_EVENT, open);
     return () => window.removeEventListener(REOS_OPEN_MENU_EVENT, open);
   }, []);
-  useEffect(() => {
-    if (!mobileMenuOpen) return;
-    // Class-based lock: global CSS forces body overflow with !important, so inline styles are ignored.
-    document.documentElement.classList.add("reos-scroll-lock");
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMobileMenuOpen(false); };
-    document.addEventListener("keydown", onKey);
-    requestAnimationFrame(() => drawerCloseRef.current?.focus());
-    return () => {
-      document.documentElement.classList.remove("reos-scroll-lock");
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [mobileMenuOpen]);
+
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
@@ -292,13 +287,12 @@ export function ReosHeader() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const toggleTheme = () => setTheme(theme === "dark" ? "light" : "dark");
   const runSearch = () => {
     if (!aiQuery.trim()) return navigate("/search");
     navigate(`/search?q=${encodeURIComponent(aiQuery)}`);
   };
 
-  const languages: { code: any; label: string; native: string }[] = [
+  const languages: { code: typeof language; label: string; native: string }[] = [
     { code: "en", label: "EN", native: "English" },
     { code: "id", label: "ID", native: "Bahasa Indonesia" },
     { code: "zh", label: "ZH", native: "中文" },
@@ -333,117 +327,74 @@ export function ReosHeader() {
         style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
       >
         <div
-          className="mx-auto max-w-[1600px] px-3 sm:px-4 md:px-6 h-full flex items-center gap-1.5 min-[360px]:gap-2 sm:gap-3 md:gap-6"
+          className="mx-auto max-w-[1280px] px-3 sm:px-6 h-full flex items-center gap-2 sm:gap-4 lg:gap-8"
           style={{ paddingLeft: "max(0.75rem, env(safe-area-inset-left, 0px))", paddingRight: "max(0.75rem, env(safe-area-inset-right, 0px))" }}
         >
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(true)}
-            aria-label={t("shell.openMenu")}
-            aria-haspopup="dialog"
-            aria-expanded={mobileMenuOpen}
-            aria-controls="reos-mobile-drawer"
-            className="lg:hidden order-last sm:order-none shrink-0 h-11 w-11 rounded-full sm:rounded-lg border border-[var(--line)] sm:border-transparent bg-[var(--surface)]/60 sm:bg-transparent sm:-ml-1 hover:bg-[var(--surface)] flex items-center justify-center touch-manipulation"
-          >
-            <Menu className="h-5 w-5 text-[var(--text)]" />
-          </button>
+          <Button ref={mobileMenuTriggerRef} variant="ghost" size="icon"
+            type="button" onClick={() => setMobileMenuOpen(true)}
+            aria-label={t("shell.openMenu")} aria-haspopup="dialog"
+            aria-expanded={mobileMenuOpen} aria-controls="reos-mobile-drawer"
+            className="md:hidden order-last shrink-0 rounded-lg border border-border hover:bg-muted">
+            <Menu className="h-5 w-5" aria-hidden="true" />
+          </Button>
 
           <Link to="/" aria-label="ASTRA Villa home" className="flex items-center gap-2 min-[360px]:gap-2.5 shrink-0 min-h-11 min-w-11">
-            <img src={headerLogo} alt="ASTRA Villa" className="h-8 w-8 min-[360px]:h-9 min-[360px]:w-9 rounded-full object-contain shadow-sm" />
+            <img src={headerLogo} alt="ASTRA Villa" width={40} height={40} className="h-8 w-8 sm:h-10 sm:w-10 object-contain" />
             <div className="leading-none">
               <div className="font-semibold tracking-[0.06em] min-[360px]:tracking-[0.16em] sm:tracking-[0.18em] text-[13px] min-[360px]:text-[15px] whitespace-nowrap">ASTRA<span className="reos-gold ml-1">VILLA</span></div>
-              <div className="sm:hidden text-[9px] min-[360px]:text-[10px] tracking-[0.3em] min-[360px]:tracking-[0.4em] text-[var(--text-2)] mt-1">PROPERTY</div>
-              <div className="hidden xl:block text-[9px] tracking-[0.28em] text-[var(--text-3)] mt-1">REAL ESTATE OPERATING SYSTEM</div>
+              <div className="text-[10px] tracking-[0.3em] text-[var(--text-2)] mt-1.5">PROPERTY</div>
             </div>
           </Link>
 
-          <nav aria-label={t("marketHome.nav.mainNav", "Navigasi utama")} className="flex-1 hidden lg:flex items-center justify-center min-w-0">
-            <ul className="flex items-center gap-0.5 xl:gap-1">
-              {marketNav.map((item) => {
-                const active = isMarketActive(item.to);
-                return (
-                  <li key={item.key}>
-                    <Link
-                      to={item.to}
-                      aria-current={active ? "page" : undefined}
-                      className={`mk-focus relative inline-flex items-center h-11 px-2 xl:px-3 rounded-lg text-[13.5px] whitespace-nowrap transition-colors ${active ? "text-[var(--text)] font-semibold" : "text-[var(--text-2)] hover:text-[var(--text)]"}`}
-                    >
-                      {t(`marketHome.nav.${item.key}`, item.fallback)}
-                      {active && <span aria-hidden="true" className="absolute left-2 right-2 xl:left-3 xl:right-3 bottom-1.5 h-[2px] rounded-full bg-[var(--gold)]" />}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
+          <form role="search" aria-label={t("marketHome.search.label", "Cari properti")}
+            onSubmit={e => { e.preventDefault(); runSearch(); }}
+            className="hidden xl:flex flex-1 max-w-md items-center rounded-lg border border-border bg-muted/40">
+            <Input value={aiQuery} onChange={e => setAiQuery(e.target.value)}
+              aria-label={t("marketHome.search.label", "Cari properti")}
+              placeholder={t("marketHome.search.label", "Cari properti")}
+              className="h-11 min-w-0 border-0 bg-transparent shadow-none focus-visible:ring-1" />
+            <Button type="submit" variant="ghost" size="icon" aria-label={t("nav.search", "Cari")} className="shrink-0">
+              <Search aria-hidden="true" />
+            </Button>
+          </form>
 
 
-          <div className="flex items-center gap-1 min-[360px]:gap-1.5 sm:gap-1 md:gap-2 shrink-0 ml-auto">
-            {/* Phones: search + notifications as round icon buttons (sign-in lives in the menu) */}
-            <Link to="/search" aria-label="Search" className="sm:hidden h-11 w-11 rounded-full sm:rounded-lg border border-[var(--line)] sm:border-transparent bg-[var(--surface)]/60 sm:bg-transparent flex items-center justify-center hover:bg-[var(--surface)]">
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0 ml-auto">
+            {/* Compact screens keep search, theme and menu immediately available. */}
+            <Link to="/search" aria-label="Search" className="xl:hidden h-11 w-11 rounded-lg flex items-center justify-center hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">
               <Search className="h-[18px] w-[18px] text-[var(--text)]" aria-hidden="true" />
             </Link>
-            {!user && (
-              <button
-                type="button"
-                onClick={() => { setAuthInitial("login"); setShowAuth(true); }}
-                aria-label={t("shell.notifications")}
-                className="sm:hidden h-11 w-11 rounded-full sm:rounded-lg border border-[var(--line)] sm:border-transparent bg-[var(--surface)]/60 sm:bg-transparent flex items-center justify-center hover:bg-[var(--surface)]"
-              >
-                <Bell className="h-[18px] w-[18px] text-[var(--text)]" aria-hidden="true" />
-              </button>
-            )}
-            <Link
-              to="/add-property"
-              className="mk-focus hidden md:inline-flex items-center gap-1.5 h-11 lg:h-9 px-3 rounded-lg border border-[var(--line-strong)] text-[12.5px] font-semibold whitespace-nowrap text-[var(--text)] hover:bg-[var(--gold-soft)] transition-colors"
-            >
-              <Plus className="h-3.5 w-3.5 reos-gold" aria-hidden="true" />
-              {t("marketHome.nav.postListing", "Pasang Iklan")}
-            </Link>
-            <div className="relative hidden sm:block" ref={langRef}>
-              <button
-                type="button"
-                onClick={() => { setLangOpen(o => !o); setNotifOpen(false); setProfileOpen(false); }}
-                className="mk-focus h-11 lg:h-9 px-2.5 rounded-lg inline-flex items-center gap-1.5 text-xs hover:bg-[var(--surface)] text-[var(--text-2)]"
-                aria-haspopup="menu"
-                aria-expanded={langOpen}
-                aria-label={t("shell.language")}
-              >
-                <Globe className="h-4 w-4" /> {language.toUpperCase()} <ChevronDown className="h-3 w-3" />
-              </button>
-              {langOpen && (
-                <div role="menu" className="absolute right-0 mt-2 w-56 reos-card p-1 z-50 shadow-[var(--shadow-popover)]">
-                  <div className="px-3 py-2 text-[10px] uppercase tracking-[0.22em] text-[var(--text-3)]">{t("shell.language")}</div>
-                  {languages.map(l => (
-                    <button
-                      key={l.code}
-                      type="button"
-                      onClick={() => { setLanguage(l.code); setLangOpen(false); }}
-                      className={`w-full text-left px-3 py-2 rounded-md text-[12.5px] hover:bg-[var(--surface-2)] flex items-center justify-between gap-2 ${language === l.code ? "reos-gold" : "text-[var(--text)]"}`}
-                    >
-                      <span className="flex items-center gap-2">
-                        <span className="text-[10px] font-bold w-7 text-[var(--text-2)]">{l.label}</span>
-                        <span>{l.native}</span>
-                      </span>
-                      {language === l.code && <CheckCircle2 className="h-3.5 w-3.5 reos-gold" />}
-                    </button>
-                  ))}
-                </div>
-              )}
+            <Button asChild className="hidden md:inline-flex reos-cta px-3 lg:px-4">
+              <Link to="/add-property"><Plus aria-hidden="true" />{t("marketHome.nav.postListing", "Pasang Iklan")}</Link>
+            </Button>
+            <div className="hidden sm:block" ref={langRef}>
+              <DropdownMenu open={langOpen} onOpenChange={setLangOpen}>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="px-2" aria-label={t("shell.language")}>
+                    <Globe aria-hidden="true" />{language.toUpperCase()}<ChevronDown className="size-3" aria-hidden="true" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-52 bg-popover text-popover-foreground">
+                  {languages.map(l => <DropdownMenuItem key={l.code} onSelect={() => setLanguage(l.code)} className="min-h-11 justify-between">
+                    <span>{l.native}</span>{language === l.code && <CheckCircle2 className="size-4" aria-hidden="true" />}
+                  </DropdownMenuItem>)}
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
 
-            <button
+            <Button variant="ghost"
               type="button"
               onClick={toggleTheme}
-              aria-label={t("shell.toggleTheme")}
-              className="mk-focus hidden sm:flex lg:hidden xl:flex h-11 w-11 lg:h-9 lg:w-9 rounded-lg hover:bg-[var(--surface)] items-center justify-center"
+              aria-label={t(theme === "dark" ? "shell.switchLight" : "shell.switchDark")}
+              title={t(theme === "dark" ? "shell.switchLight" : "shell.switchDark")}
+              className="mk-focus flex h-11 w-11 rounded-lg border border-border sm:border-transparent hover:bg-muted items-center justify-center"
             >
               {theme === "dark" ? <Sun className="h-4 w-4 text-[var(--text-2)]" /> : <Moon className="h-4 w-4 text-[var(--text-2)]" />}
-            </button>
+            </Button>
 
             {user && (
-              <div className="relative" ref={notifRef}>
-                <button
+              <div className="relative hidden sm:block" ref={notifRef}>
+                <Button variant="ghost"
                   type="button"
                   onClick={() => { setNotifOpen(o => !o); setLangOpen(false); setProfileOpen(false); }}
                   aria-label={t("shell.notifications")}
@@ -455,7 +406,7 @@ export function ReosHeader() {
                   {unreadCount > 0 && (
                     <span className="absolute -top-0.5 -right-0.5 sm:top-1.5 sm:right-1.5 h-4 min-w-[16px] px-1 rounded-full bg-[var(--gold)] text-[10px] text-[var(--gold-fg)] font-bold flex items-center justify-center">{unreadCount}</span>
                   )}
-                </button>
+                </Button>
                 {notifOpen && (
                   <div role="menu" className="fixed left-3 right-3 top-[calc(var(--reos-header-h)+env(safe-area-inset-top,0px)+8px)] sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-[340px] reos-card p-0 z-50 shadow-[var(--shadow-popover)] overflow-hidden">
                     <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--line)]">
@@ -474,7 +425,7 @@ export function ReosHeader() {
                             try { return formatDistanceToNow(n.timestamp, { addSuffix: false }); } catch { return ""; }
                           })();
                           return (
-                            <button
+                            <Button variant="ghost"
                               key={n.id}
                               type="button"
                               onClick={() => { markAsRead(n.id); setNotifOpen(false); navigate(to); }}
@@ -488,25 +439,25 @@ export function ReosHeader() {
                                 </div>
                                 <div className="text-[11.5px] text-[var(--text-2)] mt-0.5 line-clamp-2">{n.message}</div>
                               </div>
-                            </button>
+                            </Button>
                           );
                         })
                       )}
                     </div>
-                    <button
+                    <Button variant="ghost"
                       type="button"
                       onClick={() => { setNotifOpen(false); navigate("/notifications"); }}
                       className="w-full text-[12px] text-center py-3 reos-gold hover:bg-[var(--surface-2)] border-t border-[var(--line)]"
                     >
                       {t("shell.viewAllNotifications")}
-                    </button>
+                    </Button>
                   </div>
                 )}
               </div>
             )}
             {user && (
               <div className="relative hidden sm:block" ref={savedRef}>
-                <button
+                <Button variant="ghost"
                   type="button"
                   onClick={() => { setSavedOpen(o => !o); setLangOpen(false); setNotifOpen(false); setProfileOpen(false); }}
                   aria-label={t("shell.saved")}
@@ -518,7 +469,7 @@ export function ReosHeader() {
                   {savedCount > 0 && (
                     <span className="absolute top-1.5 right-1.5 h-4 min-w-[16px] px-1 rounded-full bg-[var(--gold)] text-[10px] text-[var(--gold-fg)] font-bold flex items-center justify-center">{savedCount}</span>
                   )}
-                </button>
+                </Button>
                 {savedOpen && (
                   <div role="menu" className="fixed left-3 right-3 top-[calc(var(--reos-header-h)+env(safe-area-inset-top,0px)+8px)] sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-[320px] reos-card p-0 z-50 shadow-[var(--shadow-popover)] overflow-hidden">
                     <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--line)]">
@@ -532,7 +483,7 @@ export function ReosHeader() {
                         </div>
                       ) : (
                         savedItems.map((s) => (
-                          <button
+                          <Button variant="ghost"
                             key={s.id}
                             type="button"
                             onClick={() => { setSavedOpen(false); navigate(`/property/${s.propertyId}`); }}
@@ -543,17 +494,17 @@ export function ReosHeader() {
                               <div className="text-[12.5px] font-medium text-[var(--text)] truncate">{t("shell.savedProperty")}</div>
                               <div className="text-[11.5px] text-[var(--text-2)] mt-0.5 line-clamp-2 font-mono">{s.propertyId.slice(0, 8)}…</div>
                             </div>
-                          </button>
+                          </Button>
                         ))
                       )}
                     </div>
-                    <button
+                    <Button variant="ghost"
                       type="button"
                       onClick={() => { setSavedOpen(false); navigate("/favorites"); }}
                       className="w-full text-[12px] text-center py-3 reos-gold hover:bg-[var(--surface-2)] border-t border-[var(--line)]"
                     >
                       {t("shell.viewAllSaved")}
-                    </button>
+                    </Button>
                   </div>
                 )}
               </div>
@@ -563,7 +514,7 @@ export function ReosHeader() {
 
             {user ? (
               <div className="relative hidden sm:block" ref={profileRef}>
-                <button
+                <Button variant="ghost"
                   type="button"
                   ref={profileTriggerRef}
                   onClick={() => setProfileOpen(o => !o)}
@@ -583,7 +534,7 @@ export function ReosHeader() {
                     {(profile?.full_name || user.email || "U").charAt(0).toUpperCase()}
                   </div>
                   <ChevronDown className="h-3 w-3 text-[var(--text-2)]" />
-                </button>
+                </Button>
                 {profileOpen && (
                   <div
                     role="menu"
@@ -608,12 +559,12 @@ export function ReosHeader() {
                       </div>
                     </div>
 
-                    <button type="button" role="menuitem" onClick={() => { setProfileOpen(false); navigate(dashboardPath); }} className="w-full text-left px-3 py-2 min-h-11 lg:min-h-0 rounded-md text-[12.5px] hover:bg-[var(--surface-2)] inline-flex items-center gap-2 text-[var(--text)]"><LayoutDashboard className="h-3.5 w-3.5" /> {t("shell.dashboard")}</button>
-                    <button type="button" role="menuitem" onClick={() => { setProfileOpen(false); navigate("/profile"); }} className="w-full text-left px-3 py-2 min-h-11 lg:min-h-0 rounded-md text-[12.5px] hover:bg-[var(--surface-2)] inline-flex items-center gap-2 text-[var(--text)]"><User className="h-3.5 w-3.5" /> {t("shell.myProfile")}</button>
-                    <button type="button" role="menuitem" onClick={() => { setProfileOpen(false); navigate("/wallet"); }} className="w-full text-left px-3 py-2 min-h-11 lg:min-h-0 rounded-md text-[12.5px] hover:bg-[var(--surface-2)] inline-flex items-center gap-2 text-[var(--text)]"><Wallet className="h-3.5 w-3.5" /> {t("shell.wallet")}</button>
-                    <button type="button" role="menuitem" onClick={() => { setProfileOpen(false); navigate("/favorites"); }} className="w-full text-left px-3 py-2 min-h-11 lg:min-h-0 rounded-md text-[12.5px] hover:bg-[var(--surface-2)] inline-flex items-center gap-2 text-[var(--text)]"><Heart className="h-3.5 w-3.5" /> {t("shell.saved")}</button>
+                    <Button variant="ghost" type="button" role="menuitem" onClick={() => { setProfileOpen(false); navigate(dashboardPath); }} className="w-full text-left px-3 py-2 min-h-11 lg:min-h-0 rounded-md text-[12.5px] hover:bg-[var(--surface-2)] inline-flex items-center gap-2 text-[var(--text)]"><LayoutDashboard className="h-3.5 w-3.5" /> {t("shell.dashboard")}</Button>
+                    <Button variant="ghost" type="button" role="menuitem" onClick={() => { setProfileOpen(false); navigate("/profile"); }} className="w-full text-left px-3 py-2 min-h-11 lg:min-h-0 rounded-md text-[12.5px] hover:bg-[var(--surface-2)] inline-flex items-center gap-2 text-[var(--text)]"><User className="h-3.5 w-3.5" /> {t("shell.myProfile")}</Button>
+                    <Button variant="ghost" type="button" role="menuitem" onClick={() => { setProfileOpen(false); navigate("/wallet"); }} className="w-full text-left px-3 py-2 min-h-11 lg:min-h-0 rounded-md text-[12.5px] hover:bg-[var(--surface-2)] inline-flex items-center gap-2 text-[var(--text)]"><Wallet className="h-3.5 w-3.5" /> {t("shell.wallet")}</Button>
+                    <Button variant="ghost" type="button" role="menuitem" onClick={() => { setProfileOpen(false); navigate("/favorites"); }} className="w-full text-left px-3 py-2 min-h-11 lg:min-h-0 rounded-md text-[12.5px] hover:bg-[var(--surface-2)] inline-flex items-center gap-2 text-[var(--text)]"><Heart className="h-3.5 w-3.5" /> {t("shell.saved")}</Button>
                     {canManage && (
-                      <button
+                      <Button variant="ghost"
                         type="button" role="menuitem"
                         aria-current={isManagementActive ? "page" : undefined}
                         onClick={() => { setProfileOpen(false); navigate("/my-properties"); }}
@@ -625,73 +576,68 @@ export function ReosHeader() {
                       >
                         <Wrench className="h-3.5 w-3.5" aria-hidden="true" /> {t("shell.tabs.management")}
                         {isManagementActive && <span className="sr-only"> (current page)</span>}
-                      </button>
+                      </Button>
                     )}
                     <div className="reos-divider my-1" />
-                    <button type="button" role="menuitem" onClick={async () => { setProfileOpen(false); await signOut(); }} className="w-full text-left px-3 py-2 min-h-11 lg:min-h-0 rounded-md text-[12.5px] hover:bg-[var(--surface-2)] text-[var(--danger)] inline-flex items-center gap-2"><LogOut className="h-3.5 w-3.5" /> {t("shell.signOut")}</button>
+                    <Button variant="ghost" type="button" role="menuitem" onClick={async () => { setProfileOpen(false); await signOut(); }} className="w-full text-left px-3 py-2 min-h-11 lg:min-h-0 rounded-md text-[12.5px] hover:bg-[var(--surface-2)] text-[var(--danger)] inline-flex items-center gap-2"><LogOut className="h-3.5 w-3.5" /> {t("shell.signOut")}</Button>
                   </div>
                 )}
               </div>
             ) : (
               <>
-                <button type="button" onClick={() => { setAuthInitial("login"); setShowAuth(true); }} className="mk-focus hidden sm:inline-flex items-center h-11 lg:h-9 px-2.5 xl:px-3.5 rounded-lg text-[12.5px] font-medium whitespace-nowrap hover:bg-[var(--surface)] text-[var(--text)] transition">{t("marketHome.nav.login", "Masuk")}</button>
-                <button type="button" onClick={() => { setAuthInitial("register"); setShowAuth(true); }} className="mk-focus hidden sm:inline-flex h-11 lg:h-9 px-3 xl:px-4 rounded-lg reos-cta text-[12.5px] whitespace-nowrap items-center gap-1.5">
+                <Button variant="ghost" type="button" onClick={() => { setAuthInitial("login"); setShowAuth(true); }} className="mk-focus hidden sm:inline-flex items-center h-11 lg:h-9 px-2.5 xl:px-3.5 rounded-lg text-[12.5px] font-medium whitespace-nowrap hover:bg-[var(--surface)] text-[var(--text)] transition">{t("marketHome.nav.login", "Masuk")}</Button>
+                <Button variant="ghost" type="button" onClick={() => { setAuthInitial("register"); setShowAuth(true); }} className="mk-focus hidden sm:inline-flex h-11 px-3 rounded-lg border border-border text-[12.5px] text-foreground whitespace-nowrap items-center gap-1.5 hover:bg-muted">
                   {t("marketHome.nav.register", "Daftar")}
-                </button>
+                </Button>
               </>
             )}
           </div>
         </div>
 
-        {!isHome && <nav aria-label="Main sections" className="hidden md:block border-t border-[var(--line)] bg-[var(--header)]">
-          <div className="mx-auto max-w-[1600px] px-6 h-[52px] flex items-center gap-6 lg:gap-8 overflow-x-auto overflow-y-hidden reos-no-scrollbar">
-            {topTabs.map(tab => {
-              const active = isActive(tab.to);
-              return (
-                <Link
-                  key={tab.tKey}
-                  to={tab.to}
-                  aria-current={active ? "page" : undefined}
-                  className={`relative inline-flex items-center gap-2 h-11 text-[13px] whitespace-nowrap transition-colors ${active ? "reos-tab-active font-medium" : "text-[var(--text-2)] hover:text-[var(--text)]"}`}
-                >
-                  <tab.icon className="h-4 w-4" /> {t(tab.tKey)}
-                </Link>
-              );
-            })}
+        <div className="hidden md:block border-t border-border bg-background/40">
+          <div className="mx-auto max-w-[1280px] px-4 sm:px-6 h-12 flex items-center justify-between gap-3">
+          <nav aria-label={t("marketHome.nav.mainNav", "Navigasi utama")} className="min-w-0">
+            <ul className="flex items-center gap-0.5 lg:gap-2">
+              {marketNav.map((item) => {
+                const active = isMarketActive(item.to);
+                return (
+                  <li key={item.key}>
+                    <Link
+                      to={item.to}
+                      aria-current={active ? "page" : undefined}
+                      className={`mk-focus relative inline-flex items-center h-11 px-2 lg:px-3 rounded-lg text-[13.5px] whitespace-nowrap transition-colors ${active ? "text-[var(--text)] font-semibold" : "text-[var(--text-2)] hover:text-[var(--text)]"}`}
+                    >
+                      {t(`marketHome.nav.${item.key}`, item.fallback)}
+                      {active && <span aria-hidden="true" className="absolute left-2 right-2 xl:left-3 xl:right-3 bottom-1.5 h-[2px] rounded-full bg-[var(--gold)]" />}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild><Button variant="ghost" className="shrink-0 text-xs gap-1.5" aria-label={t("marketHome.nav.ecosystem", "Ekosistem ASTRA")}>
+                <LayoutDashboard aria-hidden="true" />{t("marketHome.nav.ecosystem", "Ekosistem ASTRA")}<ChevronDown className="size-3" aria-hidden="true" />
+              </Button></DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-60 bg-popover text-popover-foreground">
+                {topTabs.map(tab => <DropdownMenuItem key={tab.to} asChild className="min-h-11"><Link to={tab.to}><tab.icon aria-hidden="true" />{t(tab.tKey)}</Link></DropdownMenuItem>)}
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
-        </nav>}
+        </div>
       </header>
 
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 backdrop-blur-sm lg:hidden"
-            style={{ background: "var(--scrim)" }}
-            onClick={() => setMobileMenuOpen(false)}
-          >
-            <motion.aside
-              id="reos-mobile-drawer"
-              role="dialog"
-              aria-modal="true"
-              aria-label={t("shell.openMenu")}
-              initial={{ x: "-100%" }} animate={{ x: 0 }} exit={{ x: "-100%" }}
-              transition={{ type: "spring", stiffness: 280, damping: 32 }}
-              onClick={(e) => e.stopPropagation()}
-              className="w-[86%] max-w-[340px] h-full flex flex-col border-r border-[var(--line-strong)] overscroll-contain"
-              style={{
-                background: "var(--header)",
-                paddingTop: "env(safe-area-inset-top, 0px)",
-                paddingBottom: "env(safe-area-inset-bottom, 0px)",
-                paddingLeft: "env(safe-area-inset-left, 0px)",
-              }}
-            >
+      <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+        <SheetContent side="left" id="reos-mobile-drawer" className="reos w-[88%] max-w-[360px] p-0 flex flex-col gap-0 bg-[var(--header)]"
+          onCloseAutoFocus={event => { event.preventDefault(); mobileMenuTriggerRef.current?.focus(); }}>
+          <SheetTitle className="sr-only">{t("shell.openMenu")}</SheetTitle>
+          <SheetDescription className="sr-only">{t("marketHome.nav.mainNav", "Navigasi utama")}</SheetDescription>
               <div className="flex items-center justify-between px-4 h-14 shrink-0 border-b border-[var(--line)]">
                 <Link to="/" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-2 min-h-11">
                   <img src={headerLogo} alt="" aria-hidden="true" className="h-8 w-8 rounded-full object-contain shadow-sm" />
                   <span className="font-semibold tracking-[0.18em] text-[14px]">ASTRA<span className="reos-gold ml-1">VILLA</span></span>
                 </Link>
-                <button
+                <Button variant="ghost"
                   ref={drawerCloseRef}
                   type="button"
                   onClick={() => setMobileMenuOpen(false)}
@@ -699,14 +645,14 @@ export function ReosHeader() {
                   className="h-11 w-11 -mr-2 rounded-lg hover:bg-[var(--surface)] flex items-center justify-center"
                 >
                   <X className="h-5 w-5" />
-                </button>
+                </Button>
               </div>
 
               <div className="flex-1 overflow-y-auto reos-scrollbar px-3 py-3">
                 {!user && (
                   <div className="grid grid-cols-2 gap-2 mb-3">
-                    <button type="button" onClick={() => { setMobileMenuOpen(false); setAuthInitial("login"); setShowAuth(true); }} className="h-11 rounded-lg border border-[var(--line-strong)] text-[13px] font-medium text-[var(--text)] hover:bg-[var(--surface)]">{t("marketHome.nav.login", "Masuk")}</button>
-                    <button type="button" onClick={() => { setMobileMenuOpen(false); setAuthInitial("register"); setShowAuth(true); }} className="h-11 rounded-lg reos-cta text-[13px]">{t("marketHome.nav.register", "Daftar")}</button>
+                    <Button variant="ghost" type="button" onClick={() => { setMobileMenuOpen(false); setAuthInitial("login"); setShowAuth(true); }} className="h-11 rounded-lg border border-[var(--line-strong)] text-[13px] font-medium text-[var(--text)] hover:bg-[var(--surface)]">{t("marketHome.nav.login", "Masuk")}</Button>
+                    <Button variant="ghost" type="button" onClick={() => { setMobileMenuOpen(false); setAuthInitial("register"); setShowAuth(true); }} className="h-11 rounded-lg reos-cta text-[13px]">{t("marketHome.nav.register", "Daftar")}</Button>
                   </div>
                 )}
                 {user && (
@@ -714,9 +660,9 @@ export function ReosHeader() {
                     <Link to={dashboardPath} onClick={() => setMobileMenuOpen(false)} className="h-11 rounded-lg border border-[var(--line-strong)] text-[13px] font-medium text-[var(--text)] hover:bg-[var(--surface)] inline-flex items-center justify-center gap-2">
                       <LayoutDashboard className="h-4 w-4 reos-gold" aria-hidden="true" /> Dashboard
                     </Link>
-                    <button type="button" onClick={async () => { setMobileMenuOpen(false); await signOut(); }} className="h-11 rounded-lg border border-[var(--line)] text-[13px] font-medium text-[var(--danger)] hover:bg-[var(--surface)] inline-flex items-center justify-center gap-2">
+                    <Button variant="ghost" type="button" onClick={async () => { setMobileMenuOpen(false); await signOut(); }} className="h-11 rounded-lg border border-[var(--line)] text-[13px] font-medium text-[var(--danger)] hover:bg-[var(--surface)] inline-flex items-center justify-center gap-2">
                       <LogOut className="h-4 w-4" aria-hidden="true" /> {t("shell.signOut")}
-                    </button>
+                    </Button>
                   </div>
                 )}
                 <Link
@@ -772,7 +718,7 @@ export function ReosHeader() {
                   <div className="text-[10px] uppercase tracking-[0.22em] text-[var(--text-3)] mb-2">{t("shell.language")}</div>
                   <div className="grid grid-cols-6 gap-1" role="group" aria-label={t("shell.language")}>
                     {languages.map(l => (
-                      <button
+                      <Button variant="ghost"
                         key={l.code}
                         type="button"
                         onClick={() => setLanguage(l.code)}
@@ -781,23 +727,21 @@ export function ReosHeader() {
                         className={`h-11 rounded-lg text-[11px] font-semibold border ${language === l.code ? "border-[var(--gold)] reos-gold bg-[var(--gold-soft)]" : "border-[var(--line)] text-[var(--text-2)] hover:border-[var(--line-strong)]"}`}
                       >
                         {l.label}
-                      </button>
+                      </Button>
                     ))}
                   </div>
                 </div>
-                <button
+                <Button variant="ghost"
                   type="button"
                   onClick={toggleTheme}
                   className="w-full h-11 rounded-lg border border-[var(--line)] flex items-center justify-between px-3 text-[13px] text-[var(--text)] hover:border-[var(--line-strong)]"
                 >
                   <span>{t("shell.toggleTheme")}</span>
                   {theme === "dark" ? <Sun className="h-4 w-4 text-[var(--text-2)]" /> : <Moon className="h-4 w-4 text-[var(--text-2)]" />}
-                </button>
+                </Button>
               </div>
-            </motion.aside>
-          </motion.div>
-        )}
-      </AnimatePresence>
+        </SheetContent>
+      </Sheet>
 
 
       <ReosAuthModal open={showAuth} onOpenChange={setShowAuth} initialMode={authInitial} />
@@ -855,38 +799,50 @@ export function ReosFooter() {
     },
   ];
 
+  const { theme, toggleTheme } = useTheme();
+  const links = (column: typeof columns[number]) => <ul className="space-y-0.5">
+    {column.links.map(link => <li key={link.to}><Link to={link.to}
+      className="mk-focus inline-flex min-h-11 md:min-h-9 items-center rounded text-sm text-muted-foreground hover:text-foreground transition-colors">{link.label}</Link></li>)}
+  </ul>;
   return (
-    <footer className="mt-4 border-t border-[var(--line)] bg-[var(--header)]">
-      <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 pt-10 pb-8 grid gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,3fr)]">
-        <div className="max-w-sm">
-          <Link to="/" aria-label="ASTRA Villa home" className="mk-focus inline-flex items-center gap-2.5 min-h-11 rounded-lg">
-            <img src={logoUrl} alt="" aria-hidden="true" width={36} height={36} loading="lazy" className="h-9 w-9 rounded-full object-contain" />
-            <span className="font-semibold tracking-[0.18em] text-[15px] text-[var(--text)]">ASTRA<span className="reos-gold ml-1">VILLA</span></span>
-          </Link>
-          <p className="mt-3 text-[13px] leading-relaxed text-[var(--text-2)]">
-            {t("marketHome.footer.tagline", "Marketplace properti Indonesia untuk mencari, membandingkan, dan memasang iklan rumah, villa, apartemen, tanah, dan properti komersial.")}
-          </p>
+    <footer className="border-t border-border bg-[hsl(var(--surface-footer))]">
+      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 pt-10 md:pt-14">
+        <div className="grid gap-8 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] pb-8 md:pb-10 border-b border-border">
+          <div className="max-w-lg">
+            <Link to="/" aria-label="ASTRA Villa home" className="mk-focus inline-flex min-h-11 items-center gap-3 rounded">
+              <img src={logoUrl} alt="" width={48} height={48} loading="lazy" className="size-12 object-contain" />
+              <span className="text-lg font-semibold text-foreground">ASTRA <span className="text-foreground">VILLA</span></span>
+            </Link>
+            <p className="mt-4 max-w-md text-sm leading-6 text-muted-foreground">{t("marketHome.footer.tagline", "Marketplace properti Indonesia untuk mencari, membandingkan, dan memasang iklan rumah, villa, apartemen, tanah, dan properti komersial.")}</p>
+          </div>
+          <div className="md:justify-self-end">
+            <h2 className="text-sm font-semibold text-foreground mb-2">{t("shell.contactHeading", "Kontak")}</h2>
+            <a href="mailto:cs@astravilla.com" className="mk-focus flex items-center gap-3 min-h-11 text-sm text-muted-foreground hover:text-foreground rounded"><Mail className="size-4" aria-hidden="true" />cs@astravilla.com</a>
+            <a href="tel:+6285716008080" className="mk-focus flex items-center gap-3 min-h-11 text-sm text-muted-foreground hover:text-foreground rounded"><Phone className="size-4" aria-hidden="true" />+62 857 1600 8080</a>
+            <a href="https://wa.me/6285716008080" target="_blank" rel="noopener noreferrer" className="mk-focus flex items-center gap-3 min-h-11 text-sm text-muted-foreground hover:text-foreground rounded"><MessageSquare className="size-4" aria-hidden="true" />WhatsApp</a>
+          </div>
         </div>
-        <nav aria-label="Footer" className="grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-7">
-          {columns.map((col) => (
-            <div key={col.title}>
-              <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] reos-gold mb-2.5">{col.title}</h2>
-              <ul className="space-y-0 md:space-y-1">
-                {col.links.map((l) => (
-                  <li key={l.to}>
-                    <Link to={l.to} className="mk-focus inline-flex items-center min-h-11 md:min-h-8 rounded text-[13px] text-[var(--text-2)] hover:text-[var(--text)] transition-colors">
-                      {l.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+        <nav aria-label={t("shell.footer.sections.explore", "Jelajahi")} className="hidden md:grid grid-cols-4 gap-6 py-9 lg:py-11">
+          {columns.map(column => <div key={column.title}><h2 className="text-sm font-semibold text-foreground mb-3">{column.title}</h2>{links(column)}</div>)}
         </nav>
-      </div>
-      <div className="border-t border-[var(--line)]">
-        <div className="mx-auto max-w-[1280px] px-4 sm:px-6 py-5 text-[12px] text-[var(--text-3)]">
-          © {new Date().getFullYear()} {t("shell.footer.copyright")}
+        <nav aria-label={t("shell.footer.sections.explore", "Jelajahi")} className="md:hidden py-3">
+          <Accordion type="multiple">
+            {columns.map(column => <AccordionItem key={column.title} value={column.title} className="border-border">
+              <AccordionTrigger className="min-h-12 text-sm font-semibold text-foreground hover:no-underline">{column.title}</AccordionTrigger>
+              <AccordionContent>{links(column)}</AccordionContent>
+            </AccordionItem>)}
+          </Accordion>
+        </nav>
+        <div className="border-t border-border pt-6 pb-24 md:pb-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <p className="text-xs leading-5 text-muted-foreground">© {new Date().getFullYear()} {t("shell.footer.copyright")}</p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <Link to="/privacy" className="mk-focus min-h-11 inline-flex items-center text-xs text-muted-foreground hover:text-foreground rounded">{t("shell.footer.links.privacy")}</Link>
+            <Link to="/terms" className="mk-focus min-h-11 inline-flex items-center text-xs text-muted-foreground hover:text-foreground rounded">{t("shell.footer.links.terms")}</Link>
+            <Link to="/cookie-preferences" className="mk-focus min-h-11 inline-flex items-center text-xs text-muted-foreground hover:text-foreground rounded">{t("shell.footer.links.cookieSettings")}</Link>
+            <Button variant="outline" onClick={toggleTheme} aria-label={t(theme === "dark" ? "shell.switchLight" : "shell.switchDark")} className="min-h-11 text-xs bg-transparent">
+              {theme === "dark" ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}{t(theme === "dark" ? "shell.lightMode" : "shell.darkMode")}
+            </Button>
+          </div>
         </div>
       </div>
     </footer>

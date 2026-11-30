@@ -252,6 +252,10 @@ html, body {
   .light,
   .astra-pearl-white {
     /* ── ASTRA Pearl White — warm pearl surfaces + matte champagne gold ── */
+    --surface-header: 45 33% 98.5%;
+    --surface-footer: 43 24% 92%;
+    --auth-photo-overlay: 213 11% 19%;
+    --auth-on-photo: 43 26% 95%;
     --background: 43 26% 95%;          /* #F5F3EE warm pearl */
     --foreground: 40 6% 9%;            /* warm charcoal text */
     --card: 45 33% 98.5%;              /* #FCFBF8 off-white card */
@@ -377,6 +381,7 @@ html, body {
        #30343A base · #363B42 section · #2B3036 header/sidebar · #3B4149 card
        #424851 elevated/popover · #292E34 inset · text #F5F3EE / #C2C0BA / #96999D */
     --surface-header: 213 11% 19%;
+    --surface-footer: 215 10% 24%;
     --background: 216 9% 21%;
     --foreground: 43 26% 95%;          /* #F5F3EE */
     --card: 214 11% 26%;
@@ -2662,7 +2667,8 @@ html:not(.dark) .bg-card > svg.lucide {
    ============================================================= */
 
 :root {
-  --reos-header-h: 64px;
+  --reos-brand-row-h: 72px;
+  --reos-header-h: 120px;
   --reos-bottomnav-h: 56px;
   --shadow-luxe:
     0 1px 2px hsl(40 10% 20% / 0.04),
@@ -2682,7 +2688,7 @@ html:not(.dark) .bg-card > svg.lucide {
   --gold-line: rgba(198, 166, 107, 0.22);
 }
 @media (max-width: 767px) {
-  :root { --reos-header-h: 56px; }
+  :root { --reos-brand-row-h: 56px; --reos-header-h: 56px; }
 }
 
 html { scroll-padding-top: calc(var(--reos-header-h) + 52px + 8px); }
@@ -2779,7 +2785,7 @@ html { scroll-padding-top: calc(var(--reos-header-h) + 52px + 8px); }
   border-color: var(--gold-line);
 }
 
-header.reos-shell-header > div:first-child { height: var(--reos-header-h); }
+header.reos-shell-header > div:first-child { height: var(--reos-brand-row-h); }
 
 /* Page scroll lock while the mobile drawer is open (beats the global overflow-y rule). */
 html.reos-scroll-lock,

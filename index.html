@@ -173,11 +173,11 @@ gtag("consent", "default", {
         var key = 'astra-villa-theme';
         var saved = null;
         try { saved = localStorage.getItem(key); } catch(e) {}
-        var theme = saved || 'astra-black-gold';
+        var theme = saved || 'system';
         var isDark = false;
         if (theme === 'astra-black-gold' || theme === 'dark') isDark = true;
-        else if (theme === 'system') isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        else isDark = false;
+        else if (theme === 'astra-pearl-white' || theme === 'light') isDark = false;
+        else isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
         var root = document.documentElement;
         if (isDark) {
           root.classList.add('dark', 'astra-black-gold');

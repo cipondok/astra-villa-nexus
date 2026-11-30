@@ -17,6 +17,7 @@ import { REGISTRATION_ROLE_OPTIONS, toSignupRole, toProfileType } from "@/lib/re
 import { LISTER_ROLES } from "@/lib/listerOnboarding";
 import { useTranslation } from "@/i18n/useTranslation";
 import { getPasswordError } from "@/lib/passwordPolicy";
+import { Button } from "@/components/ui/button";
 import { PasswordStrengthBar } from "@/components/auth/PasswordStrengthBar";
 
 
@@ -205,8 +206,8 @@ export function ReosAuthModal({
           key="reos-auth-overlay"
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
           transition={{ duration: 0.25 }}
-          className="fixed inset-0 z-[100000] flex items-center justify-center p-0 md:p-6"
-          style={{ background: "radial-gradient(ellipse at center, rgba(20,16,8,0.65), rgba(0,0,0,0.85))", backdropFilter: "blur(14px)" }}
+          className="fixed inset-0 z-[100000] flex items-center justify-center p-0 md:p-6 bg-background/80 backdrop-blur-sm"
+
           onClick={() => !submitting && onOpenChange(false)}
         >
           <motion.div
@@ -215,22 +216,18 @@ export function ReosAuthModal({
             exit={{ scale: 0.96, opacity: 0 }}
             transition={{ duration: 0.3, ease: [0.2, 0.7, 0.2, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full h-full md:h-[520px] md:w-[720px] md:rounded-2xl overflow-hidden flex flex-col md:flex-row"
-            style={{
-              background: "linear-gradient(180deg, rgba(18,18,20,0.94), rgba(11,11,12,0.96))",
-              border: "1px solid rgba(198,166,107,0.28)",
-              boxShadow: "0 40px 100px -24px rgba(0,0,0,0.7), 0 0 0 1px rgba(198,166,107,0.22)",
-            }}
+            className="relative w-full h-full md:h-[520px] md:w-[720px] md:rounded-lg overflow-hidden flex flex-col md:flex-row bg-popover text-popover-foreground border border-border shadow-[var(--shadow-popover)]"
+
             role="dialog" aria-modal="true" aria-label="ASTRA Villa authentication"
           >
             {/* Close */}
-            <button
+            <Button variant="ghost"
               onClick={() => !submitting && onOpenChange(false)}
               aria-label="Close authentication dialog"
-              className="absolute top-3 right-3 z-20 h-8 w-8 rounded-full bg-black/40 hover:bg-black/60 border border-white/10 flex items-center justify-center text-white/70 hover:text-white transition"
+              className="absolute top-3 right-3 z-20 h-11 w-11 rounded-full bg-muted hover:bg-muted/80 border border-border flex items-center justify-center text-muted-foreground hover:text-foreground transition"
             >
               <X className="h-4 w-4" />
-            </button>
+            </Button>
 
             {/* ===== LEFT PANEL ===== */}
             <div className="relative md:w-[44%] h-44 md:h-full overflow-hidden hidden md:block">
@@ -241,37 +238,32 @@ export function ReosAuthModal({
                 transition={{ duration: 14, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" }}
                 className="absolute inset-0 h-full w-full object-cover"
               />
-              {/* black → gold → dark emerald gradient overlay */}
-              <div className="absolute inset-0" style={{
-                background: "linear-gradient(165deg, rgba(0,0,0,0.85) 0%, rgba(20,15,5,0.7) 40%, rgba(198,166,107,0.25) 65%, rgba(6,40,30,0.85) 100%)",
-              }} />
-              <div className="absolute inset-0" style={{
-                background: "radial-gradient(circle at 30% 80%, rgba(198,166,107,0.25), transparent 55%)",
-              }} />
+              {/* Existing property photography retains a consistent readable overlay. */}
+              <div className="absolute inset-0 bg-[hsl(var(--auth-photo-overlay)/0.8)]" />
 
-              <div className="relative h-full flex flex-col justify-between p-6 text-white">
+              <div className="relative h-full flex flex-col justify-between p-6 text-[hsl(var(--auth-on-photo))]">
                 <div>
                   <div className="flex items-center gap-2">
-                    <div className="h-9 w-9 rounded-xl flex items-center justify-center font-bold text-black" style={{ background: "#C6A66B" }}>A</div>
+                    <div className="h-9 w-9 rounded-xl flex items-center justify-center font-bold text-primary-foreground" style={{ background: "hsl(var(--primary))" }}>A</div>
                     <div className="leading-tight">
                       <div className="text-[11px] tracking-[0.28em] font-semibold">ASTRA VILLA</div>
-                      <div className="text-[8px] tracking-[0.3em] text-white/60">REAL ESTATE OS</div>
+                      <div className="text-[10px] tracking-[0.3em] text-[hsl(var(--auth-on-photo)/0.85)]">REAL ESTATE OS</div>
                     </div>
                   </div>
                 </div>
 
                 <div>
-                  <div className="text-[10px] uppercase tracking-[0.25em] mb-2" style={{ color: "#C6A66B" }}>Private Investor Platform</div>
+                  <div className="text-[10px] uppercase tracking-[0.25em] mb-2" style={{ color: "hsl(var(--primary-strong))" }}>Private Investor Platform</div>
                   <h2 className="text-2xl font-semibold leading-tight">Welcome to ASTRA Villa</h2>
-                  <p className="mt-1.5 text-[12px] text-white/70 leading-relaxed">
+                  <p className="mt-1.5 text-[12px] text-[hsl(var(--auth-on-photo)/0.85)] leading-relaxed">
                     Southeast Asia's AI-Powered<br />Real Estate Operating System
                   </p>
                   <ul className="mt-5 space-y-1.5">
                     {["Property Marketplace","Investment Platform","AI Property Advisor","Property Management","Legal Services","Vendor Marketplace"].map((f, i) => (
                       <motion.li key={f}
                         initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 + i * 0.05 }}
-                        className="flex items-center gap-2 text-[11.5px] text-white/85">
-                        <Check className="h-3 w-3" style={{ color: "#C6A66B" }} /> {f}
+                        className="flex items-center gap-2 text-[11.5px] text-[hsl(var(--auth-on-photo))]">
+                        <Check className="h-3 w-3" style={{ color: "hsl(var(--primary-strong))" }} /> {f}
                       </motion.li>
                     ))}
                   </ul>
@@ -280,7 +272,7 @@ export function ReosAuthModal({
             </div>
 
             {/* ===== RIGHT PANEL ===== */}
-            <div className="relative md:w-[56%] flex-1 flex flex-col bg-transparent text-[#F5F3EE]">
+            <div className="relative md:w-[56%] flex-1 flex flex-col bg-transparent text-foreground">
               <AnimatePresence mode="wait">
                 {/* ----- LOGIN ----- */}
                 {mode === "login" && (
@@ -302,19 +294,19 @@ export function ReosAuthModal({
                           onChange={(e) => setLoginPassword(e.target.value)}
                           placeholder="••••••••"
                           className={inputCls} />
-                        <button type="button" onClick={() => setShowPw(s => !s)} aria-label={showPw ? "Hide password" : "Show password"}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9A958A] hover:text-[#F5F3EE]">
+                        <Button variant="ghost" type="button" onClick={() => setShowPw(s => !s)} aria-label={showPw ? "Hide password" : "Show password"}
+                          className="absolute right-0 top-1/2 -translate-y-1/2 min-h-11 min-w-11 text-muted-foreground hover:text-foreground">
                           {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                        </button>
+                        </Button>
                       </Field>
 
                       <div className="flex items-center justify-between text-[12px]">
-                        <label className="inline-flex items-center gap-2 cursor-pointer text-[#9A958A]">
+                        <label className="inline-flex items-center gap-2 cursor-pointer text-muted-foreground">
                           <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)}
-                            className="h-3.5 w-3.5 rounded border-white/20 bg-transparent accent-[#C6A66B]" />
+                            className="h-3.5 w-3.5 rounded border-input bg-transparent accent-primary" />
                           Remember me
                         </label>
-                        <button
+                        <Button variant="ghost"
                           type="button"
                           onClick={async () => {
                             const email = loginEmail.trim();
@@ -325,10 +317,10 @@ export function ReosAuthModal({
                             if (error) toast.error(error.message);
                             else toast.success("Password reset link sent. Check your email.");
                           }}
-                          className="hover:underline" style={{ color: "#C6A66B" }}
+                          className="text-foreground hover:underline"
                         >
                           Forgot password?
-                        </button>
+                        </Button>
                       </div>
 
                       <PrimaryButton type="submit" loading={submitting} disabled={submitting}>
@@ -343,11 +335,11 @@ export function ReosAuthModal({
                         <SocialButton disabled provider="linkedin">Continue with LinkedIn <Soon /></SocialButton>
                       </div>
 
-                      <div className="pt-3 text-center text-[12px] text-[#9A958A]">
+                      <div className="pt-3 text-center text-[12px] text-muted-foreground">
                         New to ASTRA Villa?{" "}
-                        <button type="button" onClick={() => setMode("register")} className="font-medium hover:underline" style={{ color: "#C6A66B" }}>
+                        <Button variant="ghost" type="button" onClick={() => setMode("register")} className="font-medium text-foreground hover:underline">
                           Create Account
-                        </button>
+                        </Button>
                       </div>
                     </form>
                   </motion.div>
@@ -381,21 +373,21 @@ export function ReosAuthModal({
                           {REGISTRATION_ROLE_OPTIONS.map(p => {
                             const active = reg.purpose === p.value;
                             return (
-                              <button key={p.value} type="button"
+                              <Button variant="ghost" key={p.value} type="button"
                                 role="radio" aria-checked={active}
                                 onClick={() => setReg(r => ({ ...r, purpose: p.value }))}
-                                className={`text-left rounded-xl border p-3 min-h-[44px] transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A66B]/70 ${active ? "border-[#C6A66B]" : "bg-white/[0.02] border-white/10 hover:border-[#C6A66B]/40"}`}
-                                style={active ? { borderColor: "#C6A66B", background: "rgba(198,166,107,0.08)" } : {}}
+                                className={`text-left rounded-xl border p-3 min-h-[44px] transition focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/70 ${active ? "border-primary" : "bg-muted/40 border-border hover:border-primary/40"}`}
+                                style={active ? { borderColor: "hsl(var(--primary))", background: "var(--tint-gold)" } : {}}
                               >
                                 <div className="flex items-center gap-2">
-                                  <div className={`h-7 w-7 rounded-md flex items-center justify-center ${active ? "bg-[#C6A66B] text-black" : "bg-white/5"}`}>
+                                  <div className={`h-7 w-7 rounded-md flex items-center justify-center ${active ? "bg-primary text-primary-foreground" : "bg-muted"}`}>
                                     <p.icon className="h-3.5 w-3.5" />
                                   </div>
                                   <div className="text-[12.5px] font-semibold">{p.label}</div>
-                                  {active && <Check className="ml-auto h-3.5 w-3.5" style={{ color: "#C6A66B" }} />}
+                                  {active && <Check className="ml-auto h-3.5 w-3.5" style={{ color: "hsl(var(--primary-strong))" }} />}
                                 </div>
-                                <div className="mt-1.5 text-[10.5px] text-[#9A958A] leading-snug">{p.description}</div>
-                              </button>
+                                <div className="mt-1.5 text-[10.5px] text-muted-foreground leading-snug">{p.description}</div>
+                              </Button>
                             );
                           })}
                         </div>
@@ -428,10 +420,10 @@ export function ReosAuthModal({
                           <input id="reg-pw" type={showPw ? "text" : "password"} autoComplete="new-password" value={reg.password}
                             onChange={(e) => setReg(r => ({ ...r, password: e.target.value }))}
                             placeholder="At least 10 characters" className={inputCls} />
-                          <button type="button" onClick={() => setShowPw(s => !s)} aria-label={showPw ? "Hide password" : "Show password"}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9A958A] hover:text-[#F5F3EE]">
+                          <Button variant="ghost" type="button" onClick={() => setShowPw(s => !s)} aria-label={showPw ? "Hide password" : "Show password"}
+                            className="absolute right-0 top-1/2 -translate-y-1/2 min-h-11 min-w-11 text-muted-foreground hover:text-foreground">
                             {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                          </button>
+                          </Button>
                         </Field>
                         <PasswordStrengthBar password={reg.password} showTips={false} email={reg.email} name={reg.fullName} />
                         <div className="grid grid-cols-2 gap-3">
@@ -439,14 +431,14 @@ export function ReosAuthModal({
                             <select id="reg-country" value={reg.country}
                               onChange={(e) => setReg(r => ({ ...r, country: e.target.value }))}
                               className={inputCls + " appearance-none"}>
-                              {countries.map(c => <option key={c} value={c} className="bg-[#363B42]">{c}</option>)}
+                              {countries.map(c => <option key={c} value={c} className="bg-popover">{c}</option>)}
                             </select>
                           </Field>
                           <Field id="reg-lang" label="Language" icon={Languages} error={regErr.language}>
                             <select id="reg-lang" value={reg.language}
                               onChange={(e) => setReg(r => ({ ...r, language: e.target.value }))}
                               className={inputCls + " appearance-none"}>
-                              {languages.map(l => <option key={l.v} value={l.v} className="bg-[#363B42]">{l.label}</option>)}
+                              {languages.map(l => <option key={l.v} value={l.v} className="bg-popover">{l.label}</option>)}
                             </select>
                           </Field>
                         </div>
@@ -461,22 +453,22 @@ export function ReosAuthModal({
                     {/* Step 3 — Interests */}
                     {step === 3 && (
                       <div className="mt-4 flex-1 flex flex-col">
-                        <p className="text-[12px] text-[#9A958A] mb-3">Pick what you're interested in. We'll tune your dashboard & AI insights.</p>
+                        <p className="text-[12px] text-muted-foreground mb-3">Pick what you're interested in. We'll tune your dashboard & AI insights.</p>
                         <div className="grid grid-cols-2 gap-2 flex-1 overflow-y-auto pr-1">
                           {interestOptions.map(opt => {
                             const active = reg.interests.includes(opt.v);
                             return (
-                              <button key={opt.v} type="button"
+                              <Button variant="ghost" key={opt.v} type="button"
                                 onClick={() => setReg(r => ({ ...r, interests: active ? r.interests.filter(x => x !== opt.v) : [...r.interests, opt.v] }))}
-                                className={`flex items-center gap-2 rounded-xl border p-3 transition ${active ? "border-[#C6A66B]" : "border-white/8 hover:border-[#C6A66B]/40"}`}
-                                style={active ? { background: "rgba(198,166,107,0.08)" } : {}}
+                                className={`flex items-center gap-2 rounded-xl border p-3 transition ${active ? "border-primary" : "border-border hover:border-primary/40"}`}
+                                style={active ? { background: "var(--tint-gold)" } : {}}
                               >
-                                <div className={`h-7 w-7 rounded-md flex items-center justify-center ${active ? "bg-[#C6A66B] text-black" : "bg-white/5"}`}>
+                                <div className={`h-7 w-7 rounded-md flex items-center justify-center ${active ? "bg-primary text-primary-foreground" : "bg-muted"}`}>
                                   <opt.icon className="h-3.5 w-3.5" />
                                 </div>
                                 <span className="text-[12px] font-medium">{opt.label}</span>
-                                {active && <Check className="ml-auto h-3.5 w-3.5" style={{ color: "#C6A66B" }} />}
-                              </button>
+                                {active && <Check className="ml-auto h-3.5 w-3.5" style={{ color: "hsl(var(--primary-strong))" }} />}
+                              </Button>
                             );
                           })}
                         </div>
@@ -497,15 +489,15 @@ export function ReosAuthModal({
                           initial={{ scale: 0, rotate: -15 }} animate={{ scale: 1, rotate: 0 }}
                           transition={{ type: "spring", stiffness: 200, damping: 14 }}
                           className="h-20 w-20 rounded-full flex items-center justify-center"
-                          style={{ background: "radial-gradient(circle, rgba(198,166,107,0.25), transparent 70%)" }}
+
                         >
                           <div className="h-14 w-14 rounded-full flex items-center justify-center"
-                            style={{ background: "#C6A66B" }}>
-                            <CheckCircle2 className="h-7 w-7 text-black" />
+                            style={{ background: "hsl(var(--primary))" }}>
+                            <CheckCircle2 className="h-7 w-7 text-primary-foreground" />
                           </div>
                         </motion.div>
                         <div className="mt-5 text-[20px] font-semibold">Welcome to ASTRA Villa</div>
-                        <div className="text-[12.5px] text-[#9A958A] mt-1 max-w-xs">Your Real Estate Operating System is ready.</div>
+                        <div className="text-[12.5px] text-muted-foreground mt-1 max-w-xs">Your Real Estate Operating System is ready.</div>
                         <PrimaryButton onClick={runSuccessLoader} className="mt-6 max-w-[260px]">
                           Launch Dashboard <ArrowRight className="h-4 w-4" />
                         </PrimaryButton>
@@ -520,8 +512,8 @@ export function ReosAuthModal({
                     initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                     className="flex-1 flex flex-col items-center justify-center p-6 md:p-8 text-center">
                     <div className="relative h-16 w-16">
-                      <div className="absolute inset-0 rounded-full" style={{ background: "radial-gradient(circle, rgba(198,166,107,0.35), transparent 65%)" }} />
-                      <Loader2 className="absolute inset-0 m-auto h-10 w-10 animate-spin" style={{ color: "#C6A66B" }} />
+                      <div className="absolute inset-0 rounded-full"  />
+                      <Loader2 className="absolute inset-0 m-auto h-10 w-10 animate-spin" style={{ color: "hsl(var(--primary-strong))" }} />
                     </div>
                     <div className="mt-5 text-[14px] font-semibold tracking-wide">Booting Operating System</div>
                     <ul className="mt-5 space-y-2 w-full max-w-xs">
@@ -534,14 +526,14 @@ export function ReosAuthModal({
                             className="flex items-center gap-3 text-[12.5px]">
                             <span className="h-6 w-6 rounded-full flex items-center justify-center border"
                               style={{
-                                borderColor: done ? "#C6A66B" : active ? "#C6A66B" : "rgba(255,255,255,0.1)",
-                                background: done ? "rgba(198,166,107,0.18)" : "transparent",
+                                borderColor: done || active ? "hsl(var(--primary))" : "hsl(var(--border))",
+                                background: done ? "var(--tint-gold)" : "transparent",
                               }}>
-                              {done ? <Check className="h-3 w-3" style={{ color: "#C6A66B" }} />
-                                : active ? <Loader2 className="h-3 w-3 animate-spin" style={{ color: "#C6A66B" }} />
-                                : <s.icon className="h-3 w-3 text-white/40" />}
+                              {done ? <Check className="h-3 w-3" style={{ color: "hsl(var(--primary-strong))" }} />
+                                : active ? <Loader2 className="h-3 w-3 animate-spin" style={{ color: "hsl(var(--primary-strong))" }} />
+                                : <s.icon className="h-3 w-3 text-muted-foreground" />}
                             </span>
-                            <span className={done ? "text-white/90" : active ? "text-white" : "text-white/50"}>{s.label}</span>
+                            <span className={done ? "text-foreground" : active ? "text-foreground" : "text-muted-foreground"}>{s.label}</span>
                           </motion.li>
                         );
                       })}
@@ -552,11 +544,11 @@ export function ReosAuthModal({
 
               {/* Footer */}
               {mode !== "loading" && (
-                <div className="border-t border-white/5 px-6 md:px-7 py-3 flex items-center justify-between text-[10.5px] text-[#6B6760]">
+                <div className="border-t border-border px-6 md:px-7 py-3 flex items-center justify-between text-[10.5px] text-muted-foreground">
                   <span>© {new Date().getFullYear()} ASTRA Villa</span>
                   <div className="flex items-center gap-4">
-                    <Link to="/legal-services" onClick={() => onOpenChange(false)} className="hover:text-white">Privacy</Link>
-                    <Link to="/legal-services" onClick={() => onOpenChange(false)} className="hover:text-white">Terms</Link>
+                    <Link to="/legal-services" onClick={() => onOpenChange(false)} className="hover:text-foreground">Privacy</Link>
+                    <Link to="/legal-services" onClick={() => onOpenChange(false)} className="hover:text-foreground">Terms</Link>
                   </div>
                 </div>
               )}
@@ -573,17 +565,17 @@ export function ReosAuthModal({
    Sub-components
    ============================================================ */
 const inputCls =
-  "w-full h-10 pl-9 pr-9 rounded-lg bg-white/[0.03] border border-white/8 text-[13px] text-[#F5F3EE] placeholder:text-[#6B6760] outline-none transition focus:border-[#C6A66B] focus:bg-white/[0.05] focus:ring-2 focus:ring-[#C6A66B]/30";
+  "w-full h-11 pl-9 pr-9 rounded-lg bg-muted/40 border border-border text-[13px] text-foreground placeholder:text-muted-foreground outline-none transition focus:border-primary focus:bg-muted/70 focus:ring-2 focus:ring-ring/30";
 
 function Header({ title, subtitle }: { title: string; subtitle: string }) {
   return (
     <div>
       <div className="md:hidden flex items-center gap-2 mb-4">
-        <div className="h-8 w-8 rounded-lg flex items-center justify-center font-bold text-black" style={{ background: "#C6A66B" }}>A</div>
+        <div className="h-8 w-8 rounded-lg flex items-center justify-center font-bold text-primary-foreground" style={{ background: "hsl(var(--primary))" }}>A</div>
         <span className="text-[12px] tracking-[0.25em] font-semibold">ASTRA VILLA</span>
       </div>
       <h1 className="text-[22px] font-semibold tracking-tight">{title}</h1>
-      <p className="text-[12.5px] text-[#9A958A] mt-1 leading-relaxed">{subtitle}</p>
+      <p className="text-[12.5px] text-muted-foreground mt-1 leading-relaxed">{subtitle}</p>
     </div>
   );
 }
@@ -593,42 +585,42 @@ function Field({
 }: { id: string; label: string; icon?: any; error?: string; children: React.ReactNode }) {
   return (
     <div>
-      <label htmlFor={id} className="block text-[11px] uppercase tracking-[0.18em] text-[#9A958A] mb-1.5">{label}</label>
+      <label htmlFor={id} className="block text-[11px] uppercase tracking-[0.18em] text-muted-foreground mb-1.5">{label}</label>
       <div className="relative">
-        {Icon && <Icon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#9A958A]" />}
+        {Icon && <Icon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />}
         {children}
       </div>
-      {error && <div role="alert" className="mt-1 text-[11px] text-[#F87171]">{error}</div>}
+      {error && <div role="alert" className="mt-1 text-[11px] text-destructive">{error}</div>}
     </div>
   );
 }
 
 function PrimaryButton({ children, loading, className = "", ...props }: any) {
   return (
-    <button {...props}
+    <Button variant="ghost" {...props}
       className={`relative w-full h-11 rounded-xl text-[13px] font-semibold inline-flex items-center justify-center gap-2 transition disabled:opacity-60 disabled:cursor-not-allowed ${className}`}
-      style={{ background: "#C6A66B", color: "#1F2328" }}
+      style={{ background: "hsl(var(--primary))", color: "hsl(var(--primary-foreground))" }}
     >
       {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : children}
-    </button>
+    </Button>
   );
 }
 
 function SecondaryButton({ children, ...props }: any) {
   return (
-    <button {...props}
-      className="h-11 px-4 rounded-xl text-[12.5px] inline-flex items-center justify-center gap-2 border border-white/10 bg-white/[0.02] text-[#F5F3EE] hover:bg-white/[0.05] hover:border-[#C6A66B]/40 transition">
+    <Button variant="ghost" {...props}
+      className="h-11 px-4 rounded-xl text-[12.5px] inline-flex items-center justify-center gap-2 border border-border bg-muted/40 text-foreground hover:bg-muted/70 hover:border-primary/40 transition">
       {children}
-    </button>
+    </Button>
   );
 }
 
 function Divider({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative flex items-center gap-3 my-2">
-      <div className="flex-1 h-px bg-white/8" />
-      <span className="text-[10px] uppercase tracking-[0.25em] text-[#6B6760]">{children}</span>
-      <div className="flex-1 h-px bg-white/8" />
+      <div className="flex-1 h-px bg-border" />
+      <span className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground">{children}</span>
+      <div className="flex-1 h-px bg-border" />
     </div>
   );
 }
@@ -642,13 +634,13 @@ function SocialButton({ provider, children, ...props }: any) {
     }
   }, [provider]);
   return (
-    <button {...props}
-      className="h-10 rounded-xl inline-flex items-center justify-center gap-2.5 border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] hover:border-[#C6A66B]/40 text-[12.5px] text-[#F5F3EE] transition disabled:opacity-50 disabled:cursor-not-allowed">
+    <Button variant="ghost" {...props}
+      className="h-11 rounded-lg inline-flex items-center justify-center gap-2.5 border border-border bg-muted/40 hover:bg-muted hover:border-primary/40 text-[12.5px] text-foreground transition disabled:opacity-50 disabled:cursor-not-allowed">
       {Glyph} {children}
-    </button>
+    </Button>
   );
 }
-function Soon() { return <span className="ml-2 text-[9px] tracking-[0.18em] uppercase text-[#9A958A] border border-white/10 px-1.5 py-0.5 rounded">soon</span>; }
+function Soon() { return <span className="ml-2 text-[10px] tracking-[0.18em] uppercase text-muted-foreground border border-border px-1.5 py-0.5 rounded">soon</span>; }
 function GoogleGlyph() {
   return (
     <svg viewBox="0 0 48 48" className="h-4 w-4" aria-hidden>
@@ -675,10 +667,10 @@ function Stepper({ step, total }: { step: number; total: number }) {
         return (
           <div key={n} className="flex-1 flex items-center gap-2">
             <div className="h-6 w-6 rounded-full flex items-center justify-center text-[10px] font-bold transition"
-              style={{ background: active ? "#C6A66B" : "transparent", color: active ? "#161208" : "#9A958A", border: active ? "none" : "1px solid rgba(255,255,255,0.12)" }}>
+              style={{ background: active ? "hsl(var(--primary))" : "transparent", color: active ? "hsl(var(--primary-foreground))" : "hsl(var(--muted-foreground))", border: active ? "none" : "1px solid hsl(var(--border))" }}>
               {n}
             </div>
-            {n < total && <div className="flex-1 h-px" style={{ background: step > n ? "#C6A66B" : "rgba(255,255,255,0.08)" }} />}
+            {n < total && <div className="flex-1 h-px" style={{ background: step > n ? "hsl(var(--primary))" : "hsl(var(--border))" }} />}
           </div>
         );
       })}

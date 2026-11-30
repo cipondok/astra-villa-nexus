@@ -76,6 +76,11 @@ const id: TranslationMap = {
     partnerNetwork: 'Jaringan Mitra',
   },
   shell: {
+    lightMode: 'Mode terang',
+    darkMode: 'Mode gelap',
+    switchLight: 'Gunakan mode terang',
+    switchDark: 'Gunakan mode gelap',
+    contactHeading: 'Kontak',
     addProperty: 'Tambah Properti',
     language: 'Bahasa',
     toggleTheme: 'Ubah tema',

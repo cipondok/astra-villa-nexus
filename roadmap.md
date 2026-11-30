@@ -74,3 +74,9 @@
 - [ ] Verify cross-origin property-sitemap discovery in Search Console — blocked: Google ownership/hosting access required
 - [ ] Re-measure published performance — blocked: these changes are deliberately not published
 - [ ] Review legacy private-key rows and media-bucket permissions — blocked: approved production cleanup/access decision required
+
+# Roadmap — Shared dual-mood design refresh
+- [x] Refresh the existing shared header, search actions and accessible phone menu
+- [x] Refresh the shared footer, mobile collapse and verified contact links
+- [x] Use system theme by default, persist visitor choice and synchronize theme controls
+- [x] Verify themes, responsive pages, navigation and targeted checks without publishing

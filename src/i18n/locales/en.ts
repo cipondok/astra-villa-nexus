@@ -76,6 +76,11 @@ const en: TranslationMap = {
     partnerNetwork: 'Partner Network',
   },
   shell: {
+    lightMode: 'Light mode',
+    darkMode: 'Dark mode',
+    switchLight: 'Switch to light mode',
+    switchDark: 'Switch to dark mode',
+    contactHeading: 'Contact',
     addProperty: 'Add Property',
     language: 'Language',
     toggleTheme: 'Toggle theme',
