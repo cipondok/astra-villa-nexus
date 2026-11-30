@@ -14,11 +14,9 @@ const CaptchaSettings = () => {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
-  const [showSecretKey, setShowSecretKey] = useState(false);
   const [settings, setSettings] = useState({
     captcha_enabled: true,
     recaptcha_site_key: "",
-    recaptcha_secret_key: "",
     captcha_minimum_score: 0.5,
     captcha_actions: {
       partner_network: true,
@@ -42,7 +40,6 @@ const CaptchaSettings = () => {
         .in('key', [
           'captcha_enabled',
           'recaptcha_site_key',
-          'recaptcha_secret_key',
           'captcha_minimum_score',
           'captcha_actions'
         ]);
@@ -84,7 +81,6 @@ const CaptchaSettings = () => {
       const settingsToSave = [
         { key: 'captcha_enabled', value: settings.captcha_enabled },
         { key: 'recaptcha_site_key', value: settings.recaptcha_site_key },
-        { key: 'recaptcha_secret_key', value: settings.recaptcha_secret_key },
         { key: 'captcha_minimum_score', value: settings.captcha_minimum_score.toString() },
         { key: 'captcha_actions', value: JSON.stringify(settings.captcha_actions) }
       ];
@@ -184,28 +180,7 @@ const CaptchaSettings = () => {
                 className="h-7 text-xs bg-background/50"
               />
             </div>
-            <div className="space-y-1">
-              <Label className="text-[10px] text-muted-foreground">Secret Key (Private)</Label>
-              <div className="flex gap-1">
-                <Input
-                  type={showSecretKey ? "text" : "password"}
-                  value={settings.recaptcha_secret_key}
-                  onChange={(e) => setSettings({ ...settings, recaptcha_secret_key: e.target.value })}
-                  placeholder="6LcXXXXXXXXXXXXXX"
-                  disabled={!settings.captcha_enabled}
-                  className="h-7 text-xs bg-background/50"
-                />
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setShowSecretKey(!showSecretKey)}
-                  disabled={!settings.captcha_enabled}
-                  className="h-7 w-7 p-0"
-                >
-                  {showSecretKey ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
-                </Button>
-              </div>
-            </div>
+            <p className="text-xs text-muted-foreground">Store RECAPTCHA_SECRET_KEY in Project Settings → Secrets. Private keys are never loaded into this page.</p>
           </div>
 
           <Button variant="outline" size="sm" asChild className="h-6 text-[10px] w-full">

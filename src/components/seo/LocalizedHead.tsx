@@ -1,13 +1,15 @@
+import { useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from '@/i18n/useTranslation';
 import { isPropertyDetailPath } from '@/lib/canonicalUrl';
+import { isPrivatePage, pageCanonical } from '@/lib/pageIndexing';
 
 /**
  * Maps the current pathname to a key in the `seo.*` translation namespace.
- * Falls back to `seo.home` for unknown routes.
+ * Other routes use their page-specific head or a neutral fallback.
  */
-function resolveSeoKey(pathname: string): string {
+function resolveSeoKey(pathname: string): string | null {
   const p = pathname.replace(/\/+$/, '') || '/';
 
   if (p === '/' || p === '/luxe') return 'home';
@@ -24,7 +26,7 @@ function resolveSeoKey(pathname: string): string {
   if (p.startsWith('/agents') || p.startsWith('/agent-directory')) return 'agentDirectory';
   if (p.startsWith('/location') || p === '/locations') return 'locationMap';
 
-  return 'home';
+  return null;
 }
 
 const HTML_LANG: Record<string, string> = {
@@ -55,6 +57,13 @@ const BASE_URL = 'https://astravilla.com';
 export const LocalizedHead = () => {
   const { t, language } = useTranslation();
   const location = useLocation();
+  // Retain static fallbacks for non-JS crawlers, but give Helmet sole ownership
+  // in the running app; otherwise static index/follow can contradict a private page.
+  useEffect(() => {
+    document.querySelectorAll('meta[name="description"], meta[name="robots"], meta[property^="og:"], meta[name^="twitter:"]').forEach(node => {
+      if (!node.hasAttribute('data-rh')) node.remove();
+    });
+  }, []);
 
   // Property detail pages own their head (canonical + og:url must point at
   // /property/:id, including when reached via the legacy /properties/:id URL).
@@ -64,9 +73,9 @@ export const LocalizedHead = () => {
   // Do NOT memoize — translation lookups need to re-evaluate on every render
   // so lazy-loaded locale bundles refresh the head as soon as they arrive.
   const key = resolveSeoKey(location.pathname);
-  const title = t(`seo.${key}.title`);
-  const description = t(`seo.${key}.description`);
-  const canonical = `${BASE_URL}${location.pathname === '/' ? '' : location.pathname}`;
+  const title = key ? t(`seo.${key}.title`) : `${location.pathname.split('/').filter(Boolean).join(' · ').replace(/-/g, ' ')} | ASTRA Villa`;
+  const description = key ? t(`seo.${key}.description`) : 'ASTRA Villa — marketplace properti Indonesia.';
+  const canonical = pageCanonical(location.pathname, location.search, BASE_URL);
 
   const htmlLang = HTML_LANG[language] ?? 'en';
   const ogLocale = OG_LOCALE[language] ?? 'en_US';
@@ -76,8 +85,15 @@ export const LocalizedHead = () => {
       <html lang={htmlLang} />
       <title>{title}</title>
       <meta name="description" content={description} />
+      <meta name="robots" content={isPrivatePage(location.pathname) ? "noindex, nofollow" : "index, follow"} />
       <link rel="canonical" href={canonical} />
 
+      <meta property="og:type" content="website" />
+      <meta property="og:image" content={`${BASE_URL}/icon-512.png`} />
+      <meta property="og:image:width" content="512" />
+      <meta property="og:image:height" content="512" />
+      <meta name="twitter:card" content="summary" />
+      <meta name="twitter:image" content={`${BASE_URL}/icon-512.png`} />
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
       <meta property="og:url" content={canonical} />

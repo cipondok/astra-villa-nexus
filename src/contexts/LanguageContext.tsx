@@ -33,6 +33,8 @@ const LanguageContext = createContext<LanguageContextProps | undefined>(undefine
 
 export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   const [language, setLanguageState] = useState<Language>(() => {
+    const requested = new URLSearchParams(window.location.search).get("lang");
+    if (requested && VALID_LANGS.includes(requested as Language)) return requested as Language;
     const saved = safeLocalStorage.getItem("language");
     if (saved && VALID_LANGS.includes(saved as Language)) return saved as Language;
     // Auto-detect browser language for first-time visitors

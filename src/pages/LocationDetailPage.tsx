@@ -82,13 +82,7 @@ function useNearbyAmenities(center: { lat: number; lng: number } | null) {
     enabled: !!center,
     staleTime: 30 * 60 * 1000,
     queryFn: async () => {
-      const apiKey = import.meta.env.VITE_LOVABLE_API_KEY as string | undefined;
-      const connKey = import.meta.env.VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_API_KEY as
-        | string
-        | undefined;
-      // Browser side cannot call gateway without auth; return null so we skip.
-      // Amenity counts are derived from Places API only when an edge function is wired.
-      if (!apiKey || !connKey || !center) return null;
+      // Nearby amenities remain unavailable until a server-side provider is connected.
       return null;
     },
   });

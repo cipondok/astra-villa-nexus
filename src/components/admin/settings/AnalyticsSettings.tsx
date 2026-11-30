@@ -154,17 +154,18 @@ export function AnalyticsSettings() {
 
     try {
       // Initialize GA4 with the provided ID
-      ga4.initialize(config.tracking_id);
+      const initialized = await ga4.initialize(config.tracking_id);
+      if (!initialized) throw new Error('Analytics consent is required before sending a test.');
       
       // Send a test event
-      ga4.trackEvent('test_connection', {
+      await ga4.trackEvent('test_connection', {
         test_timestamp: new Date().toISOString(),
         source: 'admin_settings',
       });
 
-      // If we get here without errors, connection is successful
+      // Dispatch is not evidence of receipt in Google Analytics.
       setConnectionStatus('success');
-      toast.success('Test event sent! Check your GA4 real-time reports.');
+      toast.info('Test event queued for Google. Confirm receipt in GA4 Realtime; delivery is not verified here.');
     } catch (error) {
       setConnectionStatus('error');
       toast.error('Failed to connect to GA4');

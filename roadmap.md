@@ -57,3 +57,11 @@
 - [ ] Signed-in click-through of the inbox — blocked: no signed-in session available here
 - [ ] Email new enquiries to cs@astravilla.com — blocked: notify.astravilla.com sender DNS not verified
 - [ ] Real owner end-to-end: sign up, admin approve, post listing, confirm live — blocked: confirmation email DNS + real listing details from owner
+
+# Roadmap — Complete website verification (2026-11-30)
+- [ ] Audit crawl files, metadata, social previews, icons and 404 behavior
+- [ ] Repair consent and accurately describe hosting/analytics/data practices
+- [ ] Review secrets, RLS, forms, email and Google integrations
+- [ ] Check responsive layouts, navigation, accessibility and images
+- [ ] Measure real visitor performance and repair proven regressions
+- [ ] Run targeted tests, lint and preview checks; document external blockers

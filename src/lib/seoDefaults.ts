@@ -10,7 +10,7 @@ export const DEFAULT_KEYWORDS =
   "property indonesia, bali villa, luxury villa, real estate indonesia, property investment, villa for sale, villa rental, apartment indonesia, property marketplace, astra villa property";
 
 export const DEFAULT_DESCRIPTION =
-  "Discover luxury villas, apartments, land, and investment properties across Indonesia with AI-powered search, virtual tours, and verified listings.";
+  "Discover luxury villas, apartments, land, and investment properties across Indonesia with property search, listing photos, and enquiries.";
 
 export const HOME_FULL_TITLE =
   "ASTRA Villa Property | Indonesian Real Estate";
@@ -19,7 +19,7 @@ export const OG_TITLE =
   "ASTRA Villa Property | Indonesia's AI-Powered Real Estate Platform";
 
 export const OG_DESCRIPTION =
-  "Buy, sell, rent, and invest in premium Indonesian properties with AI-powered search, virtual tours, and verified listings.";
+  "Buy, sell, rent, and invest in premium Indonesian properties with property search, listing photos, and enquiries.";
 
 export interface PageSeoDefault {
   /** Page title fragment — rendered as `{title} | ASTRA Villa Property` */
@@ -44,7 +44,7 @@ export const PAGE_SEO: Record<string, PageSeoDefault> = {
   buy: {
     title: "Buy Property in Indonesia",
     description:
-      "Browse verified villas, apartments, houses, and land for sale across Bali, Jakarta, and Indonesia. AI-powered search and virtual tours.",
+      "Browse villas, apartments, houses, and land for sale across Bali, Jakarta, and Indonesia. AI-powered search and virtual tours.",
     keywords:
       "buy property indonesia, villa for sale bali, house for sale jakarta, apartment for sale, land for sale indonesia",
     path: "/buy",
@@ -52,7 +52,7 @@ export const PAGE_SEO: Record<string, PageSeoDefault> = {
   rent: {
     title: "Rent Property in Indonesia",
     description:
-      "Find luxury villa rentals, monthly apartments, and long-term homes across Indonesia with verified listings and instant booking.",
+      "Find luxury villa rentals, monthly apartments, and long-term homes across Indonesia with listing details and enquiry options.",
     keywords:
       "villa rental bali, apartment rent jakarta, monthly villa, property for rent indonesia, long term rental",
     path: "/rent",
@@ -60,7 +60,7 @@ export const PAGE_SEO: Record<string, PageSeoDefault> = {
   sell: {
     title: "Sell Your Property",
     description:
-      "List your villa, apartment, or land on Indonesia's AI-powered property marketplace. Reach verified buyers and investors worldwide.",
+      "List your villa, apartment, or land on Indonesia's AI-powered property marketplace. Receive enquiries from interested buyers and renters.",
     keywords:
       "sell property indonesia, list villa, sell house bali, property listing platform",
     path: "/sell",
@@ -76,7 +76,7 @@ export const PAGE_SEO: Record<string, PageSeoDefault> = {
   investment: {
     title: "Property Investment Opportunities",
     description:
-      "Invest in fractional villas, REITs, and high-yield Indonesian properties. AI-driven ROI analytics and verified opportunities.",
+      "Explore property investment information and comparison tools. Estimates are not guaranteed returns.",
     keywords:
       "property investment indonesia, fractional villa, real estate REIT, bali property investment, ROI calculator",
     path: "/investment",

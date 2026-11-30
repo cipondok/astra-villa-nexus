@@ -2,6 +2,7 @@ import { useEffect, useCallback } from 'react';
 import { useLocation } from 'react-router-dom';
 import { ga4, PropertyViewEvent, SearchEvent, BookingEvent, PaymentEvent } from '@/services/analytics/GoogleAnalytics';
 import { supabase } from '@/integrations/supabase/client';
+import { onConsentChange } from '@/lib/consent';
 
 // Default GA4 ID - can be overridden via admin settings
 const DEFAULT_GA_ID = 'G-XXXXXXXXXX'; // Replace with actual ID when configured
@@ -25,7 +26,7 @@ export function useAnalytics() {
         
         // Only initialize if we have a valid ID (not placeholder)
         if (gaId && !gaId.includes('XXXXXX')) {
-          ga4.initialize(gaId);
+          if (await ga4.initialize(gaId)) await ga4.trackPageView(window.location.pathname);
         } else {
           console.log('[Analytics] GA4 ID not configured, tracking disabled');
         }
@@ -34,7 +35,8 @@ export function useAnalytics() {
       }
     };
 
-    initializeGA();
+    void initializeGA();
+    return onConsentChange(() => void initializeGA());
   }, []);
 
   // Track page views on route change

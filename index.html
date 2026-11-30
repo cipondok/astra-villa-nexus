@@ -2,6 +2,58 @@
 <!DOCTYPE html>
 <html lang="id">
   <head>
+    <script>
+(function () { try { if (localStorage.getItem('astra-villa-cookie-consent') === 'rejected') { ['analytics','advertising'].forEach(function(p) { var k='cookie_consent_'+p; if (localStorage.getItem(k) === null) localStorage.setItem(k, JSON.stringify({choice:'denied',at:Date.now()})); }); } } catch(e) {} })();
+window.consentAskEverywhere = false;
+window.dataLayer = window.dataLayer || [];
+function gtag() {
+  dataLayer.push(arguments);
+}
+var outsideConsentRegions = window.consentAskEverywhere === true ? "denied" : "granted";
+gtag("consent", "default", {
+  analytics_storage: outsideConsentRegions,
+  ad_storage: outsideConsentRegions,
+  ad_user_data: outsideConsentRegions,
+  ad_personalization: outsideConsentRegions,
+});
+gtag("consent", "default", {
+  analytics_storage: "denied",
+  ad_storage: "denied",
+  ad_user_data: "denied",
+  ad_personalization: "denied",
+  wait_for_update: 500,
+  region:
+    "AT,BE,BG,HR,CY,CZ,DK,EE,FI,FR,DE,GR,HU,IE,IT,LV,LT,LU,MT,NL,PL,PT,RO,SK,SI,ES,SE,IS,LI,NO,GB,CH,RE,GP,MQ,GF,YT,MF,AX,CA-QC".split(
+      ",",
+    ),
+});
+(function () {
+  var signals = {
+    analytics: ["analytics_storage"],
+    advertising: ["ad_storage", "ad_user_data", "ad_personalization"],
+  };
+  for (var purpose in signals) {
+    var choice = null;
+    try {
+      var saved = JSON.parse(localStorage.getItem("cookie_consent_" + purpose) || "null");
+      if (
+        saved &&
+        (saved.choice === "denied" || (saved.choice === "granted" && Date.now() - saved.at < 365 * 86400000))
+      ) {
+        choice = saved.choice;
+      }
+    } catch (e) {}
+    if (navigator.globalPrivacyControl === true) choice = "denied";
+    if (!choice) continue;
+    var update = {};
+    signals[purpose].forEach(function (signal) {
+      update[signal] = choice;
+    });
+    gtag("consent", "update", update);
+  }
+})();
+
+    </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0, viewport-fit=cover, user-scalable=yes" />
     <title>ASTRA Villa — Marketplace Properti Indonesia: Rumah, Villa &amp; Apartemen</title>
@@ -60,21 +112,21 @@
     <meta property="og:title" content="ASTRA Villa — Marketplace Properti Indonesia: Rumah, Villa &amp; Apartemen" />
     <meta property="og:description" content="Cari rumah, villa, apartemen, tanah, dan properti komersial dijual atau disewa di seluruh Indonesia. Bandingkan listing, simpan favorit, dan pasang iklan di ASTRA Villa." />
     <meta property="og:image" content="https://astravilla.com/icon-512.png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    <meta property="og:image:width" content="512" />
+    <meta property="og:image:height" content="512" />
     <meta property="og:site_name" content="ASTRA Villa Property" />
     <meta property="og:locale" content="id_ID" />
     <meta property="og:locale:alternate" content="en_US" />
 
     <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:card" content="summary" />
     <meta name="twitter:site" content="@astravilla" />
     <meta name="twitter:title" content="ASTRA Villa — Marketplace Properti Indonesia: Rumah, Villa &amp; Apartemen" />
     <meta name="twitter:description" content="Cari rumah, villa, apartemen, tanah, dan properti komersial dijual atau disewa di seluruh Indonesia. Bandingkan listing, simpan favorit, dan pasang iklan di ASTRA Villa." />
     <meta name="twitter:image" content="https://astravilla.com/icon-512.png" />
 
     <!-- Canonical -->
-    <link rel="canonical" href="https://astravilla.com" />
+    <!-- Each route owns its canonical through Helmet. -->
 
     <!-- Google Analytics 4 - Loaded dynamically via GoogleAnalytics.ts -->
 
@@ -96,20 +148,6 @@
         "availableLanguage": ["Indonesian", "English"]
       },
       "sameAs": ["https://twitter.com/astravilla"]
-    }
-    </script>
-
-    <!-- JSON-LD: RealEstateAgent -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "RealEstateAgent",
-      "name": "ASTRA Villa Property",
-      "url": "https://astravilla.com",
-      "image": "https://astravilla.com/icon-512.png",
-      "areaServed": "Indonesia",
-      "priceRange": "$$$",
-      "knowsAbout": ["Luxury Villas", "Apartments", "Land", "Property Investment", "Real Estate Indonesia"]
     }
     </script>
 

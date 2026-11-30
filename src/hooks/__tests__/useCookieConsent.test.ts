@@ -1,54 +1,39 @@
-import { describe, it, expect, beforeEach } from 'vitest';
-import { renderHook, act } from '@testing-library/react';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { renderHook, act, waitFor } from '@testing-library/react';
 import { useCookieConsent } from '../useCookieConsent';
-
-const KEY = 'astra-villa-cookie-consent';
+import { saveChoices, readChoice } from '@/lib/consent';
 
 describe('useCookieConsent', () => {
-  beforeEach(() => localStorage.clear());
-
-  it('shows banner when no consent stored', () => {
-    const { result } = renderHook(() => useCookieConsent());
-    expect(result.current.showBanner).toBe(true);
-    expect(result.current.hasConsented).toBeNull();
+  beforeEach(() => {
+    localStorage.clear();
+    (window as unknown as { consentAskEverywhere: boolean }).consentAskEverywhere = true;
+    Object.defineProperty(navigator, 'globalPrivacyControl', { configurable: true, value: false });
   });
-
-  it('hides banner when previously accepted', () => {
-    localStorage.setItem(KEY, 'accepted');
+  it('asks when there is no answer and never auto-accepts', async () => {
     const { result } = renderHook(() => useCookieConsent());
-    expect(result.current.showBanner).toBe(false);
-    expect(result.current.hasConsented).toBe(true);
+    await waitFor(() => expect(result.current.showBanner).toBe(true));
+    expect(readChoice('analytics')).toBeNull();
   });
-
-  it('hides banner when previously rejected', () => {
-    localStorage.setItem(KEY, 'rejected');
-    const { result } = renderHook(() => useCookieConsent());
-    expect(result.current.showBanner).toBe(false);
-    expect(result.current.hasConsented).toBe(false);
-  });
-
-  it('acceptCookies sets consent and hides banner', () => {
+  it('persists an explicit acceptance', async () => {
     const { result } = renderHook(() => useCookieConsent());
     act(() => result.current.acceptCookies());
-    expect(result.current.hasConsented).toBe(true);
+    await waitFor(() => expect(result.current.hasConsented).toBe(true));
+    expect(readChoice('analytics')).toBe('granted');
     expect(result.current.showBanner).toBe(false);
-    expect(localStorage.getItem(KEY)).toBe('accepted');
   });
-
-  it('rejectCookies sets consent false and hides banner', () => {
+  it('persists rejection and keeps it when preferences are reopened', async () => {
+    saveChoices({ analytics: 'denied' });
     const { result } = renderHook(() => useCookieConsent());
-    act(() => result.current.rejectCookies());
-    expect(result.current.hasConsented).toBe(false);
-    expect(result.current.showBanner).toBe(false);
-    expect(localStorage.getItem(KEY)).toBe('rejected');
-  });
-
-  it('resetConsent clears storage and shows banner', () => {
-    localStorage.setItem(KEY, 'accepted');
-    const { result } = renderHook(() => useCookieConsent());
+    await waitFor(() => expect(result.current.showBanner).toBe(false));
     act(() => result.current.resetConsent());
-    expect(result.current.hasConsented).toBeNull();
     expect(result.current.showBanner).toBe(true);
-    expect(localStorage.getItem(KEY)).toBeNull();
+    expect(readChoice('analytics')).toBe('denied');
+  });
+  it('Global Privacy Control overrides prior acceptance', async () => {
+    saveChoices({ analytics: 'granted' });
+    Object.defineProperty(navigator, 'globalPrivacyControl', { configurable: true, value: true });
+    const { result } = renderHook(() => useCookieConsent());
+    await waitFor(() => expect(result.current.hasConsented).toBe(false));
+    expect(result.current.showBanner).toBe(false);
   });
 });

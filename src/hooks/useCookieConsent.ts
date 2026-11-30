@@ -1,76 +1,36 @@
 import { useState, useEffect, useCallback } from 'react';
-
-const COOKIE_CONSENT_KEY = 'astra-villa-cookie-consent';
+import { needsAnswer, onConsentChange, readChoice, saveChoices } from '@/lib/consent';
 
 export const useCookieConsent = () => {
   const [hasConsented, setHasConsented] = useState<boolean | null>(() => {
-    // Initialize from localStorage synchronously to prevent flash
-    if (typeof window !== 'undefined') {
-      const consent = localStorage.getItem(COOKIE_CONSENT_KEY);
-      if (consent === 'accepted') return true;
-      if (consent === 'rejected') return false;
-    }
-    return null;
+    const answer = readChoice('analytics');
+    return answer === null ? null : answer === 'granted';
   });
-  
-  const [showBanner, setShowBanner] = useState(() => {
-    // Only show banner if no consent recorded
-    if (typeof window !== 'undefined') {
-      const consent = localStorage.getItem(COOKIE_CONSENT_KEY);
-      return consent !== 'accepted' && consent !== 'rejected';
-    }
-    return false;
-  });
-
-  // Double-check on mount
+  const [showBanner, setShowBanner] = useState(false);
   useEffect(() => {
-    const consent = localStorage.getItem(COOKIE_CONSENT_KEY);
-    if (consent === 'accepted') {
-      setHasConsented(true);
-      setShowBanner(false);
-    } else if (consent === 'rejected') {
-      setHasConsented(false);
-      setShowBanner(false);
-    } else {
-      setShowBanner(true);
-    }
+    let active = true;
+    const sync = async () => {
+      const show = await needsAnswer(['analytics']);
+      if (!active) return;
+      const answer = readChoice('analytics');
+      setHasConsented(answer === null ? null : answer === 'granted');
+      setShowBanner(show);
+    };
+    void sync();
+    const off = onConsentChange(() => void sync());
+    return () => { active = false; off(); };
   }, []);
-
   const acceptCookies = useCallback(() => {
-    try {
-      localStorage.setItem(COOKIE_CONSENT_KEY, 'accepted');
-      setHasConsented(true);
-      setShowBanner(false);
-    } catch (error) {
-      console.error('Failed to save cookie consent:', error);
-    }
+    saveChoices({ analytics: 'granted' });
+    setHasConsented(readChoice('analytics') === 'granted');
+    setShowBanner(false);
   }, []);
-
   const rejectCookies = useCallback(() => {
-    try {
-      localStorage.setItem(COOKIE_CONSENT_KEY, 'rejected');
-      setHasConsented(false);
-      setShowBanner(false);
-    } catch (error) {
-      console.error('Failed to save cookie rejection:', error);
-    }
+    saveChoices({ analytics: 'denied' });
+    setHasConsented(false);
+    setShowBanner(false);
   }, []);
-
-  const resetConsent = useCallback(() => {
-    try {
-      localStorage.removeItem(COOKIE_CONSENT_KEY);
-      setHasConsented(null);
-      setShowBanner(true);
-    } catch (error) {
-      console.error('Failed to reset cookie consent:', error);
-    }
-  }, []);
-
-  return {
-    hasConsented,
-    showBanner,
-    acceptCookies,
-    rejectCookies,
-    resetConsent,
-  };
+  // Reopen without deleting a visitor's existing refusal.
+  const resetConsent = useCallback(() => setShowBanner(true), []);
+  return { hasConsented, showBanner, acceptCookies, rejectCookies, resetConsent };
 };

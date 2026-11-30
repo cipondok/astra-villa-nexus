@@ -1,9 +1,10 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AlertTriangle, Home, RefreshCw } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { SEOHead } from "@/components/SEOHead";
 
 interface ErrorPageProps {
   errorType?: string;
@@ -16,7 +17,6 @@ const ErrorPage = ({
   title = "Page Not Found",
   description = "The page you're looking for doesn't exist."
 }: ErrorPageProps) => {
-  const [countdown, setCountdown] = useState(10);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -43,20 +43,6 @@ const ErrorPage = ({
     logError();
   }, [errorType, location]);
 
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCountdown((prev) => {
-        if (prev <= 1) {
-          navigate('/');
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, [navigate]);
-
   const handleHomeRedirect = () => {
     navigate('/');
   };
@@ -66,14 +52,15 @@ const ErrorPage = ({
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background p-4">
+    <div className="min-h-dvh flex items-center justify-center bg-background p-4">
+      <SEOHead fullTitle={`${title} | ASTRA Villa`} description={description} noIndex />
       <Card className="max-w-md w-full text-center">
         <CardHeader>
           <div className="mx-auto mb-4 w-16 h-16 rounded-full bg-destructive/10 flex items-center justify-center">
             <AlertTriangle className="w-8 h-8 text-destructive" />
           </div>
-          <CardTitle className="text-2xl font-bold">{title}</CardTitle>
-          <div className="text-6xl font-bold text-primary opacity-50 mb-2">
+          <h1 className="text-2xl font-bold">{title}</h1>
+          <div className="text-6xl font-bold text-primary mb-2">
             {errorType}
           </div>
         </CardHeader>
@@ -82,15 +69,6 @@ const ErrorPage = ({
             {description}
           </p>
           
-          <div className="bg-muted/50 rounded-lg p-4">
-            <p className="text-sm text-muted-foreground mb-2">
-              Redirecting to home page in:
-            </p>
-            <div className="text-3xl font-bold text-primary">
-              {countdown}s
-            </div>
-          </div>
-
           <div className="flex gap-3 justify-center">
             <Button 
               onClick={handleHomeRedirect}
@@ -112,10 +90,7 @@ const ErrorPage = ({
             )}
           </div>
 
-          <div className="text-xs text-muted-foreground pt-4 border-t">
-            <p>Error ID: {Date.now()}</p>
-            <p>Time: {new Date().toLocaleString()}</p>
-          </div>
+          <Button variant="outline" onClick={() => navigate("/properties")}>Browse properties</Button>
         </CardContent>
       </Card>
     </div>

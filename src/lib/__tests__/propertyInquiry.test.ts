@@ -21,6 +21,12 @@ describe('listing enquiries', () => {
     expect(row.property_id).toBe('p1');
   });
 
+  it('drops an oversized phone even when a valid email is supplied', () => {
+    const row = buildInquiryRow({ kind: 'message', propertyId: 'p1', userId: null, ...base, email: ' BUDI@EXAMPLE.COM ', phone: '1'.repeat(16) });
+    expect(row.contact_phone).toBeNull();
+    expect(row.contact_email).toBe('budi@example.com');
+  });
+
   it('marks visit requests as viewings', () => {
     expect(buildInquiryRow({ kind: 'visit', propertyId: 'p1', userId: 'u1', ...base, phone: '08123456789' }).inquiry_type).toBe('property_viewing');
   });

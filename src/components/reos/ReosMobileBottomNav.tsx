@@ -33,7 +33,7 @@ export default function ReosMobileBottomNav() {
     "relative flex-1 flex flex-col items-center gap-0.5 min-h-11 text-[10px] font-medium tracking-wide touch-manipulation select-none";
   const itemClass = `${baseClass} justify-center`;
   const color = (active: boolean) => ({
-    color: active ? "var(--gold-2, hsl(var(--primary)))" : "var(--text-2, hsl(var(--muted-foreground)))",
+    color: active ? "var(--text, hsl(var(--foreground)))" : "var(--text-2, hsl(var(--muted-foreground)))",
   });
   const Indicator = () => (
     <span

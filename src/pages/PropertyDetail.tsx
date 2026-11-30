@@ -8,6 +8,8 @@ import {
   MessageCircle, Phone, Box, Compass, ShieldCheck, Wind, Images,
   Send, Bell, CalendarClock, ChevronDown, Play, Camera, Map as MapIcon,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogClose } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useAIPropertyValuation } from "@/hooks/useAIPropertyValuation";
 import { useFavorites } from "@/hooks/useFavorites";
@@ -106,9 +108,10 @@ const PropertyDetail = () => {
 
   const { data: property, isLoading, error } = useQuery({
     queryKey: ["luxe-property", idOrSlug],
-    queryFn: () => fetchProperty(idOrSlug!),
+    queryFn: () => { if (!idOrSlug) throw new Error("Missing listing address"); return fetchProperty(idOrSlug); },
     enabled: !!idOrSlug,
     staleTime: 5 * 60_000,
+    retry: (count, queryError) => !(typeof queryError === "object" && queryError && "code" in queryError && queryError.code === "PGRST116") && count < 1,
   });
   const id = property?.id;
 
@@ -140,12 +143,6 @@ const PropertyDetail = () => {
   const [fullscreen, setFullscreen] = useState(false);
   const next = useCallback(() => setIdx(i => (i + 1) % Math.max(1, images.length)), [images.length]);
   const prev = useCallback(() => setIdx(i => (i - 1 + Math.max(1, images.length)) % Math.max(1, images.length)), [images.length]);
-
-  useEffect(() => {
-    if (!fullscreen || images.length < 2) return;
-    const t = window.setInterval(next, 6500);
-    return () => window.clearInterval(t);
-  }, [fullscreen, next, images.length]);
 
   useEffect(() => {
     if (!fullscreen) return;
@@ -386,6 +383,7 @@ const PropertyDetail = () => {
   if (isLoading) {
     return (
       <LuxeLayout>
+        <SEOHead fullTitle="Loading listing | ASTRA Villa" description="Checking listing availability." noIndex />
         <section className="px-4 md:px-8 pt-24 md:pt-28" aria-busy="true" aria-live="polite">
           <div className="max-w-[1440px] mx-auto">
             <div className="relative overflow-hidden rounded-[28px] md:rounded-[36px] border border-luxe bg-luxe-surface shadow-[0_30px_80px_-30px_rgba(9,9,9,0.35)]">
@@ -435,6 +433,7 @@ const PropertyDetail = () => {
   if (error || !property) {
     return (
       <LuxeLayout>
+        <SEOHead fullTitle="Listing unavailable | ASTRA Villa" description="This listing is unavailable. Browse current property listings on ASTRA Villa." noIndex />
         <LuxeSection pad="lg">
           <div className="text-center">
             <h1 className="font-serif-l text-4xl">Villa not found</h1>
@@ -461,12 +460,12 @@ const PropertyDetail = () => {
   const isLive = isPubliclyVisible(property as Parameters<typeof isPubliclyVisible>[0], true);
   const indexable = isLive && !isDemo;
   const reviewInfo = getReviewInfo(property as Parameters<typeof getReviewInfo>[0]);
-  const loc = [property.district, property.city, property.province].filter(Boolean).join(", ") || property.location || "Bali, Indonesia";
+  const loc = [property.district, property.city, property.province].filter(Boolean).join(", ") || property.location || "Location not provided";
 
 
   // Only amenities the lister actually entered — never a made-up default list.
   const amenities: string[] = Array.isArray(property.property_features?.amenities)
-    ? (property.property_features!.amenities as unknown[]).filter((a): a is string => typeof a === "string" && a.trim() !== "")
+    ? (property.property_features?.amenities as unknown[]).filter((a): a is string => typeof a === "string" && a.trim() !== "")
     : [];
 
   /* ------------------------------------------------------------- */
@@ -1210,42 +1209,35 @@ const PropertyDetail = () => {
 
               <div className="mt-6 pt-5 border-t border-luxe flex items-center gap-2 text-[11px] text-luxe-mut">
                 <ShieldCheck className="h-3.5 w-3.5 text-[var(--luxe-emerald)]" />
-                {isDemo ? "Demo listing · not available to buy or rent" : "Verified listing · Escrow-protected"}
+                {isDemo ? "Demo listing · not available to buy or rent" : "Listing reviewed · Independent due diligence recommended"}
               </div>
               </div>
             </div>
 
 
             <p className="mt-4 text-center text-luxe-mut text-[9px] uppercase tracking-[0.3em] font-semibold">
-              {isDemo ? "Sample listing for demonstration" : "Verified by ASTRA Realty Group"}
+              {isDemo ? "Sample listing for demonstration" : "Listing review is not legal or document verification"}
             </p>
           </aside>
         </div>
       </LuxeSection>
 
       {/* ============ FULLSCREEN GALLERY ============ */}
-      {fullscreen && (
-        <div className="fixed inset-0 z-[120] bg-black">
-          <img src={hero} alt="" className="h-full w-full object-contain" />
-          <button onClick={() => setFullscreen(false)}
-                  className="absolute top-6 right-6 luxe-ghost-btn rounded-full p-3 z-10">
-            <X className="h-5 w-5" />
-          </button>
-          {images.length > 1 && (
-            <>
-              <button onClick={prev} className="absolute left-6 top-1/2 -translate-y-1/2 luxe-ghost-btn rounded-full p-3">
-                <ChevronLeft className="h-5 w-5" />
-              </button>
-              <button onClick={next} className="absolute right-6 top-1/2 -translate-y-1/2 luxe-ghost-btn rounded-full p-3">
-                <ChevronRight className="h-5 w-5" />
-              </button>
-              <div className="absolute bottom-6 inset-x-0 text-center font-mono-l text-[11px] text-luxe-mut">
-                {String(idx + 1).padStart(2, "0")} / {String(images.length).padStart(2, "0")}
-              </div>
-            </>
-          )}
-        </div>
-      )}
+      <Dialog open={fullscreen} onOpenChange={setFullscreen}>
+        <DialogContent autoClose={false} hideCloseButton className="w-screen max-w-none md:max-w-none h-dvh rounded-none border-0 p-4 bg-background">
+          <DialogTitle className="sr-only">{property.title} — photos</DialogTitle>
+          <DialogDescription className="sr-only">Property photo gallery</DialogDescription>
+          <div className="relative h-full min-h-0">
+            <img src={hero} alt={buildImageAlt(property, idx)} className="h-full w-full object-contain" />
+            <DialogClose asChild><Button variant="outline" size="icon" aria-label="Close gallery" className="absolute top-2 right-2 min-h-11 min-w-11"><X aria-hidden="true" className="size-5" /></Button></DialogClose>
+            {images.length > 1 && <>
+              <Button variant="outline" size="icon" aria-label="Previous photo" onClick={prev} className="absolute left-2 top-1/2 min-h-11 min-w-11"><ChevronLeft aria-hidden="true" className="size-5" /></Button>
+              <Button variant="outline" size="icon" aria-label="Next photo" onClick={next} className="absolute right-2 top-1/2 min-h-11 min-w-11"><ChevronRight aria-hidden="true" className="size-5" /></Button>
+              <p aria-live="polite" className="absolute bottom-2 inset-x-0 text-center text-sm text-foreground">{idx + 1} / {images.length}</p>
+            </>}
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <PropertyShareSheet
         open={shareOpen}
@@ -1340,6 +1332,7 @@ function GalleryImg({
         alt={alt}
         loading={eager ? "eager" : "lazy"}
         decoding="async"
+        {...(eager ? { fetchpriority: "high" } : {})}
         onLoad={() => setLoaded(true)}
         onError={() => setLoaded(true)}
         className={cn(

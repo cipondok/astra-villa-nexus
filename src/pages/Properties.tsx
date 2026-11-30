@@ -18,9 +18,7 @@ import { useTrackEvent } from "@/hooks/useTrackEvent";
 import { MarketplaceDevOverlay } from "@/components/dev/MarketplaceDevOverlay";
 import { LOCATION_SUGGESTIONS } from "@/data/locationSuggestions";
 import { findPriceRange, priceRangesFor } from "@/lib/propertySearch";
-import villaFallback1 from "@/assets/luxe-villa-1.jpg";
-import villaFallback2 from "@/assets/luxe-villa-2.jpg";
-import villaFallback3 from "@/assets/luxe-villa-3.jpg";
+import { propertyPath } from "@/lib/propertySeo";
 
 /* Location suggestions for the <datalist> come from the shared list used by the homepage search. */
 
@@ -74,10 +72,10 @@ function useResponsivePageSize() {
    scheme match the home page (/) exactly.
    ============================================================ */
 
-const FALLBACK_IMGS = [villaFallback1, villaFallback2, villaFallback3];
 
 type Listing = {
   id: string;
+  slug: string | null;
   title: string;
   city: string | null;
   area: string | null;
@@ -262,8 +260,9 @@ export default function Properties() {
 
       let query = supabase
         .from("properties")
-        .select("id,title,city,area,location,price,price_idr,property_type,listing_type,bedrooms,bathrooms,area_sqm,images,image_urls,cover_image,investment_score,roi_percentage,rental_yield_percentage,is_featured,is_demo,status,development_status")
-        .eq("status", "active")
+        .select("id,slug,title,city,area,location,price,price_idr,property_type,listing_type,bedrooms,bathrooms,area_sqm,images,image_urls,cover_image,investment_score,roi_percentage,rental_yield_percentage,is_featured,is_demo,status,development_status")
+        .in("status", ["active", "published"])
+        .eq("is_demo", false)
         .eq("approval_status", "approved");
 
       if (q) query = query.ilike("title", `%${q}%`);
@@ -565,7 +564,7 @@ export default function Properties() {
                 className={cn(
                   "h-10 sm:h-8 px-3 sm:px-2.5 rounded-md inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.16em] transition-colors",
                   viewMode === "grid"
-                    ? "bg-[var(--gold-soft)] reos-gold"
+                    ? "bg-[var(--gold-soft)] text-[var(--text)]"
                     : "text-[var(--text-2)] hover:text-[var(--text)]",
                 )}
               >
@@ -579,7 +578,7 @@ export default function Properties() {
                 className={cn(
                   "h-10 sm:h-8 px-3 sm:px-2.5 rounded-md inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.16em] transition-colors",
                   viewMode === "list"
-                    ? "bg-[var(--gold-soft)] reos-gold"
+                    ? "bg-[var(--gold-soft)] text-[var(--text)]"
                     : "text-[var(--text-2)] hover:text-[var(--text)]",
                 )}
               >
@@ -975,10 +974,10 @@ function VillaCard({ listing, index }: { listing: Listing; index: number }) {
     listing.cover_image ||
     (Array.isArray(listing.image_urls) && listing.image_urls[0]) ||
     (Array.isArray(listing.images) && listing.images[0]) ||
-    FALLBACK_IMGS[index % FALLBACK_IMGS.length];
+    "/placeholder.svg";
 
   const priceNum = Number(listing.price_idr ?? listing.price ?? 0);
-  const area = [listing.area ?? listing.location, listing.city].filter(Boolean).join(" · ") || "Bali";
+  const area = [listing.area ?? listing.location, listing.city].filter(Boolean).join(" · ") || "Location not provided";
   const score = listing.investment_score != null ? Math.round(Number(listing.investment_score)) : null;
   const roi = listing.roi_percentage != null ? Number(listing.roi_percentage) : null;
   const [imgLoaded, setImgLoaded] = useState(false);
@@ -991,7 +990,7 @@ function VillaCard({ listing, index }: { listing: Listing; index: number }) {
       viewport={{ once: true, margin: "-40px" }}
       transition={{ duration: 0.55, delay: Math.min(index * 0.05, 0.3), ease: [0.22, 1, 0.36, 1] }}
     >
-      <Link to={`/property/${listing.id}`} className="block group">
+      <Link to={propertyPath(listing)} className="block group">
         <div className="reos-card overflow-hidden flex flex-col h-full transition-all duration-300 hover:border-[var(--line-strong)] hover:shadow-[0_24px_60px_-28px_rgba(198,166,107,0.25)]">
           <div className="relative aspect-[4/5] overflow-hidden bg-[var(--surface-2)]">
             {/* Skeleton shimmer — visible until image decodes. Sits behind the img so no flash. */}
@@ -1009,8 +1008,10 @@ function VillaCard({ listing, index }: { listing: Listing; index: number }) {
               }}
             />
             <img
-              src={imgError ? FALLBACK_IMGS[index % FALLBACK_IMGS.length] : img}
-              alt={listing.title ?? "Villa"}
+              src={imgError ? "/placeholder.svg" : img}
+              alt={imgError || img === "/placeholder.svg" ? "Photo unavailable" : listing.title ?? "Property photo"}
+              width={480}
+              height={600}
               loading="lazy"
               decoding="async"
               onLoad={() => setImgLoaded(true)}
@@ -1065,10 +1066,10 @@ function VillaCard({ listing, index }: { listing: Listing; index: number }) {
             <div className="mt-auto pt-3 border-t border-[var(--line)] flex items-center justify-between text-[11px] text-[var(--text-2)]">
               <div className="flex items-center gap-3">
                 {listing.bedrooms != null && (
-                  <span className="inline-flex items-center gap-1"><Bed className="w-3.5 h-3.5" /> {listing.bedrooms}</span>
+                  <span className="inline-flex items-center gap-1"><Bed aria-hidden="true" className="w-3.5 h-3.5" /> {listing.bedrooms}<span className="sr-only"> bedrooms</span></span>
                 )}
                 {listing.bathrooms != null && (
-                  <span className="inline-flex items-center gap-1"><Bath className="w-3.5 h-3.5" /> {listing.bathrooms}</span>
+                  <span className="inline-flex items-center gap-1"><Bath aria-hidden="true" className="w-3.5 h-3.5" /> {listing.bathrooms}<span className="sr-only"> bathrooms</span></span>
                 )}
                 {listing.area_sqm != null && (
                   <span className="inline-flex items-center gap-1"><Maximize className="w-3.5 h-3.5" /> {listing.area_sqm}m²</span>
@@ -1205,10 +1206,10 @@ function VillaCardList({ listing, index }: { listing: Listing; index: number }) 
     listing.cover_image ||
     (Array.isArray(listing.image_urls) && listing.image_urls[0]) ||
     (Array.isArray(listing.images) && listing.images[0]) ||
-    FALLBACK_IMGS[index % FALLBACK_IMGS.length];
+    "/placeholder.svg";
 
   const priceNum = Number(listing.price_idr ?? listing.price ?? 0);
-  const area = [listing.area ?? listing.location, listing.city].filter(Boolean).join(" · ") || "Bali";
+  const area = [listing.area ?? listing.location, listing.city].filter(Boolean).join(" · ") || "Location not provided";
   const score = listing.investment_score != null ? Math.round(Number(listing.investment_score)) : null;
   const roi = listing.roi_percentage != null ? Number(listing.roi_percentage) : null;
   const [imgLoaded, setImgLoaded] = useState(false);
@@ -1221,7 +1222,7 @@ function VillaCardList({ listing, index }: { listing: Listing; index: number }) 
       viewport={{ once: true, margin: "-40px" }}
       transition={{ duration: 0.45, delay: Math.min(index * 0.03, 0.2), ease: [0.22, 1, 0.36, 1] }}
     >
-      <Link to={`/property/${listing.id}`} className="block group">
+      <Link to={propertyPath(listing)} className="block group">
         <article className="reos-card overflow-hidden flex flex-col sm:flex-row transition-all duration-300 hover:border-[var(--line-strong)] hover:shadow-[0_24px_60px_-28px_rgba(198,166,107,0.25)]">
           <div className="relative w-full sm:w-[220px] md:w-[240px] shrink-0 aspect-square overflow-hidden bg-[var(--surface-2)] sm:m-3 sm:rounded-xl">
             <div
@@ -1238,8 +1239,10 @@ function VillaCardList({ listing, index }: { listing: Listing; index: number }) 
               }}
             />
             <img
-              src={imgError ? FALLBACK_IMGS[index % FALLBACK_IMGS.length] : img}
-              alt={listing.title ?? "Villa"}
+              src={imgError ? "/placeholder.svg" : img}
+              alt={imgError || img === "/placeholder.svg" ? "Photo unavailable" : listing.title ?? "Property photo"}
+              width={480}
+              height={600}
               loading="lazy"
               decoding="async"
               onLoad={() => setImgLoaded(true)}

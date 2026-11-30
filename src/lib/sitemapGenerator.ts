@@ -19,8 +19,8 @@ export interface SitemapRoute {
 // Public, indexable routes only. Keep in sync with src/App.tsx.
 export const PUBLIC_ROUTES: SitemapRoute[] = [
   { path: "/", changefreq: "daily", priority: "1.0" },
-  { path: "/buy", changefreq: "daily", priority: "0.9" },
-  { path: "/rent", changefreq: "daily", priority: "0.9" },
+      { path: "/properties", changefreq: "daily", priority: "0.9" },
+  { path: "/projects", changefreq: "weekly", priority: "0.7" },
   { path: "/sell", changefreq: "weekly", priority: "0.8" },
   { path: "/new-projects", changefreq: "weekly", priority: "0.8" },
   { path: "/investment", changefreq: "weekly", priority: "0.8" },

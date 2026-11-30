@@ -1,3 +1,5 @@
+import { SEOHead } from '@/components/SEOHead';
+import { useTranslation } from '@/i18n/useTranslation';
 import React, { useState, useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -25,6 +27,7 @@ interface SearchFilters {
 }
 
 const NewProjects = () => {
+  const { language } = useTranslation();
   const [filters, setFilters] = useState<SearchFilters>({
     city: 'all',
     propertyType: 'all',
@@ -52,13 +55,14 @@ const NewProjects = () => {
   });
 
 
-  const { data: properties, isLoading } = useQuery({
+  const { data: properties, isLoading, isError } = useQuery({
     queryKey: ['new-projects', filters],
     queryFn: async () => {
       let query = supabase
         .from('properties')
         .select('*')
-        .eq('status', 'active')
+        .in('status', ['active', 'published'])
+        .eq('is_demo', false)
         .eq('approval_status', 'approved')
         .eq('development_status', 'new_project');
 
@@ -89,8 +93,10 @@ const NewProjects = () => {
           .from('properties')
           .select('*', { count: 'exact', head: true })
           .eq('development_status', 'new_project')
+          .eq('approval_status', 'approved')
           .eq('property_type', type)
-          .eq('status', 'active');
+          .in('status', ['active', 'published'])
+        .eq('is_demo', false);
         counts[type] = count || 0;
       }
       return counts;
@@ -114,6 +120,7 @@ const NewProjects = () => {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <SEOHead title={language === 'id' ? 'Properti Baru di Indonesia' : 'New Property Projects in Indonesia'} description={language === 'id' ? 'Jelajahi proyek properti baru yang telah disetujui untuk publikasi di ASTRA Villa.' : 'Browse new property projects approved for publication on ASTRA Villa.'} noIndex={isLoading || isError || !properties?.length} />
       {/* Clean Header */}
       <div className="sticky top-0 z-40 bg-background/95 backdrop-blur-sm border-b border-border shadow-sm">
         <div className="container mx-auto px-3 sm:px-4 py-3 sm:py-4">
@@ -147,13 +154,14 @@ const NewProjects = () => {
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
+                aria-label="Search projects"
                 placeholder="Search projects..."
                 value={filters.projectTitle}
                 onChange={(e) => setFilters(prev => ({ ...prev, projectTitle: e.target.value }))}
                 className="h-10 sm:h-11 pl-10 text-sm bg-background border-border rounded-md focus:ring-2 focus:ring-primary/20"
               />
             </div>
-            <Button className="h-10 sm:h-11 px-6 text-sm font-medium">
+            <Button onClick={() => document.getElementById("project-results")?.scrollIntoView({ behavior: "instant" })} className="min-h-11 px-6 text-sm font-medium">
               <Search className="h-4 w-4 mr-2" />
               Search
             </Button>
@@ -171,7 +179,7 @@ const NewProjects = () => {
               >
                 <div className="pt-3 mt-3 border-t border-border grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-3">
                   <Select value={filters.city} onValueChange={(v) => setFilters(prev => ({ ...prev, city: v }))}>
-                    <SelectTrigger className="h-10 text-sm bg-background border-border">
+                    <SelectTrigger aria-label="Project filter" className="min-h-11 text-sm bg-background border-border">
                       <SelectValue placeholder="All Cities" />
                     </SelectTrigger>
                     <SelectContent>
@@ -181,7 +189,7 @@ const NewProjects = () => {
                   </Select>
 
                   <Select value={filters.propertyType} onValueChange={(v) => setFilters(prev => ({ ...prev, propertyType: v }))}>
-                    <SelectTrigger className="h-10 text-sm bg-background border-border">
+                    <SelectTrigger aria-label="Project filter" className="min-h-11 text-sm bg-background border-border">
                       <SelectValue placeholder="All Types" />
                     </SelectTrigger>
                     <SelectContent>
@@ -195,14 +203,14 @@ const NewProjects = () => {
 
                   <Input
                     type="number"
-                    placeholder="Min Price"
+                    aria-label="Minimum price" placeholder="Min Price"
                     value={filters.minPrice}
                     onChange={(e) => setFilters(prev => ({ ...prev, minPrice: e.target.value }))}
                     className="h-10 text-sm bg-background border-border"
                   />
                   <Input
                     type="number"
-                    placeholder="Max Price"
+                    aria-label="Maximum price" placeholder="Max Price"
                     value={filters.maxPrice}
                     onChange={(e) => setFilters(prev => ({ ...prev, maxPrice: e.target.value }))}
                     className="h-10 text-sm bg-background border-border"
@@ -220,10 +228,10 @@ const NewProjects = () => {
           <div className="flex justify-between items-center mb-3">
             <span className="text-sm font-medium text-foreground">Browse by Category</span>
             <div className="flex gap-1">
-              <Button variant="outline" size="icon" onClick={scrollPrev} className="h-8 w-8 rounded-full">
+              <Button variant="outline" size="icon" aria-label="Previous categories" onClick={scrollPrev} className="min-h-11 min-w-11 rounded-full">
                 <ChevronLeft className="h-4 w-4" />
               </Button>
-              <Button variant="outline" size="icon" onClick={scrollNext} className="h-8 w-8 rounded-full">
+              <Button variant="outline" size="icon" aria-label="Next categories" onClick={scrollNext} className="min-h-11 min-w-11 rounded-full">
                 <ChevronRight className="h-4 w-4" />
               </Button>
             </div>
@@ -246,7 +254,7 @@ const NewProjects = () => {
                     <div className={`w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center rounded-full ${isActive ? 'bg-primary/20' : cat.iconBg} mb-2`}>
                       <IconComponent className={`w-6 h-6 sm:w-7 sm:h-7 ${isActive ? 'text-primary' : cat.color}`} strokeWidth={1.5} />
                     </div>
-                    <p className={`text-xs sm:text-sm font-medium leading-tight ${isActive ? 'text-primary' : 'text-foreground'}`}>{cat.name}</p>
+                    <p className={`text-xs sm:text-sm font-medium leading-tight text-foreground`}>{cat.name}</p>
                     <p className="text-xs text-muted-foreground">{cat.count}</p>
                   </button>
                 );
@@ -256,7 +264,8 @@ const NewProjects = () => {
         </div>
 
         {/* Results */}
-        {isLoading ? (
+        <div id="project-results" role="status" className="sr-only">{isError ? "Projects could not be loaded. Please try again." : isLoading ? "Loading projects" : `${properties?.length ?? 0} projects`}</div>
+        {isError ? <p className="text-sm text-muted-foreground py-10">Projects could not be loaded. Please try again.</p> : isLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
             {[...Array(6)].map((_, i) => (
               <div key={i} className="animate-pulse rounded-md overflow-hidden bg-muted h-64 sm:h-72"></div>

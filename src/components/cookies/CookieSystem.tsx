@@ -1,7 +1,9 @@
 import { useCookieConsent } from '@/hooks/useCookieConsent';
 import CookieConsent from './CookieConsent';
+import { useAnalytics } from '@/hooks/useAnalytics';
 
 const CookieSystem = () => {
+  useAnalytics();
   const { showBanner, acceptCookies, rejectCookies } = useCookieConsent();
 
   return (

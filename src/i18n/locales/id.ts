@@ -1,6 +1,7 @@
 import type { TranslationMap } from '../translations';
 
 const id: TranslationMap = {
+  cookieConsent: {"title": "Pengaturan cookie", "body": "Kami menghitung kunjungan tanpa mengidentifikasi Anda. Jika Anda menerima analitik, kami juga mengukur klik.", "privacy": "Kebijakan privasi", "necessary": "Diperlukan — selalu aktif", "analytics": "Analitik, disediakan oleh Lovable dan Google Analytics jika dikonfigurasi", "marketing": "Periklanan, disediakan oleh Google jika dikonfigurasi", "marketingNote": "Tag periklanan belum dikonfigurasi. Pilihan ini tidak mengaktifkan penyedia.", "accept": "Terima semua", "reject": "Tolak semua", "customize": "Sesuaikan", "save": "Simpan preferensi", "saved": "Preferensi Anda telah disimpan.", "gpc": "Sinyal Global Privacy Control browser Anda berlaku. Pelacakan opsional dinonaktifkan."},
   common: {
     loading: 'Memuat...',
     slowConnection: 'Koneksi lambat...',

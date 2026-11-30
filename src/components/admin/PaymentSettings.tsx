@@ -26,10 +26,8 @@ import { useAlert } from '@/contexts/AlertContext';
 interface PaymentConfig {
   stripe_enabled: boolean;
   stripe_public_key: string;
-  stripe_secret_key: string;
   paypal_enabled: boolean;
   paypal_client_id: string;
-  paypal_client_secret: string;
   currency: string;
   commission_rate: number;
   minimum_payout: number;
@@ -41,10 +39,8 @@ const PaymentSettings = () => {
   const [config, setConfig] = useState<PaymentConfig>({
     stripe_enabled: false,
     stripe_public_key: '',
-    stripe_secret_key: '',
     paypal_enabled: false,
     paypal_client_id: '',
-    paypal_client_secret: '',
     currency: 'IDR',
     commission_rate: 5,
     minimum_payout: 100000,
@@ -65,8 +61,8 @@ const PaymentSettings = () => {
         .from('system_settings')
         .select('key, value')
         .in('key', [
-          'stripe_enabled', 'stripe_public_key', 'stripe_secret_key',
-          'paypal_enabled', 'paypal_client_id', 'paypal_client_secret',
+          'stripe_enabled', 'stripe_public_key',
+          'paypal_enabled', 'paypal_client_id',
           'currency', 'commission_rate', 'minimum_payout',
           'automatic_payouts', 'payout_schedule'
         ]);
@@ -81,10 +77,8 @@ const PaymentSettings = () => {
       setConfig({
         stripe_enabled: settingsObj.stripe_enabled || false,
         stripe_public_key: settingsObj.stripe_public_key || '',
-        stripe_secret_key: settingsObj.stripe_secret_key || '',
         paypal_enabled: settingsObj.paypal_enabled || false,
         paypal_client_id: settingsObj.paypal_client_id || '',
-        paypal_client_secret: settingsObj.paypal_client_secret || '',
         currency: settingsObj.currency || 'IDR',
         commission_rate: settingsObj.commission_rate || 5,
         minimum_payout: settingsObj.minimum_payout || 100000,
@@ -135,22 +129,14 @@ const PaymentSettings = () => {
 
   const testStripeConnection = async () => {
     // Mock test connection
-    showSuccess('Test Complete', 'Stripe connection test successful');
+    showError('Not verified', 'No Stripe connection check is configured. Verify in the provider dashboard.');
   };
 
   const testPayPalConnection = async () => {
     // Mock test connection
-    showSuccess('Test Complete', 'PayPal connection test successful');
+    showError('Not verified', 'No PayPal connection check is configured. Verify in the provider dashboard.');
   };
 
-  const paymentStats = {
-    totalTransactions: 1247,
-    successfulPayments: 1189,
-    failedPayments: 58,
-    totalRevenue: 45620000,
-    pendingPayouts: 2340000,
-    processedPayouts: 43280000
-  };
 
   return (
     <div className="space-y-6">
@@ -167,51 +153,7 @@ const PaymentSettings = () => {
         </Button>
       </div>
 
-      {/* Payment Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center gap-2">
-              <TrendingUp className="h-4 w-4 text-chart-1" />
-              <span className="text-sm font-medium">Total Revenue</span>
-            </div>
-            <div className="text-2xl font-bold mt-2">
-              {new Intl.NumberFormat('id-ID', { 
-                style: 'currency', 
-                currency: 'IDR',
-                minimumFractionDigits: 0
-              }).format(paymentStats.totalRevenue)}
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center gap-2">
-              <CheckCircle className="h-4 w-4 text-chart-1" />
-              <span className="text-sm font-medium">Successful Payments</span>
-            </div>
-            <div className="text-2xl font-bold mt-2">{paymentStats.successfulPayments}</div>
-            <div className="text-xs text-muted-foreground">
-              {((paymentStats.successfulPayments / paymentStats.totalTransactions) * 100).toFixed(1)}% success rate
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center gap-2">
-              <Banknote className="h-4 w-4 text-chart-2" />
-              <span className="text-sm font-medium">Pending Payouts</span>
-            </div>
-            <div className="text-2xl font-bold mt-2">
-              {new Intl.NumberFormat('id-ID', { 
-                style: 'currency', 
-                currency: 'IDR',
-                minimumFractionDigits: 0
-              }).format(paymentStats.pendingPayouts)}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+      <p className="text-sm text-muted-foreground">Payment reporting is unavailable until a provider and real transactions are connected.</p>
 
       <Tabs defaultValue="gateways" className="w-full">
         <TabsList>
@@ -256,16 +198,7 @@ const PaymentSettings = () => {
                     disabled={!config.stripe_enabled}
                   />
                 </div>
-                <div>
-                  <Label>Stripe Secret Key</Label>
-                  <Input
-                    type="password"
-                    value={config.stripe_secret_key}
-                    onChange={(e) => handleConfigChange('stripe_secret_key', e.target.value)}
-                    placeholder="sk_test_..."
-                    disabled={!config.stripe_enabled}
-                  />
-                </div>
+                <p className="text-sm text-muted-foreground">Private credentials belong in Project Settings → Secrets, not browser settings. Provider connection is not verified.</p>
               </div>
               {config.stripe_enabled && (
                 <div className="flex gap-2">
@@ -314,16 +247,7 @@ const PaymentSettings = () => {
                     disabled={!config.paypal_enabled}
                   />
                 </div>
-                <div>
-                  <Label>PayPal Client Secret</Label>
-                  <Input
-                    type="password"
-                    value={config.paypal_client_secret}
-                    onChange={(e) => handleConfigChange('paypal_client_secret', e.target.value)}
-                    placeholder="Client Secret"
-                    disabled={!config.paypal_enabled}
-                  />
-                </div>
+                <p className="text-sm text-muted-foreground">Private credentials belong in Project Settings → Secrets, not browser settings. Provider connection is not verified.</p>
               </div>
               {config.paypal_enabled && (
                 <div className="flex gap-2">

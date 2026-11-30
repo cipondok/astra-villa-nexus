@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import heroImg from "@/assets/home/slide-1.webp";
+import heroSmall from "@/assets/home/slide-1-small.webp";
 import { reosTokens } from "@/components/reos/ReosShell";
 import { useTranslation } from "@/i18n/useTranslation";
 import { HomeSearchPanel } from "@/components/home/market/HomeSearchPanel";
@@ -32,6 +33,8 @@ export default function AstraReosHome() {
           <div className="absolute inset-0 -z-10 overflow-hidden">
             <img
               src={heroImg}
+              srcSet={`${heroSmall} 768w, ${heroImg} 1536w`}
+              sizes="100vw"
               alt={t("marketHome.hero.photoAlt", "Rumah modern dengan kolam renang dan taman tropis saat matahari terbenam")}
               width={1536}
               height={864}

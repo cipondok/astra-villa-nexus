@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
@@ -55,6 +55,7 @@ import {
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 
+import { supportIntakeSchema, supportEmailDraft } from "@/lib/supportIntake";
 import type { TicketCategory } from "@/components/support/types";
 
 type SupportCategoryKey =
@@ -79,6 +80,7 @@ const Contact = () => {
   const { user } = useAuth();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const submittingRef = useRef(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [attachment, setAttachment] = useState<File | null>(null);
   const [formData, setFormData] = useState({
@@ -111,7 +113,7 @@ const Contact = () => {
     toast({
       title: "Live Chat",
       description:
-        "Connecting you to the ASTRA Villa AI assistant — a human agent will join if needed.",
+        "Connecting you to the ASTRA Villa AI assistant — human support availability is not guaranteed.",
     });
   };
 
@@ -121,120 +123,40 @@ const Contact = () => {
         title: "Sign in required",
         description: "Please sign in to view and manage your support tickets.",
       });
-      navigate("/login?redirect=/dashboard/support");
+      navigate("/auth");
       return;
     }
-    navigate("/dashboard/support");
-  };
-
-  const uploadAttachment = async (
-    ticketId: string,
-    file: File,
-  ): Promise<string | null> => {
-    try {
-      const path = `${ticketId}/${Date.now()}-${file.name}`;
-      const { error } = await supabase.storage
-        .from("support-attachments")
-        .upload(path, file, { upsert: false });
-      if (error) {
-        console.warn("Attachment upload failed:", error.message);
-        return null;
-      }
-      return path;
-    } catch (err) {
-      console.warn("Attachment upload exception:", err);
-      return null;
-    }
+    navigate("/profile");
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
-
-    try {
-      if (user?.id) {
-        // Route directly into the platform Support System.
-        const { data: ticket, error } = await supabase
-          .from("support_tickets")
-          .insert({
-            user_id: user.id,
-            category: formData.category as TicketCategory,
-            subject: formData.subject || "Support request",
-            description: formData.message,
-            priority: "normal",
-            metadata: {
-              source: "contact_page",
-              contact_name: formData.name,
-              contact_email: formData.email,
-              contact_phone: formData.phone,
-            },
-          })
-          .select()
-          .single();
-
-        if (error) throw error;
-
-        if (attachment && ticket?.id) {
-          const path = await uploadAttachment(ticket.id, attachment);
-          if (path) {
-            await supabase.from("ticket_messages").insert({
-              ticket_id: ticket.id,
-              sender_id: user.id,
-              sender_type: "user",
-              message: `Attachment uploaded: ${attachment.name}`,
-              attachments: [{ path, name: attachment.name, size: attachment.size }],
-            });
-          }
-        }
-      } else {
-        // Guest path — still routed through platform support intake (no personal email).
-        const { error } = await supabase.functions.invoke("notification-engine", {
-          body: {
-            action: "create_support_intake",
-            payload: {
-              source: "contact_page_guest",
-              name: formData.name,
-              email: formData.email,
-              phone: formData.phone,
-              category: formData.category,
-              subject: formData.subject,
-              message: formData.message,
-            },
-          },
-        });
-        if (error) throw error;
-      }
-
-      setIsSubmitted(true);
-      toast({
-        title: "Support request received",
-        description:
-          "Your request has been routed to the ASTRA Villa Support Center. You'll get an update shortly.",
-      });
-
-      setTimeout(() => {
-        setIsSubmitted(false);
-        setFormData({
-          name: "",
-          email: "",
-          phone: "",
-          subject: "",
-          category: "general_inquiry",
-          message: "",
-        });
-        setAttachment(null);
-      }, 4000);
-    } catch (err: any) {
-      console.error("Contact submit error:", err);
-      toast({
-        title: "Could not submit",
-        description:
-          err?.message || "Please try again in a moment, or use Live Chat.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsSubmitting(false);
+    if (submittingRef.current) return;
+    const validated = supportIntakeSchema.safeParse(formData);
+    if (!validated.success) {
+      toast({ title: "Please check your details", description: "Enter a valid name, email, subject and a message of 10–5000 characters.", variant: "destructive" });
+      return;
     }
+    if (!user?.id) {
+      window.location.href = supportEmailDraft(validated.data);
+      toast({ title: "Email draft opened", description: "Send the message from your email app to cs@astravilla.com. It has not been submitted here." });
+      return;
+    }
+    submittingRef.current = true;
+    setIsSubmitting(true);
+    try {
+      const input = validated.data;
+      const { error } = await supabase.from("support_tickets").insert({
+        user_id: user.id, category: input.category as TicketCategory,
+        subject: input.subject, description: input.message, priority: "normal",
+        metadata: { source: "contact_page", contact_name: input.name, contact_email: input.email, contact_phone: input.phone },
+      });
+      if (error) throw error;
+      setIsSubmitted(true);
+      toast({ title: "Support request received", description: "Your request was saved for administrator review. Email delivery is not currently configured." });
+    } catch {
+      toast({ title: "Could not submit", description: "Please try again, or email cs@astravilla.com.", variant: "destructive" });
+    } finally { submittingRef.current = false; setIsSubmitting(false); }
   };
 
   const supportGroups: {
@@ -385,10 +307,10 @@ const Contact = () => {
   ];
 
   const ticketStatuses = [
-    { label: "Open", tone: "bg-blue-500/10 text-blue-500 border-blue-500/30" },
-    { label: "In Review", tone: "bg-amber-500/10 text-amber-500 border-amber-500/30" },
-    { label: "Awaiting Customer", tone: "bg-purple-500/10 text-purple-500 border-purple-500/30" },
-    { label: "Resolved", tone: "bg-emerald-500/10 text-emerald-500 border-emerald-500/30" },
+    { label: "Open", tone: "bg-muted text-foreground border-border" },
+    { label: "In Review", tone: "bg-muted text-foreground border-border" },
+    { label: "Awaiting Customer", tone: "bg-muted text-foreground border-border" },
+    { label: "Resolved", tone: "bg-muted text-foreground border-border" },
     { label: "Closed", tone: "bg-muted text-muted-foreground border-border" },
   ];
 
@@ -406,7 +328,7 @@ const Contact = () => {
     <div className="min-h-screen bg-background">
       <SEOHead
         title="Contact ASTRA Villa Support Center"
-        description="Open a support ticket, chat with the ASTRA Villa AI assistant, or escalate to a human agent for property, investment, legal, vendor and platform support."
+        description="Contact ASTRA Villa about your account or property listing. Signed-in users can open a support ticket; visitors can draft an email to cs@astravilla.com."
       />
       <EnhancedNavigation language={language} onLanguageToggle={toggleLanguage} />
 
@@ -518,7 +440,7 @@ const Contact = () => {
                 Submit to Support Center
               </CardTitle>
               <CardDescription className="text-xs">
-                Routed directly into the ASTRA Villa Support System — never to a personal inbox.
+                Signed-in requests are saved for administrator review. Visitors can open an email draft to cs@astravilla.com.
               </CardDescription>
             </CardHeader>
             <CardContent className="p-5 pt-0">
@@ -531,8 +453,8 @@ const Contact = () => {
                   <p className="text-sm text-muted-foreground mt-1 max-w-sm">
                     Your support request has been logged in the ASTRA Villa Support Center.
                     {user
-                      ? " Track its status from your dashboard."
-                      : " Sign in to track its status in real time."}
+                      ? " Contact cs@astravilla.com for updates."
+                      : ""}
                   </p>
                 </div>
               ) : (
@@ -542,6 +464,7 @@ const Contact = () => {
                       <Label htmlFor="name" className="text-xs">Full Name</Label>
                       <Input
                         id="name"
+                        maxLength={200}
                         value={formData.name}
                         onChange={(e) => handleInputChange("name", e.target.value)}
                         required
@@ -552,6 +475,7 @@ const Contact = () => {
                       <Label htmlFor="email" className="text-xs">Email</Label>
                       <Input
                         id="email"
+                        maxLength={254}
                         type="email"
                         value={formData.email}
                         onChange={(e) => handleInputChange("email", e.target.value)}
@@ -565,6 +489,7 @@ const Contact = () => {
                       <Label htmlFor="phone" className="text-xs">Phone Number</Label>
                       <Input
                         id="phone"
+                        maxLength={30}
                         type="tel"
                         value={formData.phone}
                         onChange={(e) => handleInputChange("phone", e.target.value)}
@@ -579,7 +504,7 @@ const Contact = () => {
                           handleInputChange("category", value)
                         }
                       >
-                        <SelectTrigger className="h-10">
+                        <SelectTrigger id="category" className="min-h-11">
                           <SelectValue placeholder="Select category" />
                         </SelectTrigger>
                         <SelectContent>
@@ -596,6 +521,7 @@ const Contact = () => {
                     <Label htmlFor="subject" className="text-xs">Subject</Label>
                     <Input
                       id="subject"
+                        maxLength={200}
                       value={formData.subject}
                       onChange={(e) => handleInputChange("subject", e.target.value)}
                       required
@@ -606,6 +532,7 @@ const Contact = () => {
                     <Label htmlFor="message" className="text-xs">Message</Label>
                     <Textarea
                       id="message"
+                        maxLength={5000}
                       value={formData.message}
                       onChange={(e) => handleInputChange("message", e.target.value)}
                       required
@@ -614,39 +541,7 @@ const Contact = () => {
                     />
                   </div>
 
-                  <div className="space-y-1.5">
-                    <Label htmlFor="attachment" className="text-xs">
-                      Attachment (optional)
-                    </Label>
-                    <div className="flex items-center gap-2">
-                      <label
-                        htmlFor="attachment"
-                        className="flex-1 flex items-center gap-2 h-10 px-3 rounded-md border border-dashed border-border bg-background/40 text-xs text-muted-foreground cursor-pointer hover:border-primary/40"
-                      >
-                        <Paperclip className="h-4 w-4 text-primary" />
-                        {attachment ? attachment.name : "Upload a file (PDF, image, document)"}
-                      </label>
-                      {attachment && (
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => setAttachment(null)}
-                          aria-label="Remove attachment"
-                        >
-                          <X className="h-4 w-4" />
-                        </Button>
-                      )}
-                      <input
-                        id="attachment"
-                        type="file"
-                        className="hidden"
-                        onChange={(e) =>
-                          setAttachment(e.target.files?.[0] ?? null)
-                        }
-                      />
-                    </div>
-                  </div>
+                  <p className="text-xs text-muted-foreground">Attachments are not available here. Do not send sensitive identity documents.</p>
 
                   <Button
                     type="submit"
@@ -661,7 +556,7 @@ const Contact = () => {
                     ) : (
                       <>
                         <Send className="h-4 w-4 mr-2" />
-                        Submit to Support Center
+                        {user ? "Submit to Support Center" : "Open email draft"}
                       </>
                     )}
                   </Button>
@@ -669,7 +564,7 @@ const Contact = () => {
                   <p className="text-[11px] text-muted-foreground flex items-center gap-1.5">
                     <Lock className="h-3 w-3" />
                     Submissions are routed into the ASTRA Villa Admin → Customer Support
-                    Center. We never publish or share personal contact details.
+                    Center when signed in. Email drafts are sent only when you send them in your email app.
                   </p>
                 </form>
               )}
@@ -682,12 +577,12 @@ const Contact = () => {
               <CardHeader className="p-5 pb-3">
                 <CardTitle className="text-base flex items-center gap-2">
                   <LayoutDashboard className="h-4 w-4 text-primary" />
-                  Your Support Dashboard
+                  Account & Support
                 </CardTitle>
                 <CardDescription className="text-xs">
                   {user
-                    ? "Manage tickets, chat with support and upload documents."
-                    : "Sign in to create tickets, chat with support and track status."}
+                    ? "Submit a support request or contact cs@astravilla.com."
+                    : "Sign in to submit a support request, or email cs@astravilla.com."}
                 </CardDescription>
               </CardHeader>
               <CardContent className="p-5 pt-0 space-y-2">
@@ -697,7 +592,7 @@ const Contact = () => {
                   onClick={goToTickets}
                 >
                   <Ticket className="h-4 w-4 mr-2 text-primary" />
-                  {user ? "Go to My Tickets" : "Sign in to View Tickets"}
+                  {user ? "Open account" : "Sign in"}
                 </Button>
                 <Button
                   variant="outline"
@@ -738,13 +633,10 @@ const Contact = () => {
               </CardHeader>
               <CardContent className="p-5 pt-0 text-xs text-muted-foreground space-y-2">
                 <p>
-                  ASTRA Villa's AI assistant handles your first response 24/7 and
-                  escalates to a human specialist when your case needs hands-on
-                  attention.
+                  The AI assistant may help with general questions. For account or listing issues, contact cs@astravilla.com; response times are not guaranteed.
                 </p>
                 <p>
-                  All inquiries are routed into the Admin → Customer Support
-                  Center — never to personal email.
+                  Signed-in support requests are saved for administrator review. Visitor email drafts must be sent from your own email app.
                 </p>
               </CardContent>
             </Card>

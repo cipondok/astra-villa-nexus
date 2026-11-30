@@ -1,3 +1,4 @@
+import { canTrack, onConsentChange, readChoice } from '@/lib/consent';
 // Google Analytics 4 Service
 // Provides type-safe event tracking for the property platform
 
@@ -72,39 +73,37 @@ export interface EngagementEvent {
 
 class GoogleAnalyticsService {
   private initialized = false;
-  private eventQueue: Array<{ name: string; params: any }> = [];
+  private configuredId: string | null = null;
+  constructor() {
+    onConsentChange(() => {
+      if (readChoice('analytics') !== 'granted') {
+        if (this.configuredId) (window as unknown as Record<string, unknown>)[`ga-disable-${this.configuredId}`] = true;
+        return;
+      }
+      if (this.configuredId) void this.initialize(this.configuredId);
+    });
+  }
 
   /**
    * Initialize GA4 with measurement ID
    */
-  initialize(measurementId: string): void {
-    if (this.initialized || !measurementId) return;
-    
+  async initialize(measurementId: string): Promise<boolean> {
+    if (!/^G-[A-Z0-9]+$/.test(measurementId) || measurementId.includes('XXXXXX')) return false;
+    this.configuredId = measurementId;
+    if (!(await canTrack('analytics'))) return false;
+    (window as unknown as Record<string, unknown>)[`ga-disable-${measurementId}`] = false;
+    if (this.initialized) return true;
     GA_MEASUREMENT_ID = measurementId;
-    
-    // Add gtag script
     const script = document.createElement('script');
     script.async = true;
     script.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
-    document.head.appendChild(script);
-
-    // Initialize dataLayer and gtag
     window.dataLayer = window.dataLayer || [];
-    window.gtag = function() {
-      window.dataLayer.push(arguments);
-    };
-    
+    window.gtag = window.gtag || function() { window.dataLayer.push(arguments); };
     window.gtag('js', new Date());
-    window.gtag('config', measurementId, {
-      send_page_view: false, // We'll send page views manually for SPA
-      cookie_flags: 'SameSite=None;Secure',
-    });
-
+    window.gtag('config', measurementId, { send_page_view: false, cookie_flags: 'SameSite=Lax;Secure', allow_google_signals: false, allow_ad_personalization_signals: false });
+    document.head.appendChild(script);
     this.initialized = true;
-    console.log('[GA4] Initialized with ID:', measurementId);
-
-    // Process queued events
-    this.processQueue();
+    return true;
   }
 
   /**
@@ -114,51 +113,15 @@ class GoogleAnalyticsService {
     return this.initialized;
   }
 
-  /**
-   * Process queued events after initialization
-   */
-  private processQueue(): void {
-    while (this.eventQueue.length > 0) {
-      const event = this.eventQueue.shift();
-      if (event) {
-        this.trackEvent(event.name, event.params);
-      }
-    }
+  /** Events recorded before consent are dropped, never replayed on a later grant. */
+  async trackPageView(path: string, title?: string): Promise<void> {
+    if (!this.initialized || !(await canTrack('analytics'))) return;
+    const cleanPath = path.split(/[?#]/)[0];
+    window.gtag('event', 'page_view', { page_path: cleanPath, page_title: title || document.title, page_location: `${window.location.origin}${cleanPath}` });
   }
-
-  /**
-   * Track page view (for SPA navigation)
-   */
-  trackPageView(path: string, title?: string): void {
-    if (!this.initialized) {
-      console.log('[GA4] Not initialized, queuing page view:', path);
-      return;
-    }
-
-    window.gtag('event', 'page_view', {
-      page_path: path,
-      page_title: title || document.title,
-      page_location: window.location.href,
-    });
-
-    console.log('[GA4] Page view:', path);
-  }
-
-  /**
-   * Track generic event
-   */
-  trackEvent(eventName: string, params?: Record<string, any>): void {
-    if (!this.initialized) {
-      this.eventQueue.push({ name: eventName, params });
-      return;
-    }
-
-    window.gtag('event', eventName, {
-      ...params,
-      send_to: GA_MEASUREMENT_ID,
-    });
-
-    console.log('[GA4] Event:', eventName, params);
+  async trackEvent(eventName: string, params?: Record<string, any>): Promise<void> {
+    if (!this.initialized || !(await canTrack('analytics'))) return;
+    window.gtag('event', eventName, { ...params, send_to: GA_MEASUREMENT_ID });
   }
 
   /**
@@ -333,17 +296,12 @@ class GoogleAnalyticsService {
   /**
    * Set user properties
    */
-  setUserProperties(userId: string, properties: Record<string, any>): void {
-    if (!this.initialized) return;
-
-    window.gtag('set', 'user_properties', {
-      user_id: userId,
-      ...properties,
-    });
-
-    window.gtag('config', GA_MEASUREMENT_ID!, {
-      user_id: userId,
-    });
+  async setUserProperties(userId: string, properties: Record<string, any>): Promise<void> {
+    if (!this.initialized || !GA_MEASUREMENT_ID || !(await canTrack('analytics'))) return;
+    // Never forward contact details or arbitrary account profile fields to analytics.
+    const allowed = ['user_type'];
+    const safe = Object.fromEntries(Object.entries(properties).filter(([key]) => allowed.includes(key)));
+    window.gtag('set', 'user_properties', safe);
   }
 
   /**

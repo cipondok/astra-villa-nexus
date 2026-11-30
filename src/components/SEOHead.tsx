@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+import { Helmet } from 'react-helmet-async';
+import { isPrivatePage, pageCanonical } from '@/lib/pageIndexing';
 import { useLocation } from 'react-router-dom';
 import {
   SITE_NAME as DEFAULT_SITE_NAME,
@@ -94,84 +95,35 @@ export const SEOHead = ({
 
   const ogLocale = LOCALE_TO_OG[language] ?? 'id_ID';
 
-  useEffect(() => {
-    // Title
-    document.title = fullTitle;
-
-    // Reflect active language on <html lang> so accessibility tools + crawlers agree
-    if (language && document.documentElement.lang !== language) {
-      document.documentElement.lang = language;
-    }
-
-    // Helper to set/create a meta tag
-    const setMeta = (selector: string, attr: string, content: string) => {
-      let el = document.querySelector(selector) as HTMLMetaElement | null;
-      if (!el) {
-        el = document.createElement('meta');
-        const [attrName, attrVal] = attr.split('=');
-        el.setAttribute(attrName, attrVal.replace(/"/g, ''));
-        document.head.appendChild(el);
-      }
-      el.setAttribute('content', content);
-    };
-
-    // Basic meta
-    setMeta('meta[name="description"]', 'name=description', effectiveDescription);
-    if (keywords) setMeta('meta[name="keywords"]', 'name=keywords', keywords);
-    if (noIndex) setMeta('meta[name="robots"]', 'name=robots', 'noindex, nofollow');
-    else setMeta('meta[name="robots"]', 'name=robots', 'index, follow');
-
-    // Open Graph — mirror the localized title/description unless the caller
-    // explicitly overrode them, so social previews stay in the active language.
-    const ogTitleResolved = ogTitle ?? localizedTitle ?? OG_TITLE;
-    const ogDescriptionResolved = ogDescription ?? localizedDescription ?? OG_DESCRIPTION;
-    setMeta('meta[property="og:title"]', 'property=og:title', ogTitleResolved);
-    setMeta('meta[property="og:description"]', 'property=og:description', ogDescriptionResolved);
-    setMeta('meta[property="og:type"]', 'property=og:type', ogType);
-    setMeta('meta[property="og:image"]', 'property=og:image', ogImage);
-    setMeta('meta[property="og:url"]', 'property=og:url', canonical || `${SITE_URL}${window.location.pathname}`);
-    setMeta('meta[property="og:site_name"]', 'property=og:site_name', SITE_NAME);
-    setMeta('meta[property="og:locale"]', 'property=og:locale', ogLocale);
-
-    // Twitter Card
-    setMeta('meta[name="twitter:title"]', 'name=twitter:title', ogTitleResolved);
-    setMeta('meta[name="twitter:description"]', 'name=twitter:description', ogDescriptionResolved);
-    setMeta('meta[name="twitter:image"]', 'name=twitter:image', ogImage);
-    setMeta('meta[name="twitter:card"]', 'name=twitter:card', 'summary_large_image');
-
-    // Canonical
-    let canonicalEl = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
-    const canonicalHref = canonical || `${SITE_URL}${window.location.pathname}`;
-    if (!canonicalEl) {
-      canonicalEl = document.createElement('link');
-      canonicalEl.rel = 'canonical';
-      document.head.appendChild(canonicalEl);
-    }
-    canonicalEl.href = canonicalHref;
-
-    // JSON-LD
-    const existingJsonLd = document.querySelectorAll('script[data-seo-jsonld]');
-    existingJsonLd.forEach(el => el.remove());
-
-    if (jsonLd) {
-      const schemas = Array.isArray(jsonLd) ? jsonLd : [jsonLd];
-      schemas.forEach(schema => {
-        const script = document.createElement('script');
-        script.type = 'application/ld+json';
-        script.setAttribute('data-seo-jsonld', 'true');
-        script.textContent = JSON.stringify(schema);
-        document.head.appendChild(script);
-      });
-    }
-
-    // Cleanup on unmount - restore defaults
-    return () => {
-      document.title = SITE_NAME;
-    };
-    // language is included so switching locale re-runs this effect and updates head
-  }, [fullTitle, effectiveDescription, keywords, ogTitle, ogDescription, ogImage, ogType, canonical, noIndex, jsonLd, language, localizedTitle, localizedDescription, ogLocale]);
-
-  return null;
+  const currentPath = typeof window === 'undefined' ? pathname : window.location.pathname;
+  const currentSearch = typeof window === 'undefined' ? '' : window.location.search;
+  const canonicalHref = canonical || pageCanonical(currentPath, currentSearch, SITE_URL);
+  const hidden = noIndex || isPrivatePage(currentPath);
+  const socialTitle = ogTitle ?? localizedTitle ?? fullTitle;
+  const socialDescription = ogDescription ?? effectiveDescription;
+  const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+  return <Helmet>
+    <html lang={language} />
+    <title>{fullTitle}</title>
+    <meta name="description" content={effectiveDescription} />
+    {keywords && <meta name="keywords" content={keywords} />}
+    <meta name="robots" content={hidden ? 'noindex, nofollow' : 'index, follow'} />
+    <link rel="canonical" href={canonicalHref} />
+    <meta property="og:title" content={socialTitle} />
+    <meta property="og:description" content={socialDescription} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonicalHref} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content={ogImage === DEFAULT_OG_IMAGE ? "512" : undefined} />
+    <meta property="og:image:height" content={ogImage === DEFAULT_OG_IMAGE ? "512" : undefined} />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:locale" content={ogLocale} />
+    <meta name="twitter:title" content={socialTitle} />
+    <meta name="twitter:description" content={socialDescription} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:card" content={ogImage === DEFAULT_OG_IMAGE ? 'summary' : 'summary_large_image'} />
+    {schemas.map((schema, index) => <script key={index} type="application/ld+json" data-seo-jsonld="true">{JSON.stringify(schema)}</script>)}
+  </Helmet>;
 };
 
 // Pre-built JSON-LD schemas

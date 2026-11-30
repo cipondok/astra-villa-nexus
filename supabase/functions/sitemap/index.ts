@@ -37,8 +37,6 @@ const staticRoutes = [
   { path: "/help", priority: "0.4", changefreq: "monthly" },
   { path: "/about", priority: "0.4", changefreq: "monthly" },
   { path: "/contact", priority: "0.4", changefreq: "monthly" },
-  { path: "/auth", priority: "0.3", changefreq: "monthly" },
-  { path: "/agent-registration", priority: "0.5", changefreq: "monthly" },
   { path: "/partners/become", priority: "0.5", changefreq: "monthly" },
   { path: "/partners/benefits", priority: "0.5", changefreq: "monthly" },
   { path: "/flash-deals", priority: "0.7", changefreq: "daily" },
@@ -52,8 +50,9 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!supabaseUrl || !supabaseKey) throw new Error("Sitemap configuration unavailable");
     const supabase = createClient(supabaseUrl, supabaseKey);
 
     // Fetch published properties

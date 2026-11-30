@@ -43,7 +43,7 @@ const num = (v: unknown): number | null => {
  */
 export function pickFeaturedListings(rows: any[], limit = FEATURED_LIMIT): FeaturedListing[] {
   const usable = rows
-    .filter((r) => r && (r.status ?? "active") === "active")
+    .filter((r) => r && !r.is_demo && r.approval_status === "approved" && ["active", "published"].includes(r.status))
     .map((r) => ({ r, image: firstImage(r) }))
     .filter((x): x is { r: any; image: string } => !!x.image)
     .sort(
@@ -56,7 +56,7 @@ export function pickFeaturedListings(rows: any[], limit = FEATURED_LIMIT): Featu
   for (const x of usable) {
     const k = String(x.r.property_type || "other").toLowerCase();
     if (!byType.has(k)) byType.set(k, []);
-    byType.get(k)!.push(x);
+    byType.get(k)?.push(x);
   }
   const picked: { r: any; image: string }[] = [];
   while (picked.length < limit && [...byType.values()].some((l) => l.length)) {
@@ -106,9 +106,10 @@ export function useFeaturedListings(limit = FEATURED_LIMIT) {
       const { data, error } = await supabase
         .from("properties")
         .select(
-          "id, slug, title, city, area, location, price, price_idr, listing_type, property_type, status, bedrooms, bathrooms, area_sqm, building_area_sqm, land_area_sqm, cover_image, images, image_urls, thumbnail_url, is_featured, is_demo, created_at",
+          "id, slug, title, city, area, location, price, price_idr, listing_type, property_type, status, approval_status, bedrooms, bathrooms, area_sqm, building_area_sqm, land_area_sqm, cover_image, images, image_urls, thumbnail_url, is_featured, is_demo, created_at",
         )
-        .eq("status", "active")
+        .in("status", ["active", "published"])
+        .eq("is_demo", false)
         .eq("approval_status", "approved")
         .order("is_featured", { ascending: false, nullsFirst: false })
         .order("created_at", { ascending: false })

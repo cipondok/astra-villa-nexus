@@ -34,7 +34,7 @@ export function buildInquiryRow(input: {
   phone: string;
   message: string;
 }) {
-  const email = (input.email || '').trim();
+  const email = (input.email || '').trim().toLowerCase();
   const phone = (input.phone || '').trim();
   const title = (input.propertyTitle || '').trim().slice(0, 150);
   return {
@@ -43,7 +43,7 @@ export function buildInquiryRow(input: {
     message: input.message.trim().slice(0, 5000),
     contact_name: (input.name || '').trim().slice(0, 200) || null,
     contact_email: EMAIL_RE.test(email) ? email : null,
-    contact_phone: digits(phone).length >= 8 ? phone.slice(0, 30) : null,
+    contact_phone: digits(phone).length >= 8 && digits(phone).length <= 15 ? phone.slice(0, 30) : null,
     property_id: input.propertyId,
     user_id: input.userId,
   };

@@ -38,23 +38,11 @@
       "purpose": "maskable"
     }
   ],
-  "screenshots": [
-    {
-      "src": "/screenshot-mobile.png",
-      "sizes": "390x844",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "ASTRA Villa mobile home screen"
-    },
-    {
-      "src": "/screenshot-desktop.png",
-      "sizes": "1280x720",
-      "type": "image/png",
-      "form_factor": "wide",
-      "label": "ASTRA Villa desktop property listing"
-    }
+  "categories": [
+    "business",
+    "lifestyle",
+    "finance"
   ],
-  "categories": ["business", "lifestyle", "finance"],
   "shortcuts": [
     {
       "name": "Search Properties",
@@ -93,21 +81,15 @@
       ]
     }
   ],
-  "share_target": {
-    "action": "/share-target",
-    "method": "POST",
-    "enctype": "multipart/form-data",
-    "params": {
-      "title": "title",
-      "text": "text",
-      "url": "url"
-    }
-  },
   "handle_links": "preferred",
   "launch_handler": {
     "client_mode": "navigate-existing"
   },
-  "display_override": ["standalone", "minimal-ui", "browser"],
+  "display_override": [
+    "standalone",
+    "minimal-ui",
+    "browser"
+  ],
   "protocol_handlers": [
     {
       "protocol": "web+astra",

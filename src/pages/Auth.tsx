@@ -335,7 +335,7 @@ const Auth = () => {
 
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gold-primary/5 via-background to-accent/5 px-4 py-12">
+    <div className="min-h-dvh flex items-center justify-center bg-gradient-to-br from-gold-primary/5 via-background to-accent/5 px-4 py-12">
       <SEOHead
         title={t('seo.auth.title')}
         description={t('seo.auth.description')}
@@ -429,13 +429,14 @@ const Auth = () => {
                       className="h-11 rounded-lg border-gold-primary/15 focus:border-gold-primary/40 focus:ring-2 focus:ring-gold-primary/15 pr-10 transition-colors"
                       required
                     />
-                    <button
-                      type="button"
+                    <Button
+                      type="button" variant="ghost" size="icon"
+                      aria-label={showPassword ? t('authModal.hidePassword', 'Hide password') : t('authModal.showPassword', 'Show password')}
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                      className="absolute right-0 top-1/2 -translate-y-1/2 min-h-11 min-w-11 text-muted-foreground hover:text-foreground"
                     >
                       {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                    </button>
+                    </Button>
                   </div>
                 </div>
 
@@ -625,13 +626,14 @@ const Auth = () => {
                       className="h-11 rounded-lg border-gold-primary/15 focus:border-gold-primary/40 focus:ring-2 focus:ring-gold-primary/15 pr-10 transition-colors"
                       required
                     />
-                    <button
-                      type="button"
+                    <Button
+                      type="button" variant="ghost" size="icon"
+                      aria-label={showRegisterPassword ? t('authModal.hidePassword', 'Hide password') : t('authModal.showPassword', 'Show password')}
                       onClick={() => setShowRegisterPassword(!showRegisterPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                      className="absolute right-0 top-1/2 -translate-y-1/2 min-h-11 min-w-11 text-muted-foreground hover:text-foreground"
                     >
                       {showRegisterPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                    </button>
+                    </Button>
                   </div>
                   <PasswordStrengthBar password={registerPassword} email={registerEmail} name={registerName} />
                 </div>

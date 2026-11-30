@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { pickFeaturedListings, formatRupiahShort } from "@/hooks/useFeaturedListings";
 
 const row = (id: string, extra: Record<string, unknown> = {}) => ({
-  id, slug: `slug-${id}`, title: `Villa ${id}`, status: "active", property_type: "villa",
+  id, slug: `slug-${id}`, title: `Villa ${id}`, status: "active", approval_status: "approved", property_type: "villa",
   listing_type: "sale", price: 1_000_000_000, cover_image: `https://img/${id}.jpg`, created_at: `2026-01-0${id.length}`, ...extra,
 });
 
@@ -19,9 +19,14 @@ describe("Properti Pilihan selection", () => {
     const out = pickFeaturedListings(rows, 2);
     expect(out.map((l) => l.propertyType).sort()).toEqual(["house", "villa"]);
   });
-  it("keeps the demo flag so the card can show DEMO", () => {
-    expect(pickFeaturedListings([row("a", { is_demo: true })])[0].isDemo).toBe(true);
-    expect(pickFeaturedListings([row("a")])[0].isDemo).toBe(false);
+  it("never shows demo inventory", () => {
+    expect(pickFeaturedListings([row("a", { is_demo: true })])).toEqual([]);
+  });
+  it("never shows unapproved inventory", () => {
+    expect(pickFeaturedListings([row("a", { approval_status: "pending" })])).toEqual([]);
+  });
+  it("includes approved published inventory", () => {
+    expect(pickFeaturedListings([row("a", { status: "published" })])[0].id).toBe("a");
   });
   it("links to the permanent readable listing URL", () => {
     expect(pickFeaturedListings([row("a")])[0].href).toBe("/properties/slug-a");

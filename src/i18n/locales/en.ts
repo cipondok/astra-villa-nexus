@@ -1,6 +1,7 @@
 import type { TranslationMap } from '../translations';
 
 const en: TranslationMap = {
+  cookieConsent: {"title": "Cookie settings", "body": "We count visits without identifying you. If you accept analytics, we also measure clicks.", "privacy": "Privacy policy", "necessary": "Necessary — always on", "analytics": "Analytics, provided by Lovable and Google Analytics when configured", "marketing": "Advertising, provided by Google when configured", "marketingNote": "No advertising tag is currently configured. This preference does not activate a provider.", "accept": "Accept all", "reject": "Reject all", "customize": "Customize", "save": "Save preferences", "saved": "Your preferences have been saved.", "gpc": "Your browser’s Global Privacy Control signal applies. Optional tracking is disabled."},
   common: {
     loading: 'Loading...',
     slowConnection: 'Slow connection...',

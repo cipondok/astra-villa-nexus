@@ -10,6 +10,8 @@ interface SignupPromotionBannerProps {
 
 const PROMO_END_DATE = new Date('2026-03-31T23:59:59');
 
+export const isSignupPromotionActive = (now = Date.now()) => now < PROMO_END_DATE.getTime();
+
 const SignupPromotionBanner = ({ onSignupClick, compact = false }: SignupPromotionBannerProps) => {
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
   const [dismissed, setDismissed] = useState(false);
@@ -35,7 +37,7 @@ const SignupPromotionBanner = ({ onSignupClick, compact = false }: SignupPromoti
     return () => clearInterval(timer);
   }, []);
 
-  if (dismissed) return null;
+  if (dismissed || !isSignupPromotionActive()) return null;
 
   if (compact) {
     return (

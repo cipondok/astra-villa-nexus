@@ -208,8 +208,8 @@ const About = () => {
           {/* Hero */}
           <div className="text-center mb-8 sm:mb-12 md:mb-16">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold-primary/10 border border-gold-primary/20 mb-4">
-              <Sparkles className="h-4 w-4 text-gold-primary" />
-              <span className="text-sm font-medium text-gold-primary">{t('about.badge')}</span>
+              <Sparkles className="h-4 w-4 text-foreground" />
+              <span className="text-sm font-medium text-foreground">{t('about.badge')}</span>
             </div>
             <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-3 sm:mb-4 leading-tight">
               About ASTRA Villa — Southeast Asia's Real Estate OS
@@ -222,7 +222,7 @@ const About = () => {
           {/* Vision */}
           <Card className="border-gold-primary/20 hover:border-gold-primary/40 transition-all duration-300 mb-8 sm:mb-12 md:mb-16 bg-gradient-to-br from-card to-card/50">
             <CardContent className="pt-6 sm:pt-8 pb-6 sm:pb-8 text-center">
-              <Globe className="h-8 w-8 text-gold-primary mx-auto mb-4" />
+              <Globe className="h-8 w-8 text-foreground mx-auto mb-4" />
               <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground mb-3">
                 {t('about.vision')}
               </h2>
@@ -239,7 +239,7 @@ const About = () => {
                   t('about.visionTag6'),
                   t('about.visionTag7'),
                 ].map((tag, i) => (
-                  <Badge key={i} variant="outline" className="border-gold-primary/30 text-gold-primary/80 bg-gold-primary/5">
+                  <Badge key={i} variant="outline" className="border-gold-primary/30 text-foreground/80 bg-gold-primary/5">
                     {tag}
                   </Badge>
                 ))}
@@ -259,7 +259,7 @@ const About = () => {
                   <Card key={index} className="border-gold-primary/10 hover:border-gold-primary/30 hover:-translate-y-1 transition-all duration-300">
                     <CardHeader>
                       <div className="mx-auto w-12 h-12 bg-gradient-to-br from-gold-primary/20 to-gold-primary/5 rounded-full flex items-center justify-center mb-4 border border-gold-primary/20">
-                        <IconComponent className="h-6 w-6 text-gold-primary" />
+                        <IconComponent className="h-6 w-6 text-foreground" />
                       </div>
                       <CardTitle className="text-lg text-center">{pillar.title}</CardTitle>
                     </CardHeader>
@@ -285,7 +285,7 @@ const About = () => {
                   <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-gold-primary/60 to-gold-primary/20" />
                   <CardContent className="pt-6 text-center">
                     <div className="w-10 h-10 rounded-full bg-gold-primary/10 border border-gold-primary/20 flex items-center justify-center mx-auto mb-3">
-                      <span className="text-gold-primary font-bold text-sm">{item.step}</span>
+                      <span className="text-foreground font-bold text-sm">{item.step}</span>
                     </div>
                     <h3 className="font-semibold text-foreground mb-2 text-sm">{item.title}</h3>
                     <p className="text-xs text-muted-foreground">{item.desc}</p>
@@ -308,7 +308,7 @@ const About = () => {
                     <CardHeader>
                       <div className="flex items-center gap-3">
                         <div className="p-2 bg-gold-primary/10 rounded-lg">
-                          <IconComponent className="h-5 w-5 text-gold-primary" />
+                          <IconComponent className="h-5 w-5 text-foreground" />
                         </div>
                         <CardTitle className="text-base">{layer.title}</CardTitle>
                       </div>
@@ -334,8 +334,8 @@ const About = () => {
                     <div className="flex items-center justify-between">
                       <CardTitle className="text-base">{phase.phase}</CardTitle>
                       <Badge variant="outline" className={`text-xs ${
-                        index === 0 ? 'border-green-500/30 text-green-600 bg-green-500/5' :
-                        index === 1 ? 'border-gold-primary/30 text-gold-primary bg-gold-primary/5' :
+                        index === 0 ? 'border-green-500/30 text-foreground bg-green-500/5' :
+                        index === 1 ? 'border-gold-primary/30 text-foreground bg-gold-primary/5' :
                         'border-muted text-muted-foreground bg-muted/5'
                       }`}>
                         {phase.status}
@@ -390,7 +390,7 @@ const About = () => {
                   <Card key={index} className="text-center border-gold-primary/10 hover:border-gold-primary/30 hover:-translate-y-1 transition-all duration-300">
                     <CardHeader>
                       <div className="mx-auto w-12 h-12 bg-gradient-to-br from-gold-primary/20 to-gold-primary/5 rounded-full flex items-center justify-center mb-4 border border-gold-primary/20">
-                        <IconComponent className="h-6 w-6 text-gold-primary" />
+                        <IconComponent className="h-6 w-6 text-foreground" />
                       </div>
                       <CardTitle className="text-lg">{value.title}</CardTitle>
                     </CardHeader>
@@ -408,7 +408,7 @@ const About = () => {
           {/* Expansion */}
           <Card className="border-gold-primary/20 hover:border-gold-primary/40 transition-all duration-300 mb-8 sm:mb-12 md:mb-16">
             <CardContent className="pt-6 sm:pt-8 pb-6 sm:pb-8 text-center">
-              <MapPin className="h-8 w-8 text-gold-primary mx-auto mb-4" />
+              <MapPin className="h-8 w-8 text-foreground mx-auto mb-4" />
               <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground mb-3">
                 {t('about.expansionTitle')}
               </h2>
@@ -425,8 +425,8 @@ const About = () => {
           >
             <div className="text-center mb-6 sm:mb-8">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold-primary/10 border border-gold-primary/20 mb-3">
-                <HelpCircle className="h-4 w-4 text-gold-primary" />
-                <span className="text-xs font-medium text-gold-primary">FAQ</span>
+                <HelpCircle className="h-4 w-4 text-foreground" />
+                <span className="text-xs font-medium text-foreground">FAQ</span>
               </div>
               <h2
                 id="about-faq-heading"
@@ -443,7 +443,7 @@ const About = () => {
                 <Accordion type="single" collapsible className="w-full">
                   {faqItems.map((item, i) => (
                     <AccordionItem key={i} value={`faq-${i}`}>
-                      <AccordionTrigger className="text-left text-sm sm:text-base font-semibold hover:text-gold-primary">
+                      <AccordionTrigger className="text-left text-sm sm:text-base font-semibold hover:text-foreground">
                         {item.q}
                       </AccordionTrigger>
                       <AccordionContent className="text-sm text-muted-foreground leading-relaxed">
@@ -460,7 +460,7 @@ const About = () => {
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-center justify-center">
                 <div className="p-2 bg-gold-primary/10 rounded-lg">
-                  <Users className="h-5 w-5 text-gold-primary" />
+                  <Users className="h-5 w-5 text-foreground" />
                 </div>
                 {t('about.team')}
               </CardTitle>
