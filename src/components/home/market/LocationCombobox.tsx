@@ -45,7 +45,7 @@ export function LocationCombobox({ value, onChange, label, placeholder, suggesti
         </div>
         <ul id={`${id}-list`} role="listbox" aria-label={suggestionsLabel} className="max-h-60 overflow-y-auto">
           {options.map((name, index) => <li key={name} id={`${id}-${index}`} role="option" aria-selected={active === index}>
-            <Button type="button" variant={active === index ? "secondary" : "ghost"} className="min-h-11 w-full justify-start gap-2 font-normal" tabIndex={-1}
+            <Button type="button" variant="ghost" className="min-h-11 w-full justify-start gap-2 font-normal" tabIndex={-1}
               onMouseDown={event => event.preventDefault()} onClick={() => choose(name)} onMouseEnter={() => setActive(index)}><MapPin className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />{name}</Button>
           </li>)}
         </ul>

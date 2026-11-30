@@ -89,7 +89,7 @@ export function HomeSearchPanel() {
         <span className="mk-label">{tr("tabsLabel")}</span>
         <Tabs value={tab} onValueChange={value => { if (value === "buy" || value === "rent" || value === "new") changeTab(value); }}>
           <TabsList aria-label={tr("tabsLabel")} className="h-12 w-full gap-1 rounded-lg border border-border bg-muted p-0.5 md:w-auto">
-            {(["buy", "rent", "new"] as const).map(value => <TabsTrigger key={value} value={value} className="min-h-11 flex-1 px-3 text-sm data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm">{tr(value === "buy" ? "tabBuy" : value === "rent" ? "tabRent" : "tabNew")}</TabsTrigger>)}
+            {(["buy", "rent", "new"] as const).map(value => <TabsTrigger key={value} value={value} className="min-h-11 flex-1 px-3 text-sm data-[state=active]:bg-background data-[state=active]:text-primary-strong data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-primary/60">{tr(value === "buy" ? "tabBuy" : value === "rent" ? "tabRent" : "tabNew")}</TabsTrigger>)}
           </TabsList>
         </Tabs>
       </div>
@@ -101,20 +101,20 @@ export function HomeSearchPanel() {
           </TabsList>
           {PROPERTY_TYPE_GROUPS.map(item => <TabsContent key={item.id} value={item.id} className="grid grid-cols-2 gap-2">
             {PROPERTY_TYPES.filter(option => (item.types as readonly string[]).includes(option.id)).map(option =>
-              <Button type="button" key={option.id} variant={type === option.id ? "default" : "outline"} aria-pressed={type === option.id} className="min-h-11 h-auto whitespace-normal px-2 py-2 text-sm" onClick={() => { setType(option.id); if (option.id === "land") setAreaKind("land"); }}>{t(`marketHome.types.${option.id}`, option.label)}</Button>)}
+              <Button type="button" key={option.id} variant="outline" aria-pressed={type === option.id} className="min-h-11 h-auto whitespace-normal px-2 py-2 text-sm" onClick={() => { setType(option.id); if (option.id === "land") setAreaKind("land"); }}>{t(`marketHome.types.${option.id}`, option.label)}</Button>)}
           </TabsContent>)}
         </Tabs>
       </FilterControl>
     </div>
     <div className="mt-4 grid grid-cols-1 items-end gap-3 border-t border-[var(--line)] pt-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.2fr)_auto]">
       <FilterControl {...common("area", () => { setAreaMin(""); setAreaMax(""); })} label={tr("area")} value={areaMin || areaMax ? `${tr(`${areaKind}Area`)} · ${rangeLabel(areaMin, areaMax, "m²")}` : tr("anyArea")} icon={<Ruler className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />}>
-        <div className="mb-4 grid grid-cols-2 gap-2">{(["building", "land"] as const).map(kind => <Button type="button" key={kind} variant={areaKind === kind ? "default" : "outline"} aria-pressed={areaKind === kind} className="min-h-11 px-2 text-xs" onClick={() => setAreaKind(kind)}>{tr(`${kind}Area`)}</Button>)}</div>
+        <div className="mb-4 grid grid-cols-2 gap-2">{(["building", "land"] as const).map(kind => <Button type="button" key={kind} variant="outline" aria-pressed={areaKind === kind} className="min-h-11 px-2 text-xs" onClick={() => setAreaKind(kind)}>{tr(`${kind}Area`)}</Button>)}</div>
         {numericRange("area", areaMin, areaMax, setAreaMin, setAreaMax, "m²")}
       </FilterControl>
       <FilterControl {...common("rooms", () => { setBeds(""); setBaths(""); })} label={tr("rooms")} value={beds || baths ? `${beds || "0"}+ ${tr("beds")} · ${baths || "0"}+ ${tr("baths")}` : tr("anyRooms")} icon={<BedDouble className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />}>
         {([{ label: tr("beds"), value: beds, set: setBeds }, { label: tr("baths"), value: baths, set: setBaths }]).map(room => <fieldset key={room.label} className="mb-4 last:mb-0">
           <legend className="mb-2 text-xs font-medium">{room.label} · {tr("minimum")}</legend>
-          <div className="grid grid-cols-3 gap-2">{["", ...BEDROOM_OPTIONS.map(String)].map(value => <Button type="button" key={value} variant={room.value === value ? "default" : "outline"} aria-pressed={room.value === value} className="min-h-11" onClick={() => room.set(value)}>{value ? `${value}+` : tr("anyBeds")}</Button>)}</div>
+          <div className="grid grid-cols-3 gap-2">{["", ...BEDROOM_OPTIONS.map(String)].map(value => <Button type="button" key={value} variant="outline" aria-pressed={room.value === value} className="min-h-11" onClick={() => room.set(value)}>{value ? `${value}+` : tr("anyBeds")}</Button>)}</div>
         </fieldset>)}
       </FilterControl>
       <FilterControl {...common("price", resetPrice)} label={tr("price")} value={priceMin || priceMax ? `Rp ${rangeLabel(priceMin, priceMax, "")}` : selectedPrice ? t(`marketHome.prices.${selectedPrice.id}`, selectedPrice.label) : tr("anyPrice")} icon={<Banknote className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />}>

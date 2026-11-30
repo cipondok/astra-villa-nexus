@@ -30,3 +30,4 @@
 - Selected privileged workers use the shared server-verified access gate before processing input; property-action guards verify live inventory and active representation; why: service-role operations must not trust caller identities or property references.
 - Spreadsheet exports encode every cell through safeCsv; why: quoting alone does not prevent spreadsheet formula execution.
 - Approval, verification and financial fields use private database triggers, and AI-writing entitlements are read server-side; why: direct table writes must not bypass application checks.
+- Selected/active states (aria-pressed, aria-selected options/tabs, aria-current, data-state=on/active) take the primary token via one shared layer at the end of `src/index.css` and the shared tabs/toggle components; selected chips stay outline variant with tint; why: one brand selection style across all pages without per-page patches.

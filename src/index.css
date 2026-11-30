@@ -3142,3 +3142,17 @@ html:not(.dark) [class*="shadow-accent"], html:not(.dark) [class*="shadow-orange
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+/* Shared selected/active states: brand primary token for text/border plus a subtle tint; unselected stays neutral. */
+:is([aria-pressed="true"], [role="option"][aria-selected="true"], [role="tab"][aria-selected="true"],
+  [data-state="on"], [aria-current="page"], [aria-current="true"]):not([data-astra-variant="default"]):not(.btn-primary) {
+  color: hsl(var(--primary-strong));
+  border-color: hsl(var(--primary));
+  background-color: hsl(var(--primary) / 0.12);
+}
+:is([aria-pressed="true"], [role="option"][aria-selected="true"], [data-state="on"]):not([data-astra-variant="default"]):hover {
+  background-color: hsl(var(--primary) / 0.18);
+}
+:is([aria-current="page"], [aria-current="true"]) svg,
+:is([aria-pressed="true"], [data-state="on"]):not([data-astra-variant="default"]) svg { color: hsl(var(--primary-strong)); }
+input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color: hsl(var(--primary)); }
