@@ -1,3 +1,4 @@
+import { csvRow } from "@/lib/safeCsv";
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -104,7 +105,7 @@ const BulkPropertyActions = () => {
     const csv = [
       "ID,Title,Status,Type,City,Price,Created",
       ...rows.map((p) =>
-        [p.id, `"${p.title || ""}"`, p.status, p.property_type, p.city, p.price, p.created_at].join(",")
+        csvRow([p.id, p.title || "", p.status, p.property_type, p.city, p.price, p.created_at])
       ),
     ].join("\n");
 

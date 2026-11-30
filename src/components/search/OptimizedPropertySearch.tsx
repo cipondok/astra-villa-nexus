@@ -1,3 +1,4 @@
+import { csvRow } from "@/lib/safeCsv";
 import React, { useState, useMemo, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -1219,27 +1220,27 @@ const OptimizedPropertySearch = ({ onResultSelect, showAnalytics = false }: Opti
       : ['Title', 'Type', 'Listing', 'Price', 'Bedrooms', 'Bathrooms', 'Area (sqm)', 'Location', 'City', 'Description'];
     
     const csvContent = [
-      headers.join(','),
+      csvRow(headers),
       ...sortedResults.map(property => {
         const baseData = [
-          `"${property.title.replace(/"/g, '""')}"`,
+          property.title,
           property.property_type,
           property.listing_type,
           property.price,
           property.bedrooms,
           property.bathrooms,
           property.area_sqm || 0,
-          `"${property.area.replace(/"/g, '""')}"`,
+          property.area,
           property.city,
-          `"${(property.description || '').replace(/"/g, '""').substring(0, 200)}"`
+          (property.description || '').substring(0, 200)
         ];
         
         if (hasImageSearch) {
           const similarity = similarityScores[property.id] || 0;
-          return [similarity, ...baseData].join(',');
+          return csvRow([similarity, ...baseData]);
         }
         
-        return baseData.join(',');
+        return csvRow(baseData);
       })
     ].join('\n');
 

@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 import { getAuthContext } from "../_shared/auth.ts";
+import { requirePropertyManager } from "../_shared/selectedPropertyAccess.ts";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
@@ -34,6 +35,9 @@ Deno.serve(async (req) => {
         if (mode === "create_flash_deal") body.seller_id = auth.userId;
         if (mode === "place_bid") body.bidder_id = auth.userId;
         if (mode === "create_auction") body.created_by = auth.userId;
+      }
+      if (mode === "create_flash_deal" || mode === "create_auction") {
+        await requirePropertyManager(auth, body.property_id);
       }
       if (mode === "place_bid") {
         const amt = Number(body.bid_amount);

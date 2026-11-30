@@ -1,4 +1,5 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { adminAccessResponse } from "../_shared/selectedWorkerAccess.ts";
+import { createClient } from "npm:@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -34,6 +35,8 @@ function momentumTrend(current: number, previous: number): string {
 }
 
 Deno.serve(async (req) => {
+  const denied = await adminAccessResponse(req);
+  if (denied) return denied;
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }

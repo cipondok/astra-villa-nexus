@@ -1,5 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { serviceClient, userIsAdmin } from "../_shared/auth.ts";
+import { hasDescriptionAccess } from "../_shared/selectedInputRules.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -38,6 +40,18 @@ serve(async (req) => {
 
     const body = await req.json();
     const { property_id, tone = "luxury", save_results = false, rewrite_text, standalone = false, property_data } = body;
+
+    if (!await userIsAdmin(user.id)) {
+      const { data: member, error: memberError } = await serviceClient().from("profiles")
+        .select("user_levels(name)").eq("id", user.id).maybeSingle();
+      const levels = member?.user_levels;
+      const level = Array.isArray(levels) ? levels[0] : levels;
+      if (memberError || !hasDescriptionAccess(level?.name)) {
+        return new Response(JSON.stringify({ error: "Membership upgrade required", upgrade_required: true }), {
+          status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    }
 
     // Fetch property data from DB or use standalone payload
     let propertyData: any = null;

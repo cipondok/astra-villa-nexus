@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2";
 
 import { HttpError, userIsAdmin } from "../_shared/auth.ts";
 const corsHeaders = {
@@ -380,6 +380,9 @@ async function walletOperation(params: Record<string, any>, supabase: any, userI
 
     case 'credit':
     case 'debit': {
+      if (params.__is_admin !== true && params.__is_cron !== true) {
+        throw new HttpError(403, "Wallet adjustments require authorized processing");
+      }
       if (!amount || amount <= 0) throw new Error("Valid amount required");
       const { data, error } = await supabase.from('transaction_logs').insert({
         user_id: userId,

@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.10";
+import { createClient } from "npm:@supabase/supabase-js@2.49.10";
+import { getVerifiedUserId } from "../_shared/auth.ts";
 
 /**
  * DEAL ENGINE — Centralized router for all deal, pricing, and negotiation modes.
@@ -40,6 +41,12 @@ serve(async (req) => {
   try {
     const body = await req.json();
     const mode = body.mode || body.payload?.mode;
+
+    if (mode === "smart_pricing" && !await getVerifiedUserId(req)) {
+      return new Response(JSON.stringify({ error: "Authentication required" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     if (!mode) {
       return new Response(

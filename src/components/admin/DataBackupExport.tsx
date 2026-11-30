@@ -1,3 +1,4 @@
+import { csvCell, csvRow } from "@/lib/safeCsv";
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -132,14 +133,11 @@ const DataBackupExport = () => {
           } else {
             const headers = Object.keys(allData[0]);
             const csvRows = [
-              headers.join(","),
+              csvRow(headers),
               ...allData.map((row) =>
                 headers
                   .map((h) => {
-                    const val = row[h];
-                    if (val === null || val === undefined) return "";
-                    const str = typeof val === "object" ? JSON.stringify(val) : String(val);
-                    return `"${str.replace(/"/g, '""')}"`;
+                    return csvCell(row[h]);
                   })
                   .join(",")
               ),

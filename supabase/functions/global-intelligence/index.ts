@@ -1,6 +1,7 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.10";
+import { createClient } from "npm:@supabase/supabase-js@2.49.10";
 
 import { getAuthContext } from "../_shared/auth.ts";
+import { regionUpdate } from "../_shared/regionUpdate.ts";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
@@ -63,9 +64,12 @@ Deno.serve(async (req) => {
     if (action === "update_region") {
       const { region_id, updates } = body;
       if (!region_id || !updates) return json({ error: "region_id and updates required" }, 400);
+      let permittedUpdates;
+      try { permittedUpdates = regionUpdate(updates); }
+      catch { return json({ error: "Invalid region configuration" }, 400); }
       const { error } = await supabase
         .from("global_regions")
-        .update({ ...updates, updated_at: new Date().toISOString() })
+        .update({ ...permittedUpdates, updated_at: new Date().toISOString() })
         .eq("region_id", region_id);
       if (error) return json({ error: error.message }, 500);
       return json({ success: true });

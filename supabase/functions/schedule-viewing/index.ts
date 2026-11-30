@@ -1,4 +1,5 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { isLiveProperty } from "../_shared/selectedInputRules.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -59,26 +60,43 @@ Deno.serve(async (req) => {
     }
 
     // 1. Prevent double booking - check agent availability in ±duration window
+    const { data: property } = await adminClient.from("properties")
+      .select("id,owner_id,agent_id,approval_status,status,is_demo").eq("id", property_id).maybeSingle();
+    if (!isLiveProperty(property) || property.agent_id !== agent_id) {
+      return new Response(JSON.stringify({ error: "Property unavailable" }), {
+        status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const { data: agentRole } = await adminClient.from("user_roles").select("role")
+      .eq("user_id", agent_id).eq("role", "agent").eq("is_active", true).limit(1);
+    if (!agentRole?.length) {
+      return new Response(JSON.stringify({ error: "Viewing unavailable" }), {
+        status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
     const scheduledTime = new Date(scheduled_at);
+    if (!Number.isFinite(scheduledTime.getTime()) || typeof duration_minutes !== "number" ||
+      !Number.isInteger(duration_minutes) || duration_minutes < 15 || duration_minutes > 240) {
+      return new Response(JSON.stringify({ error: "Invalid viewing time" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
     const windowStart = new Date(scheduledTime.getTime() - duration_minutes * 60 * 1000);
     const windowEnd = new Date(scheduledTime.getTime() + duration_minutes * 60 * 1000);
 
-    const { data: conflicts } = await adminClient
+    const { count: conflictCount, error: conflictError } = await adminClient
       .from("property_viewings")
-      .select("id, scheduled_at")
+      .select("id", { count: "exact", head: true })
       .eq("agent_id", agent_id)
       .in("status", ["requested", "confirmed"])
       .gte("scheduled_at", windowStart.toISOString())
       .lte("scheduled_at", windowEnd.toISOString());
 
-    if (conflicts && conflicts.length > 0) {
+    if (conflictError) throw new Error("Availability check failed");
+    if (conflictCount && conflictCount > 0) {
       return new Response(
         JSON.stringify({
           error: "Time slot conflicts with existing viewing",
-          conflicting_viewings: conflicts.map((c: any) => ({
-            id: c.id,
-            scheduled_at: c.scheduled_at,
-          })),
         }),
         { status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );

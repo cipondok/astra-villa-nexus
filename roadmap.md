@@ -67,7 +67,7 @@
 - [x] Run targeted tests, lint and preview checks; document external blockers
 
 - [x] Read deep security result: 24 errors + 33 warnings; scanner coverage remains incomplete
-- [ ] Remediate and verify deep security findings — blocked: server authorization/schema review and approved production deployment required
+- [ ] Complete security rescan and signed-in verification — blocked: external Supabase test-session access and incomplete scanner coverage
 - [ ] Verify owner/admin/upload/enquiry journeys — blocked: no usable signed-in session and no genuine published inventory
 - [ ] Confirm legal operator, retention, jurisdiction and provider agreements — blocked: owner/legal review required
 - [ ] True HTTP 404 and per-route social crawler metadata — blocked: current hosting serves a static SPA shell
@@ -80,3 +80,11 @@
 - [x] Refresh the shared footer, mobile collapse and verified contact links
 - [x] Use system theme by default, persist visitor choice and synchronize theme controls
 - [x] Verify themes, responsive pages, navigation and targeted checks without publishing
+
+# Roadmap — Selected security fixes
+- [x] Secure selected processing endpoints and private intelligence reads
+- [x] Protect financial, verification and approval fields in existing tables
+- [x] Validate selected property actions, payments, AI context and exports
+- [x] Test safeguards and mark the 56 resolved selected findings fixed
+- [ ] Remove public lockout-status disclosure — blocked: owner approval to change pre-sign-in lockout messaging
+- [ ] Verify legitimate signed-in flows — blocked: no supported test session for this external Supabase project

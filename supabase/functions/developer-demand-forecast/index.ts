@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -23,6 +23,9 @@ serve(async (req) => {
       let query = supabase
         .from("properties")
         .select("id, title, city, district, property_type, price, building_size, land_size, status, created_at, demand_heat_score, opportunity_score, investment_score, ai_rental_yield, views_count")
+        .eq("approval_status", "approved")
+        .eq("is_demo", false)
+        .in("status", ["active", "published"])
         .order("created_at", { ascending: false })
         .limit(500);
 

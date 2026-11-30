@@ -1,5 +1,6 @@
+import { adminAccessResponse } from "../_shared/selectedWorkerAccess.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.10";
+import { createClient } from "npm:@supabase/supabase-js@2.49.10";
 import { getAuthContext } from "../_shared/auth.ts";
 
 const corsHeaders = {
@@ -12,6 +13,8 @@ const MAX_TASKS_PER_CYCLE = 10;
 const MAX_RETRIES = 3;
 
 serve(async (req) => {
+  const denied = await adminAccessResponse(req);
+  if (denied) return denied;
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }

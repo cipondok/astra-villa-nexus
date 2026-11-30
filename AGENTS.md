@@ -26,3 +26,6 @@
 
 - ThemeProvider defaults to system preference and resolves OS changes in React state; prepaint head logic uses the same fallback; why: controls and native inputs must agree with the visible theme without a first-load flash.
 - Shared navigation uses a brand/search/action row and a desktop marketplace row with an ecosystem menu; phone menus and footer groups use existing Radix primitives; why: preserve all destinations without crowded controls or custom focus handling.
+- Selected privileged workers use the shared server-verified access gate before processing input; property-action guards verify live inventory and active representation; why: service-role operations must not trust caller identities or property references.
+- Spreadsheet exports encode every cell through safeCsv; why: quoting alone does not prevent spreadsheet formula execution.
+- Approval, verification and financial fields use private database triggers, and AI-writing entitlements are read server-side; why: direct table writes must not bypass application checks.

@@ -1,3 +1,4 @@
+import { csvRow } from "@/lib/safeCsv";
 import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -346,7 +347,7 @@ const PropertyListManagement = ({ onAddProperty }: PropertyListManagementProps) 
         p.area_sqm?.toString() || '0',
         new Date(p.created_at).toLocaleDateString()
       ])
-    ].map(row => row.join(',')).join('\n');
+    ].map(csvRow).join('\n');
 
     const blob = new Blob([csvContent], { type: 'text/csv' });
     const url = window.URL.createObjectURL(blob);

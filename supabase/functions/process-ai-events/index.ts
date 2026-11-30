@@ -1,3 +1,4 @@
+import { adminAccessResponse } from "../_shared/selectedWorkerAccess.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const corsHeaders = {
@@ -22,6 +23,8 @@ const EVENT_WORKER_MAP: Record<string, string[]> = {
 };
 
 Deno.serve(async (req) => {
+  const denied = await adminAccessResponse(req);
+  if (denied) return denied;
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }

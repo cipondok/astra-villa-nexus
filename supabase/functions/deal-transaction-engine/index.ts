@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { isLiveProperty } from "../_shared/selectedInputRules.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -39,6 +40,20 @@ Deno.serve(async (req) => {
       const { property_id, offer_id, seller_user_id, agent_id, agreed_price, deposit_amount, currency, country_origin } = body;
       if (!property_id) throw new Error("property_id required");
 
+      const { data: listing, error: listingError } = await supabase.from("properties")
+        .select("id,owner_id,agent_id,approval_status,status,is_demo").eq("id", property_id).maybeSingle();
+      if (listingError || !isLiveProperty(listing) || !listing.owner_id) {
+        throw new Error("Property unavailable");
+      }
+      if ((seller_user_id && seller_user_id !== listing.owner_id) || (agent_id && agent_id !== listing.agent_id)) {
+        throw new Error("Property participants do not match the listing");
+      }
+      if (offer_id) {
+        const { data: offer } = await supabase.from("property_offers")
+          .select("id").eq("id", offer_id).eq("property_id", property_id).eq("buyer_id", user.id).maybeSingle();
+        if (!offer) throw new Error("Offer unavailable");
+      }
+
       const { data: lockouts } = await supabase
         .from("account_lockouts")
         .select("failed_attempts")
@@ -55,8 +70,8 @@ Deno.serve(async (req) => {
         property_id,
         offer_id: offer_id || null,
         buyer_user_id: user.id,
-        seller_user_id: seller_user_id || null,
-        agent_id: agent_id || null,
+        seller_user_id: listing.owner_id,
+        agent_id: listing.agent_id,
         agreed_price: agreed_price || null,
         deposit_amount: deposit_amount || null,
         deposit_deadline,

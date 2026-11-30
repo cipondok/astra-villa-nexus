@@ -1,4 +1,5 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
+import { createClient } from 'npm:@supabase/supabase-js@2.39.3';
+import { getAuthContext } from "../_shared/auth.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -234,6 +235,13 @@ Deno.serve(async (req) => {
       // ─── GENERATE VENDOR FUNCTION (profile/analytics) ───
       case 'generate_vendor_function': {
         const { subAction, vendorId } = params;
+        const auth = await getAuthContext(req);
+        if (!auth.isAdmin && (!auth.userId || vendorId !== auth.userId)) {
+          return new Response(JSON.stringify({ success: false, error: "Not authorized" }), {
+            status: auth.userId ? 403 : 401,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
 
         switch (subAction) {
           case 'profile_summary': {

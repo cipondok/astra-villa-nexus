@@ -1,4 +1,5 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { getAuthContext } from "../_shared/auth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -23,6 +24,22 @@ Deno.serve(async (req) => {
 
     const body = await req.json().catch(() => ({}));
     const mode = body.mode || "full"; // "full" | "score" | "match" | "route"
+    const auth = await getAuthContext(req);
+    if (!auth.userId && !auth.isInternal) {
+      return new Response(JSON.stringify({ error: "Authentication required" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (!auth.isAdmin) {
+      if (mode !== "match" || (body.requester_id && body.requester_id !== auth.userId)) {
+        return new Response(JSON.stringify({ error: "Forbidden" }), {
+          status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      body.requester_id = auth.userId;
+      // A caller cannot claim an elevated requester role for matching.
+      body.requester_role = "general_user";
+    }
     const nowISO = new Date().toISOString();
 
     let vendorsScored = 0;

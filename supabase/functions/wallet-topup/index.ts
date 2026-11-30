@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { validTopupInput, validIDRCharge } from "../_shared/selectedInputRules.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -105,9 +106,13 @@ async function convertToIDR(amount: number, fromCurrency: string, supabase: any)
 async function createTopup(params: Record<string, any>, supabase: any, userId: string) {
   const { amount, currency = 'IDR', deposit_currency, payment_type } = params;
   const sourceCurrency = deposit_currency || currency;
+  if (!validTopupInput(amount, sourceCurrency)) throw new Error("Invalid top-up amount or currency");
   
   // Convert foreign currency to IDR
   const { idrAmount, fxRate, source: fxSource } = await convertToIDR(amount, sourceCurrency, supabase);
+  if (!validIDRCharge(idrAmount) || !Number.isFinite(fxRate) || fxRate <= 0) {
+    throw new Error("Invalid top-up conversion");
+  }
   
   if (idrAmount < 10000) throw new Error("Minimum deposit equivalent is Rp 10,000");
   if (idrAmount > 500000000) throw new Error("Maximum single deposit equivalent is Rp 500,000,000");
