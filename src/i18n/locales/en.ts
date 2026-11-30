@@ -1273,6 +1273,9 @@ const en: TranslationMap = {
   propertyListings: {
     title: 'Featured Properties',
     subtitle: 'Discover premium real estate opportunities',
+    noPublishedListings: 'No property listings available yet',
+    noPublishedListingsDescription: 'There are currently no approved property listings in this collection. Please check back later.',
+    clearSearch: 'Clear search filters',
     noResults: 'No properties found matching your search',
     searchResults: 'Search Results',
     noFeaturedProperties: 'No properties available at the moment',

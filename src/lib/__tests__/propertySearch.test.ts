@@ -1,8 +1,18 @@
 import { describe, it, expect } from "vitest";
-import { buildPropertySearchUrl, priceRangesFor, findPriceRange } from "@/lib/propertySearch";
+import { buildPropertySearchUrl, priceRangesFor, findPriceRange, hasPropertySearchFilters } from "@/lib/propertySearch";
 import { matchLocations } from "@/data/locationSuggestions";
 
 describe("homepage property search", () => {
+  it("plain browsing and display preferences are not a search", () => {
+    expect(hasPropertySearchFilters(new URLSearchParams())).toBe(false);
+    expect(hasPropertySearchFilters(new URLSearchParams("lang=en&sort=newest&view=list&type=all"))).toBe(false);
+  });
+  it("recognizes submitted listing filters", () => {
+    for (const query of ["q=villa", "location=Bali", "type=house", "price=1b-3b", "beds=3", "listing_type=rent"]) {
+      expect(hasPropertySearchFilters(new URLSearchParams(query))).toBe(true);
+    }
+    expect(hasPropertySearchFilters(new URLSearchParams("q=%20&beds=0&price=invalid"))).toBe(false);
+  });
   it("Beli searches properties for sale", () => {
     expect(buildPropertySearchUrl({ tab: "buy" })).toBe("/dijual");
   });

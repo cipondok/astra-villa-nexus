@@ -1276,6 +1276,9 @@ const id: TranslationMap = {
   propertyListings: {
     title: 'Properti Unggulan',
     subtitle: 'Temukan peluang real estate premium',
+    noPublishedListings: 'Belum ada properti tersedia',
+    noPublishedListingsDescription: 'Saat ini belum ada iklan properti yang disetujui dalam koleksi ini. Silakan kembali lagi nanti.',
+    clearSearch: 'Hapus filter pencarian',
     noResults: 'Tidak ada properti yang sesuai pencarian Anda',
     searchResults: 'Hasil Pencarian',
     noFeaturedProperties: 'Tidak ada properti tersedia saat ini',

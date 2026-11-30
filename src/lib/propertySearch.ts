@@ -49,6 +49,15 @@ export const PROPERTY_TYPES: { id: string; label: string }[] = [
 
 export const BEDROOM_OPTIONS = [1, 2, 3, 4, 5];
 
+/** Route presets, language, sort and view are browsing context, not a submitted search. */
+export function hasPropertySearchFilters(params: URLSearchParams): boolean {
+  const textKeys = ["q", "query", "location", "tag", "collection", "intent", "listing_type"];
+  return textKeys.some((key) => Boolean(params.get(key)?.trim()))
+    || Boolean(params.get("type")?.trim() && params.get("type")?.toLowerCase() !== "all")
+    || Boolean(findPriceRange(params.get("price")))
+    || Number(params.get("beds")) >= 1;
+}
+
 export interface SearchInput {
   tab: SearchTab;
   location?: string;

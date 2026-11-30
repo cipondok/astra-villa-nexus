@@ -18,8 +18,9 @@ import { useIntersectionObserver } from "@/hooks/useIntersectionObserver";
 import { useTrackEvent } from "@/hooks/useTrackEvent";
 import { MarketplaceDevOverlay } from "@/components/dev/MarketplaceDevOverlay";
 import { LOCATION_SUGGESTIONS } from "@/data/locationSuggestions";
-import { findPriceRange, priceRangesFor } from "@/lib/propertySearch";
+import { findPriceRange, priceRangesFor, hasPropertySearchFilters } from "@/lib/propertySearch";
 import { propertyPath } from "@/lib/propertySeo";
+import { useTranslation } from "@/i18n/useTranslation";
 
 /* Location suggestions for the <datalist> come from the shared list used by the homepage search. */
 
@@ -153,10 +154,12 @@ const PATH_PRESETS: Record<string, { listingType?: string; collection?: string; 
 };
 
 export default function Properties() {
+  const { t } = useTranslation();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const preset = PATH_PRESETS[pathname] ?? {};
   const [params, setParams] = useSearchParams();
+  const hasSearchFilters = hasPropertySearchFilters(params);
 
   const q          = params.get("q") || params.get("query") || "";
   const location   = params.get("location") || "";
@@ -801,17 +804,17 @@ export default function Properties() {
           />
         ) : results.length === 0 ? (
           <EmptyState
-            title="No villas match this search yet"
-            description="Try broadening your filters, or ask our AI concierge to curate something for you."
-            action={
-              <button
+            title={t(hasSearchFilters ? "propertyListings.noResults" : "propertyListings.noPublishedListings")}
+            description={t(hasSearchFilters ? "propertyListings.tryDifferentSearch" : "propertyListings.noPublishedListingsDescription")}
+            action={hasSearchFilters ? (
+              <Button
                 type="button"
-                onClick={() => navigate("/wealth-advisor")}
-                className="h-10 px-5 rounded-lg reos-cta text-[13px] inline-flex items-center gap-1.5"
+                onClick={clearAll}
+                className="min-h-11 px-5 reos-cta text-[13px] gap-1.5"
               >
-                <Sparkles className="w-4 h-4" /> Ask AI Concierge
-              </button>
-            }
+                <X className="w-4 h-4" /> {t("propertyListings.clearSearch")}
+              </Button>
+            ) : undefined}
           />
         ) : (
           <>
