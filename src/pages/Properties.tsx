@@ -18,7 +18,7 @@ import { useIntersectionObserver } from "@/hooks/useIntersectionObserver";
 import { useTrackEvent } from "@/hooks/useTrackEvent";
 import { MarketplaceDevOverlay } from "@/components/dev/MarketplaceDevOverlay";
 import { LOCATION_SUGGESTIONS } from "@/data/locationSuggestions";
-import { findPriceRange, priceRangesFor, hasPropertySearchFilters } from "@/lib/propertySearch";
+import { findPriceRange, priceRangesFor, hasPropertySearchFilters, readSearchRange } from "@/lib/propertySearch";
 import { propertyPath } from "@/lib/propertySeo";
 import { useTranslation } from "@/i18n/useTranslation";
 
@@ -175,6 +175,10 @@ export default function Properties() {
   const priceRange = findPriceRange(priceRangeId);
   const priceOptions = [{ id: "", label: "Any Price" }, ...priceRangesFor(listingType)];
   const minBeds = Math.max(0, Math.floor(Number(params.get("beds")) || 0));
+  const minBaths = Math.max(0, Math.floor(Number(params.get("baths")) || 0));
+  const areaKind = params.get("area_kind") === "land" ? "land" : "building";
+  const areaBounds = readSearchRange(params.get("area_min"), params.get("area_max"));
+  const priceBounds = readSearchRange(params.get("price_min"), params.get("price_max"));
   const viewMode: "grid" | "list" = (params.get("view") === "list" ? "list" : "grid");
 
   const [filterOpen, setFilterOpen] = useState(false);
@@ -195,7 +199,7 @@ export default function Properties() {
   const sentinelTriggerCountRef = useRef(0);
   const duplicatesDetectedRef = useRef(0); // duplicate REQUESTS (same page in flight twice)
   const duplicateRowsRef = useRef(0);      // duplicate ROWS returned across pages
-  const filtersKey = `${q}|${location}|${tag}|${collection}|${intent}|${type}|${sort}|${listingType}|${priceRangeId}|${minBeds}|${pageSize}`;
+  const filtersKey = `${q}|${location}|${tag}|${collection}|${intent}|${type}|${sort}|${listingType}|${priceRangeId}|${minBeds}|${minBaths}|${areaKind}|${areaBounds.min}|${areaBounds.max}|${priceBounds.min}|${priceBounds.max}|${pageSize}`;
   const filtersKeyRef = useRef(filtersKey);
   // Reset counters when the query key changes (new search / filter set).
   useEffect(() => {
@@ -226,7 +230,7 @@ export default function Properties() {
     fetchNextPage,
     hasNextPage,
   } = useInfiniteQuery({
-    queryKey: ["reos-properties", { q, location, tag, collection, intent, type, sort, listingType, priceRangeId, minBeds, pageSize }],
+    queryKey: ["reos-properties", { q, location, tag, collection, intent, type, sort, listingType, priceRangeId, minBeds, minBaths, areaKind, areaBounds, priceBounds, pageSize }],
     initialPageParam: 0,
     queryFn: async ({ pageParam = 0 }): Promise<Listing[]> => {
       const pageIndex = pageParam as number;
@@ -274,9 +278,14 @@ export default function Properties() {
       }
       if (type !== "all") query = query.eq("property_type", type);
       if (listingType) query = query.eq("listing_type", listingType);
-      if (priceRange?.min != null) query = query.gte("price", priceRange.min);
-      if (priceRange?.max != null) query = query.lte("price", priceRange.max);
+      const appliedPrice = priceBounds.min !== undefined || priceBounds.max !== undefined ? priceBounds : priceRange;
+      if (appliedPrice?.min != null) query = query.gte("price", appliedPrice.min);
+      if (appliedPrice?.max != null) query = query.lte("price", appliedPrice.max);
       if (minBeds > 0) query = query.gte("bedrooms", minBeds);
+      if (minBaths > 0) query = query.gte("bathrooms", minBaths);
+      const areaColumn = areaKind === "land" ? "land_area_sqm" : "area_sqm";
+      if (areaBounds.min !== undefined) query = query.gte(areaColumn, areaBounds.min);
+      if (areaBounds.max !== undefined) query = query.lte(areaColumn, areaBounds.max);
 
       const COLLECTION_TO_DEV: Record<string, string[]> = {
         "pre-launch":   ["pre_launch", "pre-launch", "prelaunch"],
@@ -382,6 +391,11 @@ export default function Properties() {
   if (listingType)    activeChips.push({ key: "listing_type", label: listingType === "sale" ? "For Sale" : "For Rent" });
   if (priceRange)     activeChips.push({ key: "price", label: priceRange.label });
   if (minBeds > 0)    activeChips.push({ key: "beds", label: `${minBeds}+ bedrooms` });
+  if (minBaths > 0) activeChips.push({ key: "baths", label: `${minBaths}+ ${t("marketHome.search.baths")}` });
+  if (areaBounds.min !== undefined) activeChips.push({ key: "area_min", label: `${t(`marketHome.search.${areaKind}Area`)} ≥ ${areaBounds.min} m²` });
+  if (areaBounds.max !== undefined) activeChips.push({ key: "area_max", label: `${t(`marketHome.search.${areaKind}Area`)} ≤ ${areaBounds.max} m²` });
+  if (priceBounds.min !== undefined) activeChips.push({ key: "price_min", label: `≥ Rp ${priceBounds.min.toLocaleString("id-ID")}` });
+  if (priceBounds.max !== undefined) activeChips.push({ key: "price_max", label: `≤ Rp ${priceBounds.max.toLocaleString("id-ID")}` });
 
   const removeParam = (key: string) => {
     const next = new URLSearchParams(params);

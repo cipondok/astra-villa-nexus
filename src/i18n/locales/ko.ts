@@ -2111,6 +2111,9 @@ const ko: TranslationMap = {
       anyBeds: "전체",
       bedsPlus: "침실 {n}개 이상",
       submit: "부동산 검색",
+      baths: "욕실", rooms: "침실 및 욕실", anyRooms: "방 수 무관", area: "부동산 면적", anyArea: "면적 무관",
+      buildingArea: "건물 면적", landArea: "토지 면적", minimum: "최소", maximum: "최대",
+      homes: "주거", plots: "토지", commercial: "상업용", reset: "초기화", done: "완료", clearAll: "모든 필터 지우기", priceOptions: "가격 옵션",
     },
     categories: {
       title: "카테고리별 보기",

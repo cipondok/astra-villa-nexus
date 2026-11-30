@@ -49,13 +49,33 @@ export const PROPERTY_TYPES: { id: string; label: string }[] = [
 
 export const BEDROOM_OPTIONS = [1, 2, 3, 4, 5];
 
+export const PROPERTY_TYPE_GROUPS = [
+  { id: "homes", types: ["house", "villa", "apartment", "townhouse", "kost"] },
+  { id: "land", types: ["land"] },
+  { id: "commercial", types: ["commercial", "warehouse", "hotel"] },
+] as const;
+
+/** Inclusive bounds; blank, negative and non-finite values never become filters. */
+export function readSearchRange(min?: string | number | null, max?: string | number | null) {
+  const parse = (value?: string | number | null) => {
+    if (value == null || String(value).trim() === "") return undefined;
+    const number = Number(value);
+    return Number.isFinite(number) && number >= 0 ? number : undefined;
+  };
+  const low = parse(min), high = parse(max);
+  return low !== undefined && high !== undefined && low > high
+    ? { min: high, max: low } : { min: low, max: high };
+}
+
 /** Route presets, language, sort and view are browsing context, not a submitted search. */
 export function hasPropertySearchFilters(params: URLSearchParams): boolean {
   const textKeys = ["q", "query", "location", "tag", "collection", "intent", "listing_type"];
   return textKeys.some((key) => Boolean(params.get(key)?.trim()))
     || Boolean(params.get("type")?.trim() && params.get("type")?.toLowerCase() !== "all")
     || Boolean(findPriceRange(params.get("price")))
-    || Number(params.get("beds")) >= 1;
+    || Number(params.get("beds")) >= 1
+    || Number(params.get("baths")) >= 1
+    || ["area_min", "area_max", "price_min", "price_max"].some((key) => readSearchRange(params.get(key)).min !== undefined);
 }
 
 export interface SearchInput {
@@ -64,10 +84,16 @@ export interface SearchInput {
   type?: string;
   price?: string;
   beds?: number | string;
+  baths?: number | string;
+  areaKind?: "building" | "land";
+  areaMin?: number | string;
+  areaMax?: number | string;
+  priceMin?: number | string;
+  priceMax?: number | string;
 }
 
 /** Builds the listings URL for a homepage search. Empty values are left out. */
-export function buildPropertySearchUrl({ tab, location, type, price, beds }: SearchInput): string {
+export function buildPropertySearchUrl({ tab, location, type, price, beds, baths, areaKind, areaMin, areaMax, priceMin, priceMax }: SearchInput): string {
   const base = tab === "rent" ? "/disewa" : tab === "new" ? "/new-projects" : "/dijual";
   const params = new URLSearchParams();
   const loc = (location ?? "").trim();
@@ -78,6 +104,20 @@ export function buildPropertySearchUrl({ tab, location, type, price, beds }: Sea
   if (range && range.for === (tab === "rent" ? "rent" : "sale")) params.set("price", range.id);
   const b = Number(beds);
   if (Number.isInteger(b) && b > 0) params.set("beds", String(b));
+  const bathCount = Number(baths);
+  if (Number.isInteger(bathCount) && bathCount > 0) params.set("baths", String(bathCount));
+  const area = readSearchRange(areaMin, areaMax);
+  if (area.min !== undefined || area.max !== undefined) {
+    params.set("area_kind", areaKind === "land" ? "land" : "building");
+    if (area.min !== undefined) params.set("area_min", String(area.min));
+    if (area.max !== undefined) params.set("area_max", String(area.max));
+  }
+  const customPrice = readSearchRange(priceMin, priceMax);
+  if (customPrice.min !== undefined || customPrice.max !== undefined) {
+    params.delete("price");
+    if (customPrice.min !== undefined) params.set("price_min", String(customPrice.min));
+    if (customPrice.max !== undefined) params.set("price_max", String(customPrice.max));
+  }
   const qs = params.toString();
   return qs ? `${base}?${qs}` : base;
 }

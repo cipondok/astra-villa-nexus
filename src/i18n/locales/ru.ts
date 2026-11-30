@@ -1089,6 +1089,9 @@ const ru: TranslationMap = {
       anyBeds: "Любое",
       bedsPlus: "{n}+ спален",
       submit: "Найти недвижимость",
+      baths: "Ванные", rooms: "Спальни и ванные", anyRooms: "Любое число комнат", area: "Площадь", anyArea: "Любая площадь",
+      buildingArea: "Площадь здания", landArea: "Площадь участка", minimum: "Минимум", maximum: "Максимум",
+      homes: "Жильё", plots: "Земля", commercial: "Бизнес", reset: "Сбросить", done: "Готово", clearAll: "Сбросить все фильтры", priceOptions: "Варианты цены",
     },
     categories: {
       title: "Поиск по категориям",

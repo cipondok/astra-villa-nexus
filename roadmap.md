@@ -88,3 +88,8 @@
 - [x] Test safeguards and mark the 56 resolved selected findings fixed
 - [ ] Remove public lockout-status disclosure — blocked: owner approval to change pre-sign-in lockout messaging
 - [ ] Verify legitimate signed-in flows — blocked: no supported test session for this external Supabase project
+
+# Roadmap — Homepage search panel
+- [x] Refresh compact two-row search, location picker and grouped property types
+- [x] Wire bedroom/bathroom, area and price ranges to existing listing queries
+- [x] Verify reset/done, keyboard controls, both themes and three screen sizes; do not publish

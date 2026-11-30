@@ -2112,6 +2112,9 @@ const zh: TranslationMap = {
       anyBeds: "不限",
       bedsPlus: "{n}+ 间卧室",
       submit: "搜索房产",
+      baths: "浴室", rooms: "卧室和浴室", anyRooms: "不限房间", area: "房产面积", anyArea: "不限面积",
+      buildingArea: "建筑面积", landArea: "土地面积", minimum: "最低", maximum: "最高",
+      homes: "住宅", plots: "土地", commercial: "商业", reset: "重置", done: "完成", clearAll: "清除所有筛选", priceOptions: "价格选项",
     },
     categories: {
       title: "按类别浏览",

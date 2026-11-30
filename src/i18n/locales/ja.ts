@@ -2111,6 +2111,9 @@ const ja: TranslationMap = {
       anyBeds: "指定なし",
       bedsPlus: "寝室 {n} 室以上",
       submit: "物件を検索",
+      baths: "浴室", rooms: "寝室・浴室", anyRooms: "部屋数指定なし", area: "物件面積", anyArea: "面積指定なし",
+      buildingArea: "建物面積", landArea: "土地面積", minimum: "最小", maximum: "最大",
+      homes: "住宅", plots: "土地", commercial: "商業", reset: "リセット", done: "完了", clearAll: "すべての条件をクリア", priceOptions: "価格の選択肢",
     },
     categories: {
       title: "カテゴリーから探す",

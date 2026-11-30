@@ -2265,6 +2265,9 @@ const id: TranslationMap = {
       location: 'Lokasi', locationPlaceholder: 'Kota, provinsi, atau area', suggestions: 'Saran lokasi', clearLocation: 'Hapus lokasi',
       type: 'Tipe properti', anyType: 'Semua tipe', price: 'Kisaran harga', anyPrice: 'Semua harga',
       beds: 'Kamar tidur', anyBeds: 'Semua', bedsPlus: '{n}+ kamar', submit: 'Cari Properti',
+      baths: 'Kamar mandi', rooms: 'Kamar tidur & mandi', anyRooms: 'Semua kamar', area: 'Luas properti', anyArea: 'Semua ukuran',
+      buildingArea: 'Luas bangunan', landArea: 'Luas tanah', minimum: 'Minimum', maximum: 'Maksimum',
+      homes: 'Hunian', plots: 'Tanah', commercial: 'Komersial', reset: 'Atur ulang', done: 'Selesai', clearAll: 'Hapus semua filter', priceOptions: 'Pilihan harga',
     },
     categories: { title: 'Cari berdasarkan kategori', house: 'Rumah', villa: 'Villa', apartment: 'Apartemen', land: 'Tanah', commercial: 'Komersial', hotel: 'Hotel & Resort' },
     featured: {

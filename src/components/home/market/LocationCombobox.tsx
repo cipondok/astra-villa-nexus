@@ -1,111 +1,55 @@
 import { useId, useMemo, useRef, useState } from "react";
-import { MapPin, X } from "lucide-react";
+import { MapPin, X, ChevronDown } from "lucide-react";
 import { matchLocations } from "@/data/locationSuggestions";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 interface Props {
-  value: string;
-  onChange: (v: string) => void;
-  label: string;
-  placeholder: string;
-  suggestionsLabel: string;
-  clearLabel: string;
+  value: string; onChange: (value: string) => void; label: string; placeholder: string;
+  suggestionsLabel: string; clearLabel: string;
 }
 
-/** Accessible location autocomplete (ARIA 1.2 combobox with a listbox popup). */
 export function LocationCombobox({ value, onChange, label, placeholder, suggestionsLabel, clearLabel }: Props) {
   const id = useId();
-  const inputId = `${id}-input`;
-  const listId = `${id}-list`;
+  const inputRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
-  const inputRef = useRef<HTMLInputElement>(null);
   const options = useMemo(() => matchLocations(value), [value]);
-  const expanded = open && options.length > 0;
-
-  const choose = (name: string) => {
-    onChange(name);
-    setOpen(false);
-    setActive(-1);
-  };
-
-  const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "ArrowDown") {
-      e.preventDefault();
-      setOpen(true);
-      setActive((i) => (options.length ? (i + 1) % options.length : -1));
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      setOpen(true);
-      setActive((i) => (options.length ? (i - 1 + options.length) % options.length : -1));
-    } else if (e.key === "Enter" && expanded && active >= 0) {
-      e.preventDefault();
-      choose(options[active]);
-    } else if (e.key === "Escape") {
-      if (expanded) { e.preventDefault(); setOpen(false); setActive(-1); }
-    } else if (e.key === "Tab") {
-      setOpen(false);
-    }
-  };
-
-  return (
-    <div className="relative min-w-0">
-      <label htmlFor={inputId} className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-2)] mb-1.5">
-        {label}
-      </label>
-      <div className="relative">
-        <MapPin className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 reos-gold" aria-hidden="true" />
-        <input
-          ref={inputRef}
-          id={inputId}
-          type="text"
-          role="combobox"
-          aria-autocomplete="list"
-          aria-expanded={expanded}
-          aria-controls={listId}
-          aria-activedescendant={expanded && active >= 0 ? `${listId}-${active}` : undefined}
-          autoComplete="off"
-          enterKeyHint="search"
-          value={value}
-          placeholder={placeholder}
-          onChange={(e) => { onChange(e.target.value); setOpen(true); setActive(-1); }}
-          onFocus={() => setOpen(true)}
-          onBlur={() => setTimeout(() => setOpen(false), 120)}
-          onKeyDown={onKeyDown}
-          className="mk-field mk-has-icon"
-        />
-        {value && (
-          <button
-            type="button"
-            onClick={() => { onChange(""); inputRef.current?.focus(); }}
-            aria-label={clearLabel}
-            className="mk-focus absolute right-1 top-1/2 -translate-y-1/2 h-11 w-11 inline-flex items-center justify-center rounded-lg text-[var(--text-3)] hover:text-[var(--text)]"
-          >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
-        )}
-      </div>
-      <ul
-        id={listId}
-        role="listbox"
-        aria-label={suggestionsLabel}
-        hidden={!expanded}
-        className="absolute left-0 right-0 top-full mt-1.5 z-30 max-h-72 overflow-y-auto reos-scrollbar rounded-xl border border-[var(--line-gold)] bg-[var(--surface-2)] p-1 shadow-[var(--shadow-popover)]"
-      >
-        {options.map((name, i) => (
-          <li
-            key={name}
-            id={`${listId}-${i}`}
-            role="option"
-            aria-selected={i === active}
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={() => choose(name)}
-            onMouseEnter={() => setActive(i)}
-            className={`flex items-center gap-2 min-h-11 px-3 rounded-lg text-[14px] cursor-pointer ${i === active ? "bg-[var(--gold-soft)] text-[var(--text)]" : "text-[var(--text-2)]"}`}
-          >
-            <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--text-3)]" aria-hidden="true" /> {name}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
+  const choose = (name: string) => { onChange(name); setOpen(false); setActive(-1); };
+  return <div className="min-w-0">
+    <span id={`${id}-label`} className="mk-label">{label}</span>
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button type="button" variant="outline" aria-labelledby={`${id}-label`} aria-describedby={`${id}-value`} className="h-12 w-full justify-start gap-2 border-input bg-background px-3 font-normal text-foreground">
+          <MapPin className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" /><span id={`${id}-value`} className="min-w-0 flex-1 truncate text-left">{value || placeholder}</span><ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="start" collisionPadding={16} aria-label={suggestionsLabel} className="w-80 max-w-[calc(100vw-2rem)] max-h-[var(--radix-popover-content-available-height)] overflow-y-auto rounded-lg border border-border bg-popover p-3 text-popover-foreground shadow-lg"
+        onOpenAutoFocus={event => { event.preventDefault(); inputRef.current?.focus(); }} onCloseAutoFocus={undefined}>
+        <div className="relative mb-2">
+          <Input ref={inputRef} id={`${id}-input`} role="combobox" aria-label={label} aria-autocomplete="list" aria-expanded={open && options.length > 0} aria-controls={`${id}-list`}
+            aria-activedescendant={active >= 0 && options[active] ? `${id}-${active}` : undefined}
+            autoComplete="off" placeholder={placeholder} value={value} className="h-12 pr-12"
+            onChange={event => { onChange(event.target.value); setActive(-1); }}
+            onKeyDown={event => {
+              if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                event.preventDefault(); setActive(index => {
+                  if (!options.length) return -1;
+                  if (index < 0) return event.key === "ArrowDown" ? 0 : options.length - 1;
+                  return (index + (event.key === "ArrowDown" ? 1 : options.length - 1)) % options.length;
+                });
+              } else if (event.key === "Enter") { event.preventDefault(); if (active >= 0 && options[active]) choose(options[active]); else setOpen(false); }
+            }} />
+          {value && <Button type="button" variant="ghost" size="icon" aria-label={clearLabel} className="absolute right-0 top-0 h-12 w-11" onClick={() => { onChange(""); setActive(-1); inputRef.current?.focus(); }}><X className="h-4 w-4" aria-hidden="true" /></Button>}
+        </div>
+        <ul id={`${id}-list`} role="listbox" aria-label={suggestionsLabel} className="max-h-60 overflow-y-auto">
+          {options.map((name, index) => <li key={name} id={`${id}-${index}`} role="option" aria-selected={active === index}>
+            <Button type="button" variant={active === index ? "secondary" : "ghost"} className="min-h-11 w-full justify-start gap-2 font-normal" tabIndex={-1}
+              onMouseDown={event => event.preventDefault()} onClick={() => choose(name)} onMouseEnter={() => setActive(index)}><MapPin className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />{name}</Button>
+          </li>)}
+        </ul>
+      </PopoverContent>
+    </Popover>
+  </div>;
 }

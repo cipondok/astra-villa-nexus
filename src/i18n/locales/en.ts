@@ -2447,6 +2447,9 @@ const en: TranslationMap = {
       location: 'Location', locationPlaceholder: 'City, province or area', suggestions: 'Location suggestions', clearLocation: 'Clear location',
       type: 'Property type', anyType: 'All types', price: 'Price range', anyPrice: 'Any price',
       beds: 'Bedrooms', anyBeds: 'Any', bedsPlus: '{n}+ beds', submit: 'Search Properties',
+      baths: 'Bathrooms', rooms: 'Beds & baths', anyRooms: 'Any rooms', area: 'Property area', anyArea: 'Any size',
+      buildingArea: 'Building area', landArea: 'Land area', minimum: 'Minimum', maximum: 'Maximum',
+      homes: 'Homes', plots: 'Land', commercial: 'Commercial', reset: 'Reset', done: 'Done', clearAll: 'Clear all filters', priceOptions: 'Price options',
     },
     categories: { title: 'Browse by category', house: 'Houses', villa: 'Villas', apartment: 'Apartments', land: 'Land', commercial: 'Commercial', hotel: 'Hotels & Resorts' },
     featured: {
