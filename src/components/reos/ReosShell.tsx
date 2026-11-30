@@ -48,29 +48,25 @@ export const reosTokens = `
     --surface-2: hsl(var(--popover));     /* elevated / popover */
     --inset: hsl(var(--surface-inset));         /* inset fields */
     --line: hsl(var(--border));          /* dividers */
-    --line-gold: var(--tint-gold);     /* restrained gold border */
     --line-strong: var(--line-gold-strong);   /* selected / hover border */
     --gold: hsl(var(--primary));          /* primary champagne */
     --gold-2: hsl(var(--primary-strong));        /* gold text */
-    --gold-hover: #B99A62;    /* secondary muted gold */
+    --gold-hover: hsl(var(--primary-hover));    /* secondary muted gold */
     --gold-soft: var(--tint-gold);
     --text: hsl(var(--foreground));
     --text-2: hsl(var(--muted-foreground));
     --text-3: hsl(var(--muted-foreground));
-    --success: #4ADE80;
-    --danger: #F87171;
+    --success: hsl(var(--intel-success));
+    --danger: hsl(var(--intel-danger));
     --gold-fg: hsl(var(--primary-foreground));
-    --promo-gradient: linear-gradient(180deg, #363B42, #30343A);
-    --promo-gradient-diag: linear-gradient(135deg, #363B42, #30343A);
-    --hotspot-bg: #292E34;
+    --promo-gradient: hsl(var(--secondary));
+    --promo-gradient-diag: hsl(var(--secondary));
+    --hotspot-bg: hsl(var(--card));
     --hero-overlay: linear-gradient(110deg, rgba(43,48,54,0.92) 0%, rgba(43,48,54,0.6) 55%, transparent 100%);
     --hero-overlay-mobile: linear-gradient(180deg, transparent 72%, var(--bg) 100%), linear-gradient(90deg, rgba(43,48,54,0.95) 0%, rgba(43,48,54,0.80) 48%, rgba(43,48,54,0.30) 100%);
     --scrim: rgba(31,35,40,0.72);
     --hero-text: #F5F3EE;
     --hero-text-2: #B8B3A8;
-    --shadow-soft: 0 8px 28px rgba(16,19,24,0.30);
-    --shadow-lift: 0 4px 14px rgba(16,19,24,0.22);
-    --shadow-popover: 0 20px 40px -12px rgba(16,19,24,0.45);
     color: var(--text);
     background: var(--bg);
     font-family: 'Inter', 'SF Pro Display', system-ui, sans-serif;
@@ -85,29 +81,25 @@ export const reosTokens = `
     --inset: hsl(var(--surface-inset));
     --header: hsl(var(--surface-header));
     --line: hsl(var(--border));
-    --line-gold: var(--tint-gold);
     --line-strong: var(--line-gold-strong);
     --gold: hsl(var(--primary));
     --gold-2: hsl(var(--primary-strong));        /* deeper champagne for text on pearl (AA) */
-    --gold-hover: #B99A62;
+    --gold-hover: hsl(var(--primary-hover));
     --gold-soft: var(--tint-gold);
     --text: hsl(var(--foreground));
     --text-2: hsl(var(--muted-foreground));
     --text-3: hsl(var(--muted-foreground));
-    --success: #22C55E;
-    --danger: #EF4444;
+    --success: hsl(var(--intel-success));
+    --danger: hsl(var(--intel-danger));
     --gold-fg: hsl(var(--primary-foreground));
-    --promo-gradient: linear-gradient(180deg, #FCFBF8 0%, #F5F3EE 100%);
-    --promo-gradient-diag: linear-gradient(135deg, #FCFBF8 0%, #F5F3EE 100%);
-    --hotspot-bg: #FCFBF8;
+    --promo-gradient: hsl(var(--secondary));
+    --promo-gradient-diag: hsl(var(--secondary));
+    --hotspot-bg: hsl(var(--card));
     --hero-overlay: linear-gradient(110deg, rgba(245,243,238,0.92) 0%, rgba(245,243,238,0.55) 55%, rgba(245,243,238,0.15) 100%);
     --hero-overlay-mobile: linear-gradient(180deg, transparent 72%, var(--bg) 100%), linear-gradient(90deg, rgba(245,243,238,0.96) 0%, rgba(245,243,238,0.84) 48%, rgba(245,243,238,0.35) 100%);
     --scrim: rgba(23,22,20,0.45);
     --hero-text: #171614;
     --hero-text-2: #5F5A52;
-    --shadow-soft: 0 8px 30px rgba(23,22,20,0.06);
-    --shadow-lift: 0 4px 14px rgba(23,22,20,0.05);
-    --shadow-popover: 0 20px 40px -12px rgba(23,22,20,0.12);
   }
   /* Photo overlays use a deep architectural navy in both themes so text on photos keeps its contrast. */
   .reos {
@@ -141,7 +133,7 @@ export const reosTokens = `
   .reos-tab-active { color: var(--gold-2); }
   .reos-tab-active::after { content:''; position:absolute; left:50%; bottom:-10px; transform:translateX(-50%); width: 28px; height: 2px; background: var(--gold); border-radius: 2px; }
   .reos-divider { background-image: linear-gradient(90deg, transparent, var(--line-gold), transparent); height: 1px; }
-  .reos-shadow { box-shadow: 0 24px 60px -28px rgba(0,0,0,0.45); }
+  .reos-shadow { box-shadow: var(--shadow-popover); }
   .reos-scrollbar::-webkit-scrollbar{width:6px;height:6px}
   .reos-scrollbar::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:3px}
   .reos-no-scrollbar{scrollbar-width:none;-ms-overflow-style:none}

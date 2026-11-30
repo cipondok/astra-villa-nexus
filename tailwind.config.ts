@@ -1,5 +1,6 @@
 
 import type { Config } from "tailwindcss";
+import animate from "tailwindcss-animate";
 
 const config: Config = {
   darkMode: ["class"],
@@ -73,24 +74,24 @@ const config: Config = {
           900: 'hsl(0, 0%, 9%)',
         },
         // ASTRA Villa Property Brand Colors — matte charcoal + satin champagne gold
-        // Base #30343A | Section #363B42 | Card #3B4149 | Elevated #424851 | Gold #C6A66B / #B99A62
         // (legacy `navy` key retained for compatibility; it now resolves to charcoal)
         'astra': {
           navy: {
-            DEFAULT: 'hsl(216, 9%, 21%)',  // #30343A
-            light: 'hsl(214, 11%, 26%)',   // #3B4149
-            dark: 'hsl(213, 11%, 19%)',    // #2B3036
+            DEFAULT: 'hsl(var(--background))',
+            light: 'hsl(var(--card))',
+            dark: 'hsl(var(--surface-header))',
           },
           gold: {
-            DEFAULT: 'hsl(39, 44%, 60%)', // #C6A66B
-            light: 'hsl(39, 44%, 60%)',   // #C6A66B
-            muted: 'hsl(39, 38%, 55%)',   // #B99A62
+            DEFAULT: 'hsl(var(--primary))',
+            light: 'hsl(var(--primary))',
+            muted: 'hsl(var(--primary-hover))',
           },
-          cream: 'hsl(43, 26%, 95%)', // #F5F3EE
+          cream: 'hsl(var(--card))',
         },
         'gold-line': 'var(--line-gold)',
         'gold-tint': 'var(--tint-gold)',
         'surface-inset': 'hsl(var(--surface-inset))',
+        'surface-support': 'hsl(var(--surface-support))',
         'gold': {
           primary: 'hsl(var(--gold-primary))',
           secondary: 'hsl(var(--gold-secondary))',
@@ -530,13 +531,16 @@ const config: Config = {
         'macos-card': 'linear-gradient(135deg, hsl(0, 0%, 96%) 0%, hsla(48, 100%, 50%, 0.03) 100%)',
       },
       boxShadow: {
-        'macos': '0 4px 20px rgba(0, 0, 0, 0.08)',
-        'macos-hover': '0 8px 30px rgba(255, 215, 0, 0.20)',
-        'macos-active': '0 2px 8px rgba(255, 215, 0, 0.15)',
+        'control': 'var(--shadow-control)',
+        'control-hover': 'var(--shadow-control-hover)',
+        'control-active': 'var(--shadow-control-active)',
+        'macos': 'var(--shadow-control)',
+        'macos-hover': 'var(--shadow-control-hover)',
+        'macos-active': 'var(--shadow-control-active)',
       }
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [animate],
 } satisfies Config;
 
 export default config;

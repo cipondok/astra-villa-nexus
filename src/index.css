@@ -252,34 +252,55 @@ html, body {
   .light,
   .astra-pearl-white {
     /* ── ASTRA Pearl White — warm pearl surfaces + matte champagne gold ── */
-    --surface-header: 45 33% 98.5%;
-    --surface-footer: 43 24% 92%;
+    --surface-header: var(--card);
+    --surface-footer: var(--secondary);
     --auth-photo-overlay: 213 11% 19%;
     --auth-on-photo: 43 26% 95%;
-    --background: 43 26% 95%;          /* #F5F3EE warm pearl */
-    --foreground: 40 6% 9%;            /* warm charcoal text */
-    --card: 45 33% 98.5%;              /* #FCFBF8 off-white card */
-    --card-foreground: 40 6% 9%;
-    --popover: 45 33% 98.5%;
-    --popover-foreground: 40 6% 9%;
+    --background: 40 17.64705882% 96.66666667%;          /* warm-white page */
+    --foreground: 240 3.37078652% 17.45098039%;            /* warm charcoal text */
+    --card: 0 0% 100%;              /* white panels */
+    --card-foreground: var(--foreground);
+    --popover: var(--card);
+    --popover-foreground: var(--foreground);
     --primary: 39 44% 60%;             /* #C6A66B matte champagne gold */
     --primary-foreground: 0 0% 3.5%;   /* charcoal on champagne for AA */
     --primary-strong: 38 38% 38%;      /* deeper champagne for gold text on pearl (AA) */
-    --secondary: 43 24% 92%;
-    --secondary-foreground: 40 6% 9%;
-    --muted: 42 20% 91%;
-    --muted-foreground: 37 7% 35%;
-    --accent: 39 38% 55%;              /* #B99A62 secondary muted gold */
-    --accent-foreground: 0 0% 3.5%;
+    --secondary: 40 10% 94%;
+    --secondary-foreground: var(--foreground);
+    --muted: 40 8% 94%;
+    --muted-foreground: 240 3% 38%;
+    --accent: 40 10% 93%;              /* neutral selected/hover surface */
+    --accent-foreground: var(--foreground);
     --destructive: 0 84% 60%;          /* semantic — unchanged */
     --destructive-foreground: 0 0% 100%;
-    --border: 40 14% 86%;
-    --input: 40 12% 82%;
+    --border: 40 6% 86%;
+    --input: 40 5% 77%;
     --ring: 38 38% 38%;
     --radius: 14px;
 
+    --primary-hover: 39 38% 55%;
+    --surface-support: 220 3.89610390% 45.29411765%;
+    --shadow-control: 0 1px 2px hsl(240 4% 12% / 0.07), 0 2px 5px hsl(240 4% 12% / 0.04);
+    --shadow-control-hover: 0 2px 4px hsl(240 4% 12% / 0.09), 0 4px 9px hsl(240 4% 12% / 0.06);
+    --shadow-control-active: 0 1px 1px hsl(240 4% 12% / 0.08);
+    --admin-bg-main: var(--background);
+    --admin-bg-sidebar: var(--card);
+    --admin-bg-card: var(--card);
+    --admin-bg-hover: var(--muted);
+    --admin-bg-glass: var(--card);
+    --admin-border-subtle: var(--border);
+    --admin-border-strong: var(--input);
+    --admin-divider: var(--border);
+    --admin-text-primary: var(--foreground);
+    --admin-text-secondary: var(--muted-foreground);
+    --admin-text-muted: var(--muted-foreground);
+    --admin-accent-ai: var(--primary-strong);
+    --admin-accent-warning: var(--panel-warning);
+    --admin-accent-danger: var(--panel-danger);
+    --admin-accent-info: var(--panel-info);
+
     /* Surface scale + brand line tokens */
-    --surface-inset: 42 20% 93%;
+    --surface-inset: 40 10% 96%;
     --line-gold: hsl(39 44% 60% / 0.32);
     --line-gold-strong: hsl(39 44% 50% / 0.5);
     --tint-gold: hsl(39 44% 60% / 0.08);
@@ -292,12 +313,12 @@ html, body {
     --gold-primary: 39 44% 60%;
     --gold-secondary: 39 38% 55%;
     --orange-primary: 39 38% 55%;
-    --navy-primary: 40 6% 9%;
-    --navy-secondary: 0 0% 15%;
-    --dark-bg: 43 26% 95%;
-    --dark-card: 45 33% 98.5%;
-    --text-light: 40 6% 9%;
-    --text-muted: 37 7% 35%;
+    --navy-primary: var(--foreground);
+    --navy-secondary: var(--foreground);
+    --dark-bg: var(--background);
+    --dark-card: var(--card);
+    --text-light: var(--foreground);
+    --text-muted: var(--muted-foreground);
 
     /* Hero */
     --hero-from: 45 33% 98.5%;
@@ -308,12 +329,12 @@ html, body {
     --hero-fade: 43 25% 97%;
 
     /* Glass */
-    --glass-bg: 45 33% 98.5%;
-    --glass-border: 40 14% 86%;
+    --glass-bg: var(--card);
+    --glass-border: var(--border);
     --glass-shadow: 40 10% 20%;
 
-    --titanium-light: 42 20% 91%;
-    --titanium-white: 0 0% 100%;
+    --titanium-light: var(--muted);
+    --titanium-white: var(--card);
     --samsung-blue-primary: 39 44% 60%;
 
     /* Charts */
@@ -343,15 +364,15 @@ html, body {
     --shadow-intel-active: 0 8px 28px hsl(40 10% 20% / 0.10), 0 0 0 1px hsl(39 44% 60% / 0.28);
 
     /* Panel (dashboards) */
-    --panel-bg: 43 26% 96%;
-    --panel-bg-elevated: 45 33% 98.5%;
-    --panel-border: 40 14% 86%;
+    --panel-bg: var(--background);
+    --panel-bg-elevated: var(--card);
+    --panel-border: var(--border);
     --panel-border-subtle: 40 14% 90%;
     --panel-hover: 40 20% 93%;
     --panel-active: 39 35% 90%;
-    --panel-text: 40 6% 9%;
-    --panel-text-secondary: 37 7% 35%;
-    --panel-text-muted: 37 5% 45%;
+    --panel-text: var(--foreground);
+    --panel-text-secondary: var(--muted-foreground);
+    --panel-text-muted: var(--muted-foreground);
     --panel-accent: 38 38% 38%;
     --panel-accent-dim: 38 38% 32%;
     --panel-success: 152 60% 32%;
@@ -365,45 +386,48 @@ html, body {
     --panel-shadow: 0 1px 3px hsl(40 10% 20% / 0.06), 0 0 0 1px hsl(40 14% 86% / 0.8);
     --panel-shadow-hover: 0 4px 12px hsl(40 10% 20% / 0.08), 0 0 0 1px hsl(39 44% 60% / 0.32);
 
-    --sidebar-background: 45 33% 98.5%;
-    --sidebar-foreground: 40 6% 9%;
+    --sidebar-background: var(--card);
+    --sidebar-foreground: var(--foreground);
     --sidebar-primary: 38 38% 38%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 39 35% 92%;
     --sidebar-accent-foreground: 38 38% 28%;
-    --sidebar-border: 40 14% 86%;
+    --sidebar-border: var(--border);
     --sidebar-ring: 38 38% 38%;
   }
 
 
   .dark {
-    /* ── ASTRA Charcoal Gray (abu tua) + satin champagne gold ──
-       #30343A base · #363B42 section · #2B3036 header/sidebar · #3B4149 card
-       #424851 elevated/popover · #292E34 inset · text #F5F3EE / #C2C0BA / #96999D */
-    --surface-header: 213 11% 19%;
-    --surface-footer: 215 10% 24%;
-    --background: 216 9% 21%;
-    --foreground: 43 26% 95%;          /* #F5F3EE */
-    --card: 214 11% 26%;
-    --card-foreground: 43 26% 95%;
-    --popover: 216 10% 29%;
-    --popover-foreground: 43 26% 95%;
+    /* Exact charcoal foundation; supporting neutral is never the page surface. */
+    --surface-support: 220 3.89610390% 45.29411765%;
+    --primary-hover: 39 38% 55%;
+    --shadow-control: 0 1px 2px hsl(240 4% 5% / 0.30), 0 2px 5px hsl(240 4% 5% / 0.18);
+    --shadow-control-hover: 0 2px 4px hsl(240 4% 5% / 0.36), 0 4px 9px hsl(240 4% 5% / 0.22);
+    --shadow-control-active: 0 1px 1px hsl(240 4% 5% / 0.25);
+    --surface-header: var(--background);
+    --surface-footer: var(--background);
+    --background: 240 3.37078652% 17.45098039%;
+    --foreground: 240 6% 97%;          /* near-white foreground */
+    --card: 214.28571429 5.69105691% 24.11764706%;
+    --card-foreground: var(--foreground);
+    --popover: var(--card);
+    --popover-foreground: var(--foreground);
     --primary: 39 44% 60%;             /* #C6A66B champagne gold */
     --primary-foreground: 213 12% 14%;
     --primary-strong: 39 44% 60%;
-    --secondary: 215 10% 24%;
-    --secondary-foreground: 43 26% 95%;
-    --muted: 214 10% 28%;
-    --muted-foreground: 45 6% 75%;
-    --accent: 39 38% 55%;              /* #B99A62 muted gold */
-    --accent-foreground: 213 12% 14%;
+    --secondary: var(--card);
+    --secondary-foreground: var(--foreground);
+    --muted: var(--card);
+    --muted-foreground: 240 3% 79%;
+    --accent: 214 6% 30%;              /* neutral hover surface */
+    --accent-foreground: var(--foreground);
     --destructive: 0 70% 55%;          /* semantic — unchanged */
     --destructive-foreground: 0 0% 100%;
-    --border: 214 8% 32%;
-    --input: 214 9% 34%;
+    --border: 214 5% 35%;
+    --input: var(--surface-support);
     --ring: 39 44% 60%;
 
-    --surface-inset: 213 12% 18%;
+    --surface-inset: var(--background);
     --line-gold: hsl(39 44% 60% / 0.22);
     --line-gold-strong: hsl(39 44% 60% / 0.36);
     --tint-gold: hsl(39 44% 60% / 0.07);
@@ -416,28 +440,28 @@ html, body {
     --gold-primary: 39 44% 60%;
     --gold-secondary: 39 38% 55%;
     --orange-primary: 39 38% 55%;
-    --navy-primary: 216 9% 21%;
-    --navy-secondary: 214 11% 26%;
-    --dark-bg: 216 9% 21%;
-    --dark-card: 214 11% 26%;
-    --text-light: 43 26% 95%;
-    --text-muted: 214 3% 60%;
+    --navy-primary: var(--background);
+    --navy-secondary: var(--card);
+    --dark-bg: var(--background);
+    --dark-card: var(--card);
+    --text-light: var(--foreground);
+    --text-muted: var(--muted-foreground);
 
     /* Hero */
-    --hero-from: 216 9% 21%;
-    --hero-via: 215 10% 24%;
-    --hero-to: 215 10% 24%;
-    --hero-mid: 214 11% 26%;
-    --hero-end: 214 11% 26%;
-    --hero-fade: 216 10% 29%;
+    --hero-from: var(--background);
+    --hero-via: var(--secondary);
+    --hero-to: var(--secondary);
+    --hero-mid: var(--card);
+    --hero-end: var(--card);
+    --hero-fade: var(--card);
 
     /* Glass */
-    --glass-bg: 215 10% 24%;
-    --glass-border: 214 9% 36%;
+    --glass-bg: var(--card);
+    --glass-border: var(--border);
     --glass-shadow: 0 0% 0%;
 
-    --titanium-light: 214 10% 28%;
-    --titanium-white: 0 0% 100%;
+    --titanium-light: var(--muted);
+    --titanium-white: var(--card);
     --samsung-blue-primary: 39 44% 60%;
 
     /* Charts */
@@ -471,41 +495,41 @@ html, body {
     --shadow-elevated: 0 12px 40px hsl(0 0% 0% / 0.65), 0 0 0 1px hsl(0 0% 100% / 0.06);
 
     /* Panel (dashboards) */
-    --panel-bg: 215 10% 24%;
-    --panel-bg-elevated: 214 11% 26%;
-    --panel-border: 214 8% 32%;
-    --panel-border-subtle: 214 9% 29%;
-    --panel-hover: 214 10% 30%;
+    --panel-bg: var(--background);
+    --panel-bg-elevated: var(--card);
+    --panel-border: var(--border);
+    --panel-border-subtle: var(--border);
+    --panel-hover: var(--accent);
     --panel-active: 39 14% 28%;
-    --panel-text: 43 26% 95%;
-    --panel-text-secondary: 45 6% 75%;
-    --panel-text-muted: 214 3% 60%;
+    --panel-text: var(--foreground);
+    --panel-text-secondary: var(--muted-foreground);
+    --panel-text-muted: var(--muted-foreground);
     --panel-accent: 39 44% 60%;
     --panel-accent-dim: 39 38% 55%;
     --panel-success: 152 69% 48%;
     --panel-danger: 350 65% 55%;
     --panel-warning: 38 92% 56%;
     --panel-info: 210 40% 62%;
-    --panel-tooltip-bg: 216 10% 29%;
-    --panel-tooltip-border: 214 9% 36%;
-    --panel-tooltip-text: 41 10% 80%;
+    --panel-tooltip-bg: var(--popover);
+    --panel-tooltip-border: var(--border);
+    --panel-tooltip-text: var(--foreground);
     --panel-glow-accent: 39 44% 60%;
     --panel-shadow: 0 1px 3px hsl(0 0% 0% / 0.5), 0 0 0 1px hsl(0 0% 12% / 0.9);
     --panel-shadow-hover: 0 4px 16px hsl(0 0% 0% / 0.55), 0 0 0 1px hsl(39 44% 60% / 0.22);
 
     /* Admin */
-    --admin-bg-main: 216 9% 21%;
-    --admin-bg-sidebar: 213 11% 19%;
-    --admin-bg-card: 214 11% 26%;
-    --admin-bg-hover: 214 10% 30%;
-    --admin-bg-glass: 214 11% 26%;
-    --admin-border-subtle: 214 8% 32%;
-    --admin-border-strong: 214 9% 38%;
+    --admin-bg-main: var(--background);
+    --admin-bg-sidebar: var(--surface-header);
+    --admin-bg-card: var(--card);
+    --admin-bg-hover: var(--accent);
+    --admin-bg-glass: var(--card);
+    --admin-border-subtle: var(--border);
+    --admin-border-strong: var(--surface-support);
     --admin-divider: 0 0% 100%;
-    --admin-text-primary: 43 26% 95%;
-    --admin-text-secondary: 45 6% 75%;
-    --admin-text-muted: 214 3% 60%;
-    --admin-accent-ai: 160 100% 44%;
+    --admin-text-primary: var(--foreground);
+    --admin-text-secondary: var(--muted-foreground);
+    --admin-text-muted: var(--muted-foreground);
+    --admin-accent-ai: var(--primary);
     --admin-accent-warning: 36 100% 56%;
     --admin-accent-danger: 352 100% 67%;
     --admin-accent-info: 210 40% 62%;
@@ -1056,7 +1080,7 @@ html, body {
   }
 
   .btn-primary {
-    @apply bg-primary text-primary-foreground hover:bg-primary/90 transition-all duration-200 font-semibold rounded-lg px-4 py-2 shadow-md hover:shadow-lg;
+    @apply bg-primary text-primary-foreground hover:bg-primary/90 transition-colors duration-200 font-semibold rounded-lg px-4 py-2;
   }
 
   .btn-secondary {
@@ -2816,7 +2840,7 @@ html.reos-scroll-lock body {
    ASTRA MATTE CHAMPAGNE FINISH — global no-shine layer
    Brand finish: satin / brushed champagne gold on matte charcoal.
    Rule: no glow, neon, sparkle, glossy sheen, bloom or light sweeps.
-   Hover/focus may change background or border opacity only.
+   Interactive controls may use soft neutral elevation; never colored glow.
    This layer neutralizes legacy effect classes in one place so every
    route inherits the same finish. Keep it last in this file.
    ════════════════════════════════════════════════════════════════════════ */
@@ -2902,8 +2926,8 @@ html:not(.dark) [class*="shadow-accent"], html:not(.dark) [class*="shadow-orange
 .btn-gold-orange:hover,
 .reos-cta-gold:hover,
 .luxe-gold-btn:hover {
-  background: hsl(var(--accent));
-  border-color: hsl(var(--accent));
+  background: hsl(var(--primary-hover));
+  border-color: hsl(var(--primary-hover));
   box-shadow: none;
   filter: none;
   transform: none;
@@ -3079,4 +3103,42 @@ html:not(.dark) [class*="shadow-accent"], html:not(.dark) [class*="shadow-orange
 :is(.animate-ping, .animate-pulse):is([class*="bg-amber"], [class*="bg-yellow"], [class*="bg-gold"], [class*="bg-primary"],
   [class*="text-amber"], [class*="text-yellow"], [class*="text-gold"], [class*="text-primary"]) {
   animation: none !important;
+}
+
+/* Shared tactile controls: neutral, low elevation; links/menu text remain flat. */
+:is(.astra-button:not([data-astra-variant="ghost"]):not([data-astra-variant="link"]),
+  .astra-button[data-astra-variant="ghost"].border, .astra-button[data-astra-variant="ghost"][aria-haspopup],
+  .btn-primary, .btn-secondary, .btn-cta, .btn-gold-orange, .btn-glass, .btn-outline-emboss,
+  .reos-cta, .reos-chip, .reos-cta-gold, .luxe-gold-btn, .btn-titanium, .header-button-ios, .mk-select):not(:disabled):not([aria-disabled="true"]) {
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 transparent), var(--tw-ring-shadow, 0 0 transparent), var(--shadow-control);
+  transition-property: background-color, border-color, color, box-shadow;
+  transition-duration: var(--motion-fast);
+  transform: none;
+}
+:is(.astra-button:not([data-astra-variant="ghost"]):not([data-astra-variant="link"]),
+  .astra-button[data-astra-variant="ghost"].border, .astra-button[data-astra-variant="ghost"][aria-haspopup],
+  .btn-primary, .btn-secondary, .btn-cta, .btn-gold-orange, .btn-glass, .btn-outline-emboss,
+  .reos-cta, .reos-chip, .reos-cta-gold, .luxe-gold-btn, .btn-titanium, .header-button-ios, .mk-select):is(:hover, :focus-visible):not(:disabled):not([aria-disabled="true"]) {
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 transparent), var(--tw-ring-shadow, 0 0 transparent), var(--shadow-control-hover);
+  transform: none;
+}
+:is(.astra-button, .btn-primary, .btn-secondary, .btn-cta, .btn-gold-orange, .btn-glass,
+  .btn-outline-emboss, .reos-cta, .reos-chip, .reos-cta-gold, .luxe-gold-btn, .btn-titanium,
+  .header-button-ios, .mk-select):focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 3px;
+}
+:is(.astra-button:not([data-astra-variant="ghost"]):not([data-astra-variant="link"]),
+  .astra-button[data-astra-variant="ghost"].border, .astra-button[data-astra-variant="ghost"][aria-haspopup],
+  .btn-primary, .btn-secondary, .btn-cta, .btn-gold-orange, .btn-glass, .btn-outline-emboss,
+  .reos-cta, .reos-chip, .reos-cta-gold, .luxe-gold-btn, .btn-titanium, .header-button-ios, .mk-select):active:not(:disabled):not([aria-disabled="true"]) {
+  box-shadow: var(--shadow-control-active);
+  transform: none;
+}
+:is(.astra-button, .btn-primary, .btn-secondary, .btn-cta, .btn-gold-orange, .btn-glass,
+  .btn-outline-emboss, .reos-cta, .reos-chip, .reos-cta-gold, .luxe-gold-btn, .btn-titanium,
+  .header-button-ios, .mk-select):is(:disabled, [aria-disabled="true"]) {
+  box-shadow: none;
+  opacity: 0.5;
+  cursor: not-allowed;
 }

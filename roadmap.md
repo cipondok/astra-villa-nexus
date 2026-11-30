@@ -93,3 +93,8 @@
 - [x] Refresh compact two-row search, location picker and grouped property types
 - [x] Wire bedroom/bathroom, area and price ranges to existing listing queries
 - [x] Verify reset/done, keyboard controls, both themes and three screen sizes; do not publish
+
+# Roadmap — Palette and control elevation
+- [x] Update shared light/dark palette and dependent marketplace/admin aliases
+- [x] Apply soft theme-aware button elevation with hover, focus, pressed and disabled states
+- [x] Verify key pages, search, theme persistence, desktop/mobile and available checks without publishing
