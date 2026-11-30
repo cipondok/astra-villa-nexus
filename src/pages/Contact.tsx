@@ -35,7 +35,6 @@ import {
 } from "lucide-react";
 
 import { SEOHead } from "@/components/SEOHead";
-import EnhancedNavigation from "@/components/navigation/EnhancedNavigation";
 import { supabase } from "@/integrations/supabase/client";
 import { useTranslation } from "@/i18n/useTranslation";
 import { useAuth } from "@/contexts/AuthContext";
@@ -74,7 +73,6 @@ type ActionItem = {
 };
 
 const Contact = () => {
-  const { language, setLanguage } = useTranslation();
   const navigate = useNavigate();
   const { toast } = useToast();
   const { user } = useAuth();
@@ -82,7 +80,6 @@ const Contact = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const submittingRef = useRef(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const [attachment, setAttachment] = useState<File | null>(null);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -92,7 +89,6 @@ const Contact = () => {
     message: "",
   });
 
-  const toggleLanguage = () => setLanguage(language === "en" ? "id" : "en");
 
   const handleInputChange = (field: keyof typeof formData, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -181,7 +177,7 @@ const Contact = () => {
     },
     {
       title: "Live Chat",
-      description: "AI-first response, human escalation when needed.",
+      description: "Ask the AI assistant. Human availability is not guaranteed.",
       icon: MessageCircle,
       items: [
         { label: "Connect to ASTRA Villa Support", icon: MessageCircle, onClick: openLiveChat },
@@ -191,7 +187,7 @@ const Contact = () => {
     },
     {
       title: "Property Assistance",
-      description: "Inquiries, viewings and listing verification.",
+      description: "Questions about enquiries, viewings and listing review.",
       icon: Home,
       items: [
         {
@@ -205,9 +201,9 @@ const Contact = () => {
           onClick: () => presetForm("general_inquiry", "Property viewing request"),
         },
         {
-          label: "Property Verification Request",
+          label: "Listing Review Question",
           icon: ShieldCheck,
-          onClick: () => presetForm("general_inquiry", "Property verification request"),
+          onClick: () => presetForm("general_inquiry", "Listing review question"),
         },
       ],
     },
@@ -330,7 +326,6 @@ const Contact = () => {
         title="Contact ASTRA Villa Support Center"
         description="Contact ASTRA Villa about your account or property listing. Signed-in users can open a support ticket; visitors can draft an email to cs@astravilla.com."
       />
-      <EnhancedNavigation language={language} onLanguageToggle={toggleLanguage} />
 
       {/* Hero */}
       <section className="relative pt-24 pb-12 px-4 sm:px-6 lg:px-8 overflow-hidden">

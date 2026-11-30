@@ -98,7 +98,7 @@ class GoogleAnalyticsService {
     script.async = true;
     script.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
     window.dataLayer = window.dataLayer || [];
-    window.gtag = window.gtag || function() { window.dataLayer.push(arguments); };
+    window.gtag = window.gtag || function(...args: unknown[]) { window.dataLayer.push(args); };
     window.gtag('js', new Date());
     window.gtag('config', measurementId, { send_page_view: false, cookie_flags: 'SameSite=Lax;Secure', allow_google_signals: false, allow_ad_personalization_signals: false });
     document.head.appendChild(script);

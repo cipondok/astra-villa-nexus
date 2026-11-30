@@ -58,7 +58,7 @@ export function LuxeLayout({
       <LuxeAmbient />
 
       <div className="relative z-10">
-        <main>{children}</main>
+        <div>{children}</div>
       </div>
     </div>
   );

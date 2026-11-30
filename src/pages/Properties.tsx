@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { SEOHead } from "@/components/SEOHead";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import ReosShell from "@/components/reos/ReosShell";
 import { useIntersectionObserver } from "@/hooks/useIntersectionObserver";
@@ -363,7 +364,7 @@ export default function Properties() {
     if (location) parts.push(location);
     if (when)     parts.push(`for ${when}`);
     if (guests)   parts.push(`${guests} guest${Number(guests) > 1 ? "s" : ""}`);
-    if (!parts.length) return "Hand-picked sanctuaries across ASEAN, ranked by ASTRA AI.";
+    if (!parts.length) return "Search approved property listings across Indonesia.";
     return parts.join(" · ");
   }, [location, when, guests]);
 
@@ -475,7 +476,8 @@ export default function Properties() {
     <ReosShell>
       <SEOHead
         title={`${heading} · ASTRA Villa`}
-        description="Curated luxury villas across ASEAN — search by location, type and intent, ranked by ASTRA AI."
+        description="Search property listings in Indonesia by location, type, price and bedrooms."
+        noIndex={isLoading || results.length === 0 || Boolean(params.toString().replace(/(^|&)lang=[^&]*/g, ""))}
       />
 
       <section className="mx-auto max-w-[1600px] px-4 sm:px-6 pt-3 md:pt-5 pb-4">
@@ -542,12 +544,12 @@ export default function Properties() {
             </button>
           ))}
           {activeChips.length > 0 && (
-            <button
+            <Button variant="ghost" type="button"
               onClick={clearAll}
-              className="min-h-9 sm:min-h-8 px-1 text-[10px] uppercase tracking-[0.18em] text-[var(--text-3)] hover:reos-gold transition-colors"
+              className="min-h-11 px-2 text-[10px] uppercase tracking-[0.18em] text-[var(--text-2)] transition-colors"
             >
               Clear all
-            </button>
+            </Button>
           )}
           <div className="w-full sm:w-auto sm:ml-auto flex items-center gap-1.5 sm:gap-2">
             {/* Grid / List view toggle — persisted via ?view= URL param */}

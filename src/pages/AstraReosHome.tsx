@@ -48,7 +48,7 @@ export default function AstraReosHome() {
 
           <div className="mx-auto max-w-[1280px] px-4 sm:px-6 pt-12 pb-8 sm:pt-20 md:pt-24 md:pb-12 lg:pt-28">
             <div className="max-w-2xl" style={{ color: "var(--on-photo)" }}>
-              <p className="text-[11px] sm:text-[12px] font-semibold tracking-[0.24em]" style={{ color: "var(--gold)" }}>
+              <p className="text-[11px] sm:text-[12px] font-semibold tracking-[0.24em]" style={{ color: "var(--on-photo)" }}>
                 {t("marketHome.hero.eyebrow", "MARKETPLACE PROPERTI INDONESIA")}
               </p>
               <h1 id="home-hero-heading" className="mk-display mt-3 text-[34px] min-[390px]:text-[38px] sm:text-[48px] lg:text-[58px] leading-[1.08]">

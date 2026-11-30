@@ -18,7 +18,7 @@ const CookieConsent = ({ show }: CookieConsentProps) => {
   if (!show || gpc) return null;
   return (
     <div ref={panel} tabIndex={-1} role="region" aria-labelledby="cookie-banner-title"
-      className="fixed inset-x-2 bottom-[calc(4rem+env(safe-area-inset-bottom))] md:bottom-4 md:left-auto md:right-4 z-50 max-w-lg rounded-lg border border-border bg-background text-foreground p-4 shadow-xl focus-visible:ring-2 focus-visible:ring-ring max-h-[70dvh] overflow-y-auto">
+      className="fixed inset-x-2 bottom-[calc(4rem+env(safe-area-inset-bottom))] md:bottom-4 md:left-auto md:right-4 z-[10000] max-w-lg rounded-lg border border-border bg-background text-foreground p-4 shadow-xl focus-visible:ring-2 focus-visible:ring-ring max-h-[70dvh] overflow-y-auto">
       <h2 id="cookie-banner-title" className="flex items-center gap-2 text-base font-semibold"><Cookie aria-hidden="true" className="size-5" />{t('cookieConsent.title')}</h2>
       <p className="mt-2 text-sm text-muted-foreground">{t('cookieConsent.body')} <Link to="/privacy" className="underline focus-visible:ring-2 focus-visible:ring-ring">{t('cookieConsent.privacy')}</Link></p>
       {customize && <div className="mt-4 space-y-3">

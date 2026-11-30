@@ -91,7 +91,7 @@ export const SEOHead = ({
 
   const fullTitle =
     fullTitleProp ??
-    (effectiveTitle ? `${effectiveTitle} | ${SITE_NAME}` : HOME_FULL_TITLE);
+    (effectiveTitle ? (/ASTRA Villa/i.test(effectiveTitle) ? effectiveTitle : `${effectiveTitle} | ${SITE_NAME}`) : HOME_FULL_TITLE);
 
   const ogLocale = LOCALE_TO_OG[language] ?? 'id_ID';
 

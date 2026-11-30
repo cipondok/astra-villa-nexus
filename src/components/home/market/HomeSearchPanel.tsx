@@ -1,5 +1,7 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
 import { Search } from "lucide-react";
 import { useTranslation } from "@/i18n/useTranslation";
 import { LocationCombobox } from "./LocationCombobox";
@@ -22,21 +24,11 @@ export function HomeSearchPanel() {
   const [type, setType] = useState("");
   const [price, setPrice] = useState("");
   const [beds, setBeds] = useState("");
-  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const changeTab = (next: SearchTab) => {
     setTab(next);
     // Sale and rent use different price ranges.
     if ((next === "rent") !== (tab === "rent")) setPrice("");
-  };
-
-  const onTabKey = (e: React.KeyboardEvent, i: number) => {
-    const dir = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
-    if (!dir && e.key !== "Home" && e.key !== "End") return;
-    e.preventDefault();
-    const n = e.key === "Home" ? 0 : e.key === "End" ? TABS.length - 1 : (i + dir + TABS.length) % TABS.length;
-    changeTab(TABS[n].id);
-    tabRefs.current[n]?.focus();
   };
 
   const submit = (e: React.FormEvent) => {
@@ -47,35 +39,25 @@ export function HomeSearchPanel() {
   const priceOptions = priceRangesFor(tab === "rent" ? "rent" : "sale");
 
   return (
-    <div className="mk-search rounded-2xl border border-[var(--line-gold)] bg-[var(--surface)] shadow-[var(--shadow-soft)]">
-      <div role="tablist" aria-label={t("marketHome.search.tabsLabel", "Jenis pencarian")} className="flex gap-1 px-3 sm:px-4 pt-3 border-b border-[var(--line)]">
-        {TABS.map((tb, i) => {
+    <Tabs value={tab} onValueChange={value => { if (value === "buy" || value === "rent" || value === "new") changeTab(value); }} className="mk-search rounded-2xl border border-[var(--line-gold)] bg-[var(--surface)] shadow-[var(--shadow-soft)]">
+      <TabsList aria-label={t("marketHome.search.tabsLabel", "Jenis pencarian")} className="flex h-auto w-full justify-start rounded-none bg-transparent gap-1 px-3 sm:px-4 pt-3 border-b border-[var(--line)]">
+        {TABS.map((tb) => {
           const selected = tab === tb.id;
           return (
-            <button
+            <TabsTrigger
               key={tb.id}
-              ref={(el) => (tabRefs.current[i] = el)}
-              type="button"
-              role="tab"
-              id={`home-search-tab-${tb.id}`}
-              aria-selected={selected}
-              aria-controls="home-search-panel"
-              tabIndex={selected ? 0 : -1}
-              onClick={() => changeTab(tb.id)}
-              onKeyDown={(e) => onTabKey(e, i)}
-              className={`mk-focus relative h-11 px-3 sm:px-4 text-[14px] font-semibold rounded-t-lg transition-colors ${selected ? "text-[var(--text)]" : "text-[var(--text-2)] hover:text-[var(--text)]"}`}
+              value={tb.id}
+              className={`data-[state=active]:bg-transparent data-[state=active]:shadow-none mk-focus relative h-11 px-3 sm:px-4 text-[14px] font-semibold rounded-t-lg transition-colors ${selected ? "text-[var(--text)]" : "text-[var(--text-2)] hover:text-[var(--text)]"}`}
             >
               {t(tb.key, tb.fallback)}
               {selected && <span aria-hidden="true" className="absolute left-3 right-3 -bottom-px h-[2px] rounded-full bg-[var(--gold)]" />}
-            </button>
+            </TabsTrigger>
           );
         })}
-      </div>
+      </TabsList>
 
-      <form
-        id="home-search-panel"
-        role="tabpanel"
-        aria-labelledby={`home-search-tab-${tab}`}
+      <TabsContent value={tab} forceMount className="mt-0">
+      <form aria-label={t("marketHome.search.label", "Cari properti")}
         onSubmit={submit}
         className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.8fr)_auto] gap-3 p-3 sm:p-4 lg:items-end"
       >
@@ -116,10 +98,11 @@ export function HomeSearchPanel() {
           </select>
         </div>
 
-        <button type="submit" className="mk-focus col-span-2 sm:col-span-3 lg:col-span-1 h-12 px-6 rounded-xl reos-cta text-[15px] inline-flex items-center justify-center gap-2 whitespace-nowrap">
+        <Button type="submit" className="mk-focus col-span-2 sm:col-span-3 lg:col-span-1 h-12 px-6 rounded-xl reos-cta text-[15px] inline-flex items-center justify-center gap-2 whitespace-nowrap">
           <Search className="h-4 w-4" aria-hidden="true" /> {t("marketHome.search.submit", "Cari Properti")}
-        </button>
+        </Button>
       </form>
-    </div>
+      </TabsContent>
+    </Tabs>
   );
 }

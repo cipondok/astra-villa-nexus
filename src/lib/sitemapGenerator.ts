@@ -16,19 +16,13 @@ export interface SitemapRoute {
   priority?: string;
 }
 
-// Public, indexable routes only. Keep in sync with src/App.tsx.
+// Public, indexable routes only. Empty/filtered inventory pages stay out; real listing URLs come from the existing property sitemap. Keep in sync with src/App.tsx.
 export const PUBLIC_ROUTES: SitemapRoute[] = [
   { path: "/", changefreq: "daily", priority: "1.0" },
-      { path: "/properties", changefreq: "daily", priority: "0.9" },
-  { path: "/projects", changefreq: "weekly", priority: "0.7" },
   { path: "/sell", changefreq: "weekly", priority: "0.8" },
-  { path: "/new-projects", changefreq: "weekly", priority: "0.8" },
   { path: "/investment", changefreq: "weekly", priority: "0.8" },
   { path: "/investment-opportunities", changefreq: "weekly", priority: "0.7" },
   { path: "/locations", changefreq: "weekly", priority: "0.7" },
-  { path: "/search", changefreq: "daily", priority: "0.9" },
-  { path: "/dijual", changefreq: "daily", priority: "0.9" },
-  { path: "/disewa", changefreq: "daily", priority: "0.9" },
   { path: "/blog", changefreq: "weekly", priority: "0.7" },
   { path: "/blog/bali-property-buying-guide", changefreq: "monthly", priority: "0.8" },
   { path: "/about", changefreq: "monthly", priority: "0.7" },

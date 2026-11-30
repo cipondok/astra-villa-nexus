@@ -53,7 +53,7 @@ export function LuxeSectionHead({
 }: LuxeSectionHeadProps) {
   return (
     <div className={cn(align === "center" ? "max-w-2xl mx-auto text-center" : "max-w-2xl", className)}>
-      {eyebrow && <span className="luxe-eyebrow">{eyebrow}</span>}
+      {eyebrow && <span className="luxe-eyebrow !text-foreground">{eyebrow}</span>}
       <h2 className="font-serif-l text-[36px] md:text-[56px] leading-[1.02] mt-5 tracking-tight">
         {title}
       </h2>

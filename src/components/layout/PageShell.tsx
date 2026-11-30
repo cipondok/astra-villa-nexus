@@ -9,7 +9,7 @@ interface Props {
   hideSearch?: boolean;
   /** Constrain content width. Defaults to true. */
   contained?: boolean;
-  /** Extra classes on the <main> element. */
+  /** Extra classes on the content element (App owns the main landmark). */
   className?: string;
   /** Disable the page-enter fade animation. */
   noAnimate?: boolean;
@@ -34,7 +34,7 @@ export default function PageShell({
   return (
     <div className="min-h-screen bg-background text-foreground antialiased">
       <GlobalHeader showSearch={!hideSearch} onAuthOpen={onAuthOpen} />
-      <motion.main
+      <motion.div
         initial={noAnimate ? false : { opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
@@ -45,7 +45,7 @@ export default function PageShell({
         )}
       >
         {children}
-      </motion.main>
+      </motion.div>
     </div>
   );
 }

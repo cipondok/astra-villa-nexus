@@ -59,9 +59,18 @@
 - [ ] Real owner end-to-end: sign up, admin approve, post listing, confirm live — blocked: confirmation email DNS + real listing details from owner
 
 # Roadmap — Complete website verification (2026-11-30)
-- [ ] Audit crawl files, metadata, social previews, icons and 404 behavior
-- [ ] Repair consent and accurately describe hosting/analytics/data practices
-- [ ] Review secrets, RLS, forms, email and Google integrations
-- [ ] Check responsive layouts, navigation, accessibility and images
-- [ ] Measure real visitor performance and repair proven regressions
-- [ ] Run targeted tests, lint and preview checks; document external blockers
+- [x] Audit crawl files, metadata, social previews, icons and 404 behavior
+- [x] Repair consent and accurately describe hosting/analytics/data practices
+- [x] Review secrets, RLS, forms, email and Google integrations
+- [x] Check responsive layouts, navigation, accessibility and images
+- [x] Measure real visitor performance and remove the reproduced first-visit reload
+- [x] Run targeted tests, lint and preview checks; document external blockers
+
+- [x] Read deep security result: 24 errors + 33 warnings; scanner coverage remains incomplete
+- [ ] Remediate and verify deep security findings — blocked: server authorization/schema review and approved production deployment required
+- [ ] Verify owner/admin/upload/enquiry journeys — blocked: no usable signed-in session and no genuine published inventory
+- [ ] Confirm legal operator, retention, jurisdiction and provider agreements — blocked: owner/legal review required
+- [ ] True HTTP 404 and per-route social crawler metadata — blocked: current hosting serves a static SPA shell
+- [ ] Verify cross-origin property-sitemap discovery in Search Console — blocked: Google ownership/hosting access required
+- [ ] Re-measure published performance — blocked: these changes are deliberately not published
+- [ ] Review legacy private-key rows and media-bucket permissions — blocked: approved production cleanup/access decision required

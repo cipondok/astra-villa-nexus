@@ -358,7 +358,7 @@ function InteractiveLocationMap() {
                 <p className="text-[13px] font-semibold text-luxe-fg truncate">{p.title}</p>
                 <p className="text-[11px] text-luxe-mut truncate">{p.location || p.city || "—"}</p>
               </div>
-              <span className="text-[12px] font-bold text-luxe-gold shrink-0">
+              <span className="text-[12px] font-bold text-foreground shrink-0">
                 {p.price ? formatCurrencyIDRShort(p.price) : "—"}
               </span>
             </Link>

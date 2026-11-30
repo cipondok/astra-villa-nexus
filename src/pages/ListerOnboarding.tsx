@@ -179,7 +179,7 @@ export default function ListerOnboarding() {
   const roleCards = useMemo(() => LISTER_ROLES, []);
 
   return (
-    <main className="min-h-screen bg-background pb-24 pt-4 md:pt-8">
+    <div className="min-h-screen bg-background pb-24 pt-4 md:pt-8">
       <SEOHead title={k('meta.title')} description={k('meta.description')} noIndex />
       <div className="mx-auto w-full max-w-3xl px-4">
         <header className="mb-6">
@@ -375,6 +375,6 @@ export default function ListerOnboarding() {
           </form>
         )}
       </div>
-    </main>
+    </div>
   );
 }

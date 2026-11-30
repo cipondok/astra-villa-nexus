@@ -89,7 +89,7 @@ export const reosTokens = `
     --gold-soft: rgba(198,166,107,0.10);
     --text: #171614;
     --text-2: #5F5A52;
-    --text-3: #858078;
+    --text-3: #5F5A52;
     --success: #22C55E;
     --danger: #EF4444;
     --gold-fg: #1F2328;

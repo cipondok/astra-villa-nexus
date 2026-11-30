@@ -343,9 +343,9 @@ const Auth = () => {
       />
       <Card className="w-full max-w-md shadow-xl border-gold-primary/15 bg-primary-foreground/5 backdrop-blur-2xl">
         <CardHeader className="text-center pb-4">
-          <CardTitle className="text-3xl font-bold bg-gradient-to-r from-gold-primary to-gold-primary/70 bg-clip-text text-transparent">
+          <h1 className="text-3xl font-bold text-foreground">
             Astra Villa
-          </CardTitle>
+          </h1>
           <CardDescription>
             {t('authModal.orDivider', 'Login or create an account to continue')}
           </CardDescription>
@@ -359,8 +359,8 @@ const Auth = () => {
           
           <Tabs defaultValue="login" className="w-full">
             <TabsList className="grid w-full grid-cols-2 bg-primary-foreground/5 rounded-lg border border-gold-primary/10">
-               <TabsTrigger value="login" className="rounded-md data-[state=active]:bg-gold-primary data-[state=active]:text-background">{t('authModal.login')}</TabsTrigger>
-               <TabsTrigger value="register" className="rounded-md data-[state=active]:bg-gold-primary data-[state=active]:text-background">{t('authModal.register')}</TabsTrigger>
+               <TabsTrigger value="login" className="rounded-md data-[state=active]:bg-gold-primary data-[state=active]:text-primary-foreground">{t('authModal.login')}</TabsTrigger>
+               <TabsTrigger value="register" className="rounded-md data-[state=active]:bg-gold-primary data-[state=active]:text-primary-foreground">{t('authModal.register')}</TabsTrigger>
             </TabsList>
 
             <TabsContent value="login" className="space-y-4 mt-4">

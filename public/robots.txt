@@ -19,5 +19,15 @@ Disallow: /my-properties
 Disallow: /post-property
 Disallow: /onboarding
 Disallow: /cookie-preferences
+Disallow: /agent-dashboard
+Disallow: /user-dashboard
+Disallow: /developer-dashboard
+Disallow: /investor-dashboard
+Disallow: /portfolio-dashboard
+Disallow: /company-dashboard
+Disallow: /edit-property
+Disallow: /agent-registration
+Disallow: /vendor-registration
+Disallow: /security-activity
 
 Sitemap: https://astravilla.com/sitemap.xml

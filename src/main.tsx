@@ -48,7 +48,7 @@ if ('serviceWorker' in navigator) {
       await clearServiceWorkersAndCaches();
       localStorage.setItem(cleanupKey, '1');
 
-      if (sessionStorage.getItem(cleanupKey) !== '1') {
+      if (navigator.serviceWorker.controller && sessionStorage.getItem(cleanupKey) !== '1') {
         sessionStorage.setItem(cleanupKey, '1');
         window.location.reload();
       }

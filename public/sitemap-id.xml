@@ -9,36 +9,12 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://astravilla.com/" />
   </url>
   <url>
-    <loc>https://astravilla.com/properties?lang=id</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://astravilla.com/properties?lang=en" />
-    <xhtml:link rel="alternate" hreflang="id" href="https://astravilla.com/properties?lang=id" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://astravilla.com/properties" />
-  </url>
-  <url>
-    <loc>https://astravilla.com/projects?lang=id</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://astravilla.com/projects?lang=en" />
-    <xhtml:link rel="alternate" hreflang="id" href="https://astravilla.com/projects?lang=id" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://astravilla.com/projects" />
-  </url>
-  <url>
     <loc>https://astravilla.com/sell?lang=id</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://astravilla.com/sell?lang=en" />
     <xhtml:link rel="alternate" hreflang="id" href="https://astravilla.com/sell?lang=id" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://astravilla.com/sell" />
-  </url>
-  <url>
-    <loc>https://astravilla.com/new-projects?lang=id</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://astravilla.com/new-projects?lang=en" />
-    <xhtml:link rel="alternate" hreflang="id" href="https://astravilla.com/new-projects?lang=id" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://astravilla.com/new-projects" />
   </url>
   <url>
     <loc>https://astravilla.com/investment?lang=id</loc>
@@ -63,30 +39,6 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://astravilla.com/locations?lang=en" />
     <xhtml:link rel="alternate" hreflang="id" href="https://astravilla.com/locations?lang=id" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://astravilla.com/locations" />
-  </url>
-  <url>
-    <loc>https://astravilla.com/search?lang=id</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://astravilla.com/search?lang=en" />
-    <xhtml:link rel="alternate" hreflang="id" href="https://astravilla.com/search?lang=id" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://astravilla.com/search" />
-  </url>
-  <url>
-    <loc>https://astravilla.com/dijual?lang=id</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://astravilla.com/dijual?lang=en" />
-    <xhtml:link rel="alternate" hreflang="id" href="https://astravilla.com/dijual?lang=id" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://astravilla.com/dijual" />
-  </url>
-  <url>
-    <loc>https://astravilla.com/disewa?lang=id</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://astravilla.com/disewa?lang=en" />
-    <xhtml:link rel="alternate" hreflang="id" href="https://astravilla.com/disewa?lang=id" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://astravilla.com/disewa" />
   </url>
   <url>
     <loc>https://astravilla.com/blog?lang=id</loc>

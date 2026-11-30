@@ -19,3 +19,7 @@
 
 - All optional tracking checks `src/lib/consent.ts`; `cookiePreferences.ts` only adapts existing UI to its per-purpose answers and the first head script restores Consent Mode; why: a saved banner answer alone does not control tags or hosting analytics.
 - Route metadata uses Helmet exclusively; static head is only the social-crawler fallback and private routes inherit `pageIndexing.ts` noindex rules; why: imperative head writes left stale listing metadata after navigation.
+
+- Public support uses normalized `supportIntake.ts` input and the existing owner-scoped support tickets; guest messages explicitly open an email draft rather than reporting remote delivery; why: an unconfigured sender must not produce a false success.
+- Static sitemap routes come from `src/lib/sitemapGenerator.ts` in both admin regeneration and the sitemap edge function; why: private and redirect routes must not reappear through a second route list.
+- App owns the main landmark; shared page wrappers and onboarding use neutral content containers; why: nested main landmarks confuse screen-reader navigation.

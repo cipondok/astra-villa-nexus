@@ -1,3 +1,4 @@
+import { PUBLIC_ROUTES } from "../../../src/lib/sitemapGenerator.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.49.10";
 
 const corsHeaders = {
@@ -9,40 +10,7 @@ const corsHeaders = {
 const SITE_URL = "https://astravilla.com";
 
 // Public routes that should be indexed (exclude admin, protected, and redirect-only routes)
-const staticRoutes = [
-  { path: "/", priority: "1.0", changefreq: "daily" },
-  { path: "/landing", priority: "0.9", changefreq: "weekly" },
-  { path: "/dijual", priority: "0.9", changefreq: "daily" },
-  { path: "/disewa", priority: "0.9", changefreq: "daily" },
-  { path: "/properties", priority: "0.9", changefreq: "daily" },
-  { path: "/search", priority: "0.8", changefreq: "daily" },
-  { path: "/pre-launching", priority: "0.8", changefreq: "weekly" },
-  { path: "/new-projects", priority: "0.8", changefreq: "weekly" },
-  { path: "/agents", priority: "0.7", changefreq: "weekly" },
-  { path: "/investment", priority: "0.8", changefreq: "weekly" },
-  { path: "/early-investment", priority: "0.7", changefreq: "weekly" },
-  { path: "/market-trends", priority: "0.7", changefreq: "weekly" },
-  { path: "/market-intelligence", priority: "0.7", changefreq: "weekly" },
-  { path: "/areas", priority: "0.7", changefreq: "weekly" },
-  { path: "/services", priority: "0.6", changefreq: "monthly" },
-  { path: "/community", priority: "0.6", changefreq: "weekly" },
-  { path: "/marketplace", priority: "0.6", changefreq: "weekly" },
-  { path: "/vr-tour", priority: "0.6", changefreq: "monthly" },
-  { path: "/kpr-calculator", priority: "0.6", changefreq: "monthly" },
-  { path: "/calculators/construction", priority: "0.5", changefreq: "monthly" },
-  { path: "/calculators/loan", priority: "0.5", changefreq: "monthly" },
-  { path: "/calculators/area", priority: "0.5", changefreq: "monthly" },
-  { path: "/ai-pricing", priority: "0.6", changefreq: "monthly" },
-  { path: "/visual-search", priority: "0.5", changefreq: "monthly" },
-  { path: "/help", priority: "0.4", changefreq: "monthly" },
-  { path: "/about", priority: "0.4", changefreq: "monthly" },
-  { path: "/contact", priority: "0.4", changefreq: "monthly" },
-  { path: "/partners/become", priority: "0.5", changefreq: "monthly" },
-  { path: "/partners/benefits", priority: "0.5", changefreq: "monthly" },
-  { path: "/flash-deals", priority: "0.7", changefreq: "daily" },
-  { path: "/price-drop-deals", priority: "0.7", changefreq: "daily" },
-  { path: "/membership", priority: "0.5", changefreq: "monthly" },
-];
+const staticRoutes = PUBLIC_ROUTES;
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -56,7 +24,7 @@ Deno.serve(async (req) => {
     const supabase = createClient(supabaseUrl, supabaseKey);
 
     // Fetch published properties
-    const { data: properties } = await supabase
+    const { data: properties, error: propertyError } = await supabase
       .from("properties")
       .select("id, slug, updated_at, city")
       .in("status", ["active", "published"])
@@ -66,6 +34,8 @@ Deno.serve(async (req) => {
       .eq("is_demo", false)
       .order("updated_at", { ascending: false })
       .limit(5000);
+
+    if (propertyError) throw propertyError;
 
     // Location pages are only listed when they have enough real inventory
     // to be useful (avoids thin, near-empty pages).
@@ -105,11 +75,12 @@ Deno.serve(async (req) => {
     // Dynamic property pages
     if (properties?.length) {
       for (const prop of properties) {
+        if (!prop.slug) continue;
         const lastmod = prop.updated_at
           ? new Date(prop.updated_at).toISOString().split("T")[0]
           : null;
         xml += `  <url>
-    <loc>${SITE_URL}${prop.slug ? `/properties/${prop.slug}` : `/property/${prop.id}`}</loc>
+    <loc>${SITE_URL}${`/properties/${encodeURIComponent(prop.slug)}`}</loc>
 ${lastmod ? `    <lastmod>${lastmod}</lastmod>\n` : ""}    <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -131,9 +102,9 @@ ${lastmod ? `    <lastmod>${lastmod}</lastmod>\n` : ""}    <changefreq>weekly</c
     // Dynamic city investment pages
     if (hotspots?.length) {
       for (const hs of hotspots) {
-        if (hs.city_slug) {
+        if (hs.city_slug && (cityCounts.get(hs.city_slug) ?? 0) >= MIN_LISTINGS_FOR_LOCATION_PAGE) {
           xml += `  <url>
-    <loc>${SITE_URL}/invest/${hs.city_slug}</loc>
+    <loc>${SITE_URL}/invest/${encodeURIComponent(hs.city_slug)}</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
