@@ -1276,6 +1276,7 @@ const en: TranslationMap = {
     noPublishedListings: 'No property listings available yet',
     noPublishedListingsDescription: 'There are currently no approved property listings in this collection. Please check back later.',
     clearSearch: 'Clear search filters',
+    demoNotice: 'Demo listings — sample properties for demonstration only, not genuine offers for sale or rent.',
     noResults: 'No properties found matching your search',
     searchResults: 'Search Results',
     noFeaturedProperties: 'No properties available at the moment',

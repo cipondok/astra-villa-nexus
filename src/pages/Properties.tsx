@@ -266,7 +266,6 @@ export default function Properties() {
         .from("properties")
         .select("id,slug,title,city,area,location,price,price_idr,property_type,listing_type,bedrooms,bathrooms,area_sqm,images,image_urls,cover_image,investment_score,roi_percentage,rental_yield_percentage,is_featured,is_demo,status,development_status")
         .in("status", ["active", "published"])
-        .eq("is_demo", false)
         .eq("approval_status", "approved");
 
       if (q) query = query.ilike("title", `%${q}%`);
@@ -480,7 +479,7 @@ export default function Properties() {
       <SEOHead
         title={`${heading} · ASTRA Villa`}
         description="Search property listings in Indonesia by location, type, price and bedrooms."
-        noIndex={isLoading || results.length === 0 || Boolean(params.toString().replace(/(^|&)lang=[^&]*/g, ""))}
+        noIndex={isLoading || results.length === 0 || results.some((listing) => listing.is_demo) || Boolean(params.toString().replace(/(^|&)lang=[^&]*/g, ""))}
       />
 
       <section className="mx-auto max-w-[1600px] px-4 sm:px-6 pt-3 md:pt-5 pb-4">
@@ -795,6 +794,11 @@ export default function Properties() {
 
       {/* Results grid */}
       <section className="mx-auto max-w-[1600px] px-6 pb-12">
+        {results.some((listing) => listing.is_demo) && (
+          <p role="status" className="mb-6 border border-[var(--line-strong)] bg-[var(--surface-2)] p-4 text-sm text-[var(--text)]">
+            {t("propertyListings.demoNotice")}
+          </p>
+        )}
         {isLoading ? (
           <ResultsSkeleton count={pageSize} />
         ) : isError ? (
