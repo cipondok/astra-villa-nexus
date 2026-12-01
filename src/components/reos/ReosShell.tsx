@@ -759,78 +759,78 @@ export function ReosHeader() {
 export function ReosFooter() {
   const { t } = useTranslation();
   const { logoUrl } = useBrandingLogo("footerLogo", ASTRA_EMBLEM_URL);
-  type FooterLink = { label: string; to: string };
+  type FooterLink = { label: string; to: string; icon: typeof Home; tone: string };
   const columns: { title: string; links: FooterLink[] }[] = [
     {
       title: t("marketHome.footer.marketplace", "Marketplace"),
       links: [
-        { label: t("marketHome.nav.buy", "Beli"), to: "/dijual" },
-        { label: t("marketHome.nav.rent", "Sewa"), to: "/disewa" },
-        { label: t("marketHome.nav.newProjects", "Properti Baru"), to: "/new-projects" },
-        { label: t("marketHome.nav.commercial", "Komersial"), to: "/properties?type=commercial" },
-        { label: t("marketHome.footer.locations", "Lokasi"), to: "/locations" },
-        { label: t("marketHome.nav.postListing", "Pasang Iklan"), to: "/add-property" },
+        { label: t("marketHome.nav.buy", "Beli"), to: "/dijual", icon: Home, tone: "text-primary-strong" },
+        { label: t("marketHome.nav.rent", "Sewa"), to: "/disewa", icon: KeyRound, tone: "text-admin-accent-info" },
+        { label: t("marketHome.nav.newProjects", "Properti Baru"), to: "/new-projects", icon: Building2, tone: "text-intel-success" },
+        { label: t("marketHome.nav.commercial", "Komersial"), to: "/properties?type=commercial", icon: Briefcase, tone: "text-intel-purple" },
+        { label: t("marketHome.footer.locations", "Lokasi"), to: "/locations", icon: Globe, tone: "text-admin-accent-info" },
+        { label: t("marketHome.nav.postListing", "Pasang Iklan"), to: "/add-property", icon: Plus, tone: "text-primary-strong" },
       ],
     },
     {
       title: t("marketHome.footer.ecosystem", "Ekosistem"),
       links: [
-        { label: t("marketHome.footer.insight", "Insight"), to: "/blog" },
-        { label: t("shell.footer.links.marketIntelligence"), to: "/market-intelligence" },
-        { label: t("shell.footer.links.investmentFund"), to: "/investment" },
-        { label: t("shell.footer.links.wealthAdvisor"), to: "/wealth-advisor" },
-        { label: t("marketHome.footer.agents", "Agen"), to: "/agents" },
-        { label: t("shell.footer.links.vendors"), to: "/services" },
-        { label: t("shell.footer.links.sellWithUs"), to: "/sell" },
+        { label: t("marketHome.footer.insight", "Insight"), to: "/blog", icon: BookOpen, tone: "text-admin-accent-info" },
+        { label: t("shell.footer.links.marketIntelligence"), to: "/market-intelligence", icon: BarChart3, tone: "text-intel-purple" },
+        { label: t("shell.footer.links.investmentFund"), to: "/investment", icon: PiggyBank, tone: "text-primary-strong" },
+        { label: t("shell.footer.links.wealthAdvisor"), to: "/wealth-advisor", icon: TrendingUp, tone: "text-intel-success" },
+        { label: t("marketHome.footer.agents", "Agen"), to: "/agents", icon: UsersRound, tone: "text-admin-accent-info" },
+        { label: t("shell.footer.links.vendors"), to: "/services", icon: Wrench, tone: "text-intel-purple" },
+        { label: t("shell.footer.links.sellWithUs"), to: "/sell", icon: Tag, tone: "text-primary-strong" },
       ],
     },
     {
       title: t("marketHome.footer.company", "Perusahaan"),
       links: [
-        { label: t("shell.footer.links.about"), to: "/about" },
-        { label: t("shell.footer.links.contact"), to: "/contact" },
-        { label: t("shell.footer.links.careers"), to: "/careers" },
-        { label: t("shell.footer.links.press"), to: "/press" },
+        { label: t("shell.footer.links.about"), to: "/about", icon: Building2, tone: "text-primary-strong" },
+        { label: t("shell.footer.links.contact"), to: "/contact", icon: Mail, tone: "text-admin-accent-info" },
+        { label: t("shell.footer.links.careers"), to: "/careers", icon: Briefcase, tone: "text-intel-success" },
+        { label: t("shell.footer.links.press"), to: "/press", icon: Newspaper, tone: "text-intel-purple" },
       ],
     },
     {
       title: t("marketHome.footer.legal", "Legal & Bantuan"),
       links: [
-        { label: t("shell.footer.links.terms"), to: "/terms" },
-        { label: t("shell.footer.links.privacy"), to: "/privacy" },
-        { label: t("shell.footer.links.cookies"), to: "/cookies" },
-        { label: t("shell.footer.links.cookieSettings"), to: "/cookie-preferences" },
-        { label: t("shell.footer.links.compliance"), to: "/compliance" },
-        { label: t("shell.footer.links.helpCenter"), to: "/help" },
+        { label: t("shell.footer.links.terms"), to: "/terms", icon: FileText, tone: "text-primary-strong" },
+        { label: t("shell.footer.links.privacy"), to: "/privacy", icon: Lock, tone: "text-admin-accent-info" },
+        { label: t("shell.footer.links.cookies"), to: "/cookies", icon: Cookie, tone: "text-intel-purple" },
+        { label: t("shell.footer.links.cookieSettings"), to: "/cookie-preferences", icon: Sliders, tone: "text-intel-success" },
+        { label: t("shell.footer.links.compliance"), to: "/compliance", icon: Scale, tone: "text-primary-strong" },
+        { label: t("shell.footer.links.helpCenter"), to: "/help", icon: LifeBuoy, tone: "text-admin-accent-info" },
       ],
     },
   ];
 
   const { theme, toggleTheme } = useTheme();
-  const links = (column: typeof columns[number]) => <ul className="space-y-0.5">
+  const links = (column: typeof columns[number]) => <ul>
     {column.links.map(link => <li key={link.to}><Link to={link.to}
-      className="mk-focus inline-flex min-h-11 md:min-h-9 items-center rounded text-sm text-muted-foreground hover:text-foreground transition-colors">{link.label}</Link></li>)}
+      className="mk-focus inline-flex min-h-11 md:min-h-8 items-center gap-2 rounded text-[13px] leading-5 text-muted-foreground hover:text-foreground transition-colors"><link.icon className={`size-3.5 shrink-0 ${link.tone}`} strokeWidth={1.75} aria-hidden="true" />{link.label}</Link></li>)}
   </ul>;
   return (
     <footer className="border-t border-border bg-[hsl(var(--surface-footer))]">
-      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 pt-10 md:pt-14">
-        <div className="grid gap-8 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] pb-8 md:pb-10 border-b border-border">
+      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 pt-6 md:pt-7">
+        <div className="grid gap-5 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] pb-5 border-b border-border">
           <div className="max-w-lg">
             <Link to="/" aria-label="ASTRA Villa home" className="mk-focus inline-flex min-h-11 items-center gap-3 rounded">
-              <img src={logoUrl} alt="" width={64} height={48} loading="lazy" decoding="async" className="h-12 w-auto max-w-[72px] object-contain" />
-              <span className="text-foreground"><BrandWordmark size="lg" /></span>
+              <img src={logoUrl} alt="" width={64} height={48} loading="lazy" decoding="async" className="h-9 w-auto max-w-[56px] object-contain" />
+              <span className="text-foreground"><BrandWordmark /></span>
             </Link>
-            <p className="mt-4 max-w-md text-sm leading-6 text-muted-foreground">{t("marketHome.footer.tagline", "Marketplace properti Indonesia untuk mencari, membandingkan, dan memasang iklan rumah, villa, apartemen, tanah, dan properti komersial.")}</p>
+            <p className="mt-2 max-w-md text-[13px] leading-5 text-muted-foreground">{t("marketHome.footer.tagline", "Marketplace properti Indonesia untuk mencari, membandingkan, dan memasang iklan rumah, villa, apartemen, tanah, dan properti komersial.")}</p>
           </div>
           <div className="md:justify-self-end">
             <h2 className="text-sm font-semibold text-foreground mb-2">{t("shell.contactHeading", "Kontak")}</h2>
-            <a href="mailto:cs@astravilla.com" className="mk-focus flex items-center gap-3 min-h-11 text-sm text-muted-foreground hover:text-foreground rounded"><Mail className="size-4" aria-hidden="true" />cs@astravilla.com</a>
-            <a href="tel:+6285716008080" className="mk-focus flex items-center gap-3 min-h-11 text-sm text-muted-foreground hover:text-foreground rounded"><Phone className="size-4" aria-hidden="true" />+62 857 1600 8080</a>
-            <a href="https://wa.me/6285716008080" target="_blank" rel="noopener noreferrer" className="mk-focus flex items-center gap-3 min-h-11 text-sm text-muted-foreground hover:text-foreground rounded"><MessageSquare className="size-4" aria-hidden="true" />WhatsApp</a>
+            <a href="mailto:cs@astravilla.com" className="mk-focus flex items-center gap-2 min-h-11 md:min-h-8 text-[13px] text-muted-foreground hover:text-foreground rounded"><Mail className="size-3.5 text-admin-accent-info" aria-hidden="true" />cs@astravilla.com</a>
+            <a href="tel:+6285716008080" className="mk-focus flex items-center gap-2 min-h-11 md:min-h-8 text-[13px] text-muted-foreground hover:text-foreground rounded"><Phone className="size-3.5 text-primary-strong" aria-hidden="true" />+62 857 1600 8080</a>
+            <a href="https://wa.me/6285716008080" target="_blank" rel="noopener noreferrer" className="mk-focus flex items-center gap-2 min-h-11 md:min-h-8 text-[13px] text-muted-foreground hover:text-foreground rounded"><MessageSquare className="size-3.5 text-intel-success" aria-hidden="true" />WhatsApp</a>
           </div>
         </div>
-        <nav aria-label={t("shell.footer.sections.explore", "Jelajahi")} className="hidden md:grid grid-cols-4 gap-6 py-9 lg:py-11">
-          {columns.map(column => <div key={column.title}><h2 className="text-sm font-semibold text-foreground mb-3">{column.title}</h2>{links(column)}</div>)}
+        <nav aria-label={t("shell.footer.sections.explore", "Jelajahi")} className="hidden md:grid grid-cols-4 gap-6 py-5">
+          {columns.map(column => <div key={column.title}><h2 className="text-[13px] font-semibold text-foreground mb-2">{column.title}</h2>{links(column)}</div>)}
         </nav>
         <nav aria-label={t("shell.footer.sections.explore", "Jelajahi")} className="md:hidden py-3">
           <Accordion type="multiple">
@@ -840,12 +840,12 @@ export function ReosFooter() {
             </AccordionItem>)}
           </Accordion>
         </nav>
-        <div className="border-t border-border pt-6 pb-24 md:pb-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div className="border-t border-border pt-3 pb-24 md:pb-3 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <p className="text-xs leading-5 text-muted-foreground">© {new Date().getFullYear()} {t("shell.footer.copyright")}</p>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <Link to="/privacy" className="mk-focus min-h-11 inline-flex items-center text-xs text-muted-foreground hover:text-foreground rounded">{t("shell.footer.links.privacy")}</Link>
-            <Link to="/terms" className="mk-focus min-h-11 inline-flex items-center text-xs text-muted-foreground hover:text-foreground rounded">{t("shell.footer.links.terms")}</Link>
-            <Link to="/cookie-preferences" className="mk-focus min-h-11 inline-flex items-center text-xs text-muted-foreground hover:text-foreground rounded">{t("shell.footer.links.cookieSettings")}</Link>
+            <Link to="/privacy" className="mk-focus min-h-11 inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground rounded"><Lock className="size-3.5 text-admin-accent-info" aria-hidden="true" />{t("shell.footer.links.privacy")}</Link>
+            <Link to="/terms" className="mk-focus min-h-11 inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground rounded"><FileText className="size-3.5 text-primary-strong" aria-hidden="true" />{t("shell.footer.links.terms")}</Link>
+            <Link to="/cookie-preferences" className="mk-focus min-h-11 inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground rounded"><Sliders className="size-3.5 text-intel-success" aria-hidden="true" />{t("shell.footer.links.cookieSettings")}</Link>
             <Button variant="outline" onClick={toggleTheme} aria-label={t(theme === "dark" ? "shell.switchLight" : "shell.switchDark")} className="min-h-11 text-xs bg-transparent">
               {theme === "dark" ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}{t(theme === "dark" ? "shell.lightMode" : "shell.darkMode")}
             </Button>
