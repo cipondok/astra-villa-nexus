@@ -743,7 +743,7 @@ export function ReosHeader() {
 
 export function ReosFooter() {
   const { t } = useTranslation();
-  const { logoUrl } = useBrandingLogo("headerLogo", "/astra-logo.png");
+  const { logoUrl } = useBrandingLogo("footerLogo", "/astra-logo.png");
   type FooterLink = { label: string; to: string };
   const columns: { title: string; links: FooterLink[] }[] = [
     {
