@@ -1,3 +1,4 @@
+import { csvRow } from "@/lib/safeCsv";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -78,7 +79,7 @@ const TenantPaymentHistory = () => {
       methodLabels[inv.payment_method] || inv.payment_method || "",
       inv.payment_reference || "",
     ]);
-    const csv = [headers, ...rows].map(r => r.map(c => `"${c}"`).join(",")).join("\n");
+    const csv = [headers, ...rows].map(r => csvRow(r)).join("\n");
     const blob = new Blob([csv], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");

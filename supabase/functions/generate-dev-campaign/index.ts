@@ -1,3 +1,5 @@
+import { requireUser, errorResponse } from "../_shared/auth.ts";
+import { workerAccessGate } from "../_shared/workerAccessGate.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const corsHeaders = {
@@ -7,6 +9,8 @@ const corsHeaders = {
 };
 
 Deno.serve(async (req) => {
+  const denied = await workerAccessGate(req, requireUser, (e) => errorResponse(e, corsHeaders));
+  if (denied) return denied;
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }

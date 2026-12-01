@@ -106,11 +106,9 @@ Deno.serve(async (req) => {
         const { vendorId, documentType, documentNumber } = params;
         if (!vendorId || !documentType || !documentNumber) throw new Error('Missing required KYC fields');
 
-        // Access check
-        if (vendorId !== user.id) {
-          const { data: isAdmin } = await supabaseAdmin.rpc('has_role', { _user_id: user.id, _role: 'admin' });
-          if (!isAdmin) throw new Error('Unauthorized: Cannot verify for this vendor');
-        }
+        // Access check: vendors may only submit their own documents; only admins can approve.
+        const { data: kycIsAdmin } = await supabaseAdmin.rpc('has_role', { _user_id: user.id, _role: 'admin' });
+        if (vendorId !== user.id && !kycIsAdmin) throw new Error('Unauthorized: Cannot verify for this vendor');
 
         const patterns: Record<string, RegExp> = {
           ktp: /^[0-9]{16}$/, npwp: /^[0-9]{15}$/,
@@ -132,7 +130,9 @@ Deno.serve(async (req) => {
 
         // Simulate gov API check
         await new Promise(r => setTimeout(r, 500));
-        const isValid = isValidFormat && Math.random() > 0.05;
+        // A format check alone never verifies a document: non-admin submissions await admin review.
+        const isValid = !!kycIsAdmin && isValidFormat;
+        const submittedStatus = kycIsAdmin ? (isValid ? 'verified' : 'failed') : (isValidFormat ? 'pending' : 'failed');
 
         const details = {
           verified_at: new Date().toISOString(),
@@ -144,8 +144,9 @@ Deno.serve(async (req) => {
         const { data: record, error: insertErr } = await supabaseAdmin
           .from('vendor_document_verifications').insert({
             vendor_id: vendorId, document_type: documentType, document_number: documentNumber,
-            verification_status: isValid ? 'verified' : 'failed',
-            verification_details: details, verified_by: user.id, verified_at: details.verified_at,
+            verification_status: submittedStatus,
+            verification_details: details,
+            verified_by: kycIsAdmin ? user.id : null, verified_at: kycIsAdmin ? details.verified_at : null,
           }).select().single();
         if (insertErr) throw insertErr;
 
@@ -157,8 +158,10 @@ Deno.serve(async (req) => {
         }
 
         // Check compliance
-        const { data: allVer } = await supabaseAdmin.from('vendor_document_verifications')
-          .select('document_type').eq('vendor_id', vendorId).eq('verification_status', 'verified');
+        const { data: allVer } = kycIsAdmin
+          ? await supabaseAdmin.from('vendor_document_verifications')
+              .select('document_type').eq('vendor_id', vendorId).eq('verification_status', 'verified').not('verified_by', 'is', null)
+          : { data: [] as { document_type: string }[] };
         const verified = allVer?.map(v => v.document_type) || [];
         const isCompliant = ['ktp', 'npwp', 'siup'].every(d => verified.includes(d));
 
@@ -169,8 +172,8 @@ Deno.serve(async (req) => {
         }
 
         result = {
-          verification: { id: record.id, documentType, status: isValid ? 'verified' : 'failed', details, isCompliant },
-          message: isValid ? 'Document verified successfully' : 'Document verification failed',
+          verification: { id: record.id, documentType, status: submittedStatus, details, isCompliant },
+          message: submittedStatus === 'verified' ? 'Document verified successfully' : submittedStatus === 'pending' ? 'Document submitted for admin review' : 'Document verification failed',
         };
         break;
       }

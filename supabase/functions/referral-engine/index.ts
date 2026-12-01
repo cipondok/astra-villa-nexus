@@ -283,14 +283,8 @@ serve(async (req) => {
 
       if (!existing) return json({ error: "Join the referral program first" }, 400);
 
-      const { error } = await supabase
-        .from("affiliates")
-        .update({ commission_rate: 10, status: "active" })
-        .eq("id", existing.id);
-
-      if (error) return json({ error: "Failed to upgrade" }, 500);
-
-      return json({ message: "Upgraded to Affiliate Partner! Your commission rate is now 10%." });
+      // Commission upgrades are granted only by admins; this action never changes the caller's own rate.
+      return json({ message: "Partner upgrades are reviewed by the ASTRA team. Contact cs@astravilla.com to apply." }, 202);
     }
 
     return json({ error: "Unknown action" }, 400);

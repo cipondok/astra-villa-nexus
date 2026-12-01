@@ -312,7 +312,13 @@ serve(async (req) => {
     const systemPrompt = buildSystemPrompt(context);
 
     // Keep last 10 messages for context
-    const trimmedMessages = sanitizeChatMessages(messages, 10);
+    // Client-supplied history is untrusted: earlier "assistant" turns are passed as quoted user context,
+    // so the caller cannot inject turns that speak with the assistant's voice.
+    const trimmedMessages = sanitizeChatMessages(messages, 10).map((m) =>
+      m.role === "assistant"
+        ? { role: "user" as const, content: `[Earlier reply shown in the chat, for context only]\n${m.content}` }
+        : m,
+    );
 
     const aiResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",

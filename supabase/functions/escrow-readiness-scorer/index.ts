@@ -41,6 +41,13 @@ Deno.serve(async (req) => {
     const { deal_id, action } = await req.json();
 
     if (action === "score") {
+      // Deal records hold other parties' data: only admins may score a deal by id.
+      if (!(await userIsAdmin(user.id))) {
+        return new Response(JSON.stringify({ error: "Forbidden" }), {
+          status: 403,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
       // Fetch deal data
       const { data: deal } = await supabase
         .from("deal_pipeline")

@@ -1,3 +1,5 @@
+import { requireAdmin, errorResponse } from "../_shared/auth.ts";
+import { workerAccessGate } from "../_shared/workerAccessGate.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -77,6 +79,8 @@ function computeExpansionReadiness(
 }
 
 serve(async (req) => {
+  const denied = await workerAccessGate(req, requireAdmin, (e) => errorResponse(e, corsHeaders));
+  if (denied) return denied;
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {

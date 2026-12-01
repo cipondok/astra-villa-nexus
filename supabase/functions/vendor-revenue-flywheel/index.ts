@@ -1,3 +1,5 @@
+import { requireAdmin, errorResponse } from "../_shared/auth.ts";
+import { workerAccessGate } from "../_shared/workerAccessGate.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
@@ -26,6 +28,8 @@ const UPSELL_THRESHOLDS = {
 };
 
 Deno.serve(async (req) => {
+  const denied = await workerAccessGate(req, requireAdmin, (e) => errorResponse(e, corsHeaders));
+  if (denied) return denied;
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }

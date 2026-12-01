@@ -553,7 +553,17 @@ ADAPT YOUR RESPONSE STYLE: ${toneGuide}`;
     const trimmedMessages = sanitizeChatMessages(messages, maxHistory);
 
     // Save conversation if user is authenticated
-    let convId = conversation_id;
+    // Only reuse a conversation the signed-in caller owns; otherwise start a new one.
+    let convId: string | null = null;
+    if (user_id && typeof conversation_id === "string" && conversation_id) {
+      const { data: owned } = await supabaseAdmin
+        .from("copilot_conversations")
+        .select("id")
+        .eq("id", conversation_id)
+        .eq("user_id", user_id)
+        .maybeSingle();
+      convId = owned?.id ?? null;
+    }
     if (user_id && !convId) {
       const { data: conv } = await supabaseAdmin
         .from("copilot_conversations")

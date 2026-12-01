@@ -120,7 +120,7 @@ const LOCKOUT_TIERS = [
   { threshold: 15, durationMin: 60, tier: 3 },
 ];
 
-// ─── check_lockout (NO AUTH REQUIRED) ───────────────────────────────
+// ─── check_lockout (own account only) ───────────────────────────────
 async function checkLockout(params: Record<string, any>, supabase: any) {
   const { email } = params;
   if (!email) throw new Error('email required');
@@ -510,8 +510,10 @@ async function send2fa(params: Record<string, any>, supabase: any, userId: strin
 }
 
 // ─── check_breach ───────────────────────────────────────────────────
-async function checkBreach(params: Record<string, any>, supabase: any, userId: string) {
-  const { email } = params;
+async function checkBreach(_params: Record<string, any>, supabase: any, userId: string) {
+  // Only the caller's own verified account email is inspected; caller-supplied emails are ignored.
+  const { data: authUser } = await supabase.auth.admin.getUserById(userId);
+  const email = authUser?.user?.email?.toLowerCase();
   if (!email) throw new Error('email required');
 
   const { data: lockout } = await supabase.from('account_lockouts').select('*').eq('email', email).eq('is_active', true).maybeSingle();
@@ -801,10 +803,10 @@ serve(async (req) => {
     log("Invoked", { action, userId: userId?.slice(0, 8) });
 
     // Actions NOT requiring auth
-    const noAuthActions: Action[] = ['check_lockout', 'record_login_attempt', 'rate_limit_check'];
+    const noAuthActions: Action[] = ['record_login_attempt', 'rate_limit_check'];
 
     // Actions requiring auth
-    const authRequired: Action[] = ['generate_otp', 'verify_otp', 'send_2fa', 'check_breach', 'verify_document', 'verify_owner', 'verify_vendor', 'get_user_sessions', 'revoke_session', 'revoke_all_sessions', 'get_security_events', 'get_verification_requests'];
+    const authRequired: Action[] = ['check_lockout', 'generate_otp', 'verify_otp', 'send_2fa', 'check_breach', 'verify_document', 'verify_owner', 'verify_vendor', 'get_user_sessions', 'revoke_session', 'revoke_all_sessions', 'get_security_events', 'get_verification_requests'];
     if (authRequired.includes(action) && !userId) {
       return new Response(JSON.stringify({ success: false, error: 'Authentication required' }), { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
@@ -813,7 +815,8 @@ serve(async (req) => {
 
     switch (action) {
       case 'check_lockout':
-        result = await checkLockout(params, supabase);
+        // Signed-in callers may only inspect their own account's lockout state.
+        result = await checkLockout({ email: userEmail }, supabase);
         break;
       case 'record_login_attempt':
         result = await recordLoginAttempt(params, supabase, req, userId, userEmail);
