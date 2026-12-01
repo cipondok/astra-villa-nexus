@@ -319,7 +319,7 @@ export function ReosHeader() {
         style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
       >
         <div
-          className="mx-auto max-w-[1280px] px-3 sm:px-6 h-full flex items-center gap-2 sm:gap-4 lg:gap-8"
+          className="mx-auto max-w-[1280px] px-3 sm:px-6 h-full flex items-center gap-2 sm:gap-4 lg:gap-6"
           style={{ paddingLeft: "max(0.75rem, env(safe-area-inset-left, 0px))", paddingRight: "max(0.75rem, env(safe-area-inset-right, 0px))" }}
         >
           <Button ref={mobileMenuTriggerRef} variant="ghost" size="icon"
@@ -331,7 +331,7 @@ export function ReosHeader() {
           </Button>
 
           <Link to="/" aria-label="ASTRA Villa home" className="flex items-center gap-2 min-[360px]:gap-2.5 shrink-0 min-h-11 min-w-11">
-            <img src={headerLogo} alt="ASTRA Villa" width={40} height={40} className="h-8 w-8 sm:h-10 sm:w-10 object-contain" />
+            <img src={headerLogo} alt="ASTRA Villa" width={40} height={40} className="h-9 w-9 sm:h-11 sm:w-11 shrink-0 object-contain" />
             <div className="leading-none">
               <div className="font-semibold tracking-[0.06em] min-[360px]:tracking-[0.16em] sm:tracking-[0.18em] text-[13px] min-[360px]:text-[15px] whitespace-nowrap">ASTRA<span className="reos-gold ml-1">VILLA</span></div>
               <div className="text-[10px] tracking-[0.3em] text-[var(--text-2)] mt-1.5">PROPERTY</div>
@@ -589,7 +589,7 @@ export function ReosHeader() {
         <div className="hidden md:block border-t border-border bg-background/40">
           <div className="mx-auto max-w-[1280px] px-4 sm:px-6 h-12 flex items-center justify-between gap-3">
           <nav aria-label={t("marketHome.nav.mainNav", "Navigasi utama")} className="min-w-0">
-            <ul className="flex items-center gap-0.5 lg:gap-2">
+            <ul className="flex items-center gap-1 lg:gap-1.5">
               {marketNav.map((item) => {
                 const active = isMarketActive(item.to);
                 return (
@@ -597,7 +597,7 @@ export function ReosHeader() {
                     <Link
                       to={item.to}
                       aria-current={active ? "page" : undefined}
-                      className={`mk-focus relative inline-flex items-center h-11 px-2 lg:px-3 rounded-lg text-[13.5px] whitespace-nowrap transition-colors ${active ? "text-[var(--text)] font-semibold" : "text-[var(--text-2)] hover:text-[var(--text)]"}`}
+                      className={`mk-focus relative inline-flex items-center h-11 px-2.5 lg:px-3.5 rounded-lg text-[13.5px] whitespace-nowrap transition-colors ${active ? "text-[var(--text)] font-semibold" : "text-[var(--text-2)] hover:text-[var(--text)]"}`}
                     >
                       {t(`marketHome.nav.${item.key}`, item.fallback)}
                       {active && <span aria-hidden="true" className="absolute left-2 right-2 xl:left-3 xl:right-3 bottom-1.5 h-[2px] rounded-full bg-[var(--gold)]" />}

@@ -83,8 +83,8 @@ export function HomeSearchPanel() {
           value={i === 0 ? min : max} onChange={e => (i === 0 ? setMin : setMax)(e.target.value)} />
       </div>)}
     </div>;
-  return <form onSubmit={submit} aria-label={tr("label")} className="mk-search rounded-xl border border-[var(--line-gold)] bg-[var(--surface)] p-3 shadow-[var(--shadow-soft)] sm:p-5">
-    <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-[auto_minmax(0,1.5fr)_minmax(0,1fr)]">
+  return <form onSubmit={submit} aria-label={tr("label")} className="mk-search rounded-xl border border-[var(--line-gold)] bg-[var(--surface)] p-3 shadow-[var(--shadow-soft)] sm:p-5 lg:p-6">
+    <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-[minmax(240px,auto)_minmax(0,1.5fr)_minmax(0,1fr)]">
       <div className="min-w-0">
         <span className="mk-label">{tr("tabsLabel")}</span>
         <Tabs value={tab} onValueChange={value => { if (value === "buy" || value === "rent" || value === "new") changeTab(value); }}>
@@ -106,7 +106,7 @@ export function HomeSearchPanel() {
         </Tabs>
       </FilterControl>
     </div>
-    <div className="mt-4 grid grid-cols-1 items-end gap-3 border-t border-[var(--line)] pt-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.2fr)_auto]">
+    <div className="mt-4 grid grid-cols-1 items-end gap-4 border-t border-[var(--line)] pt-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.2fr)_minmax(160px,auto)]">
       <FilterControl {...common("area", () => { setAreaMin(""); setAreaMax(""); })} label={tr("area")} value={areaMin || areaMax ? `${tr(`${areaKind}Area`)} · ${rangeLabel(areaMin, areaMax, "m²")}` : tr("anyArea")} icon={<Ruler className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />}>
         <div className="mb-4 grid grid-cols-2 gap-2">{(["building", "land"] as const).map(kind => <Button type="button" key={kind} variant="outline" aria-pressed={areaKind === kind} className="min-h-11 px-2 text-xs" onClick={() => setAreaKind(kind)}>{tr(`${kind}Area`)}</Button>)}</div>
         {numericRange("area", areaMin, areaMax, setAreaMin, setAreaMax, "m²")}
@@ -124,7 +124,7 @@ export function HomeSearchPanel() {
         </select>
         {numericRange("price", priceMin, priceMax, value => { setPriceMin(value); setPrice(""); }, value => { setPriceMax(value); setPrice(""); }, "Rp")}
       </FilterControl>
-      <Button type="submit" className="mk-focus h-12 gap-2 px-6 text-sm reos-cta"><Search className="h-4 w-4" aria-hidden="true" />{tr("submit")}</Button>
+      <Button type="submit" className="mk-focus h-12 w-full gap-2 px-8 text-[15px] font-semibold reos-cta sm:col-span-2 lg:col-span-1"><Search className="h-5 w-5" aria-hidden="true" />{tr("submit")}</Button>
     </div>
     <div className="mt-2 flex justify-end"><Button type="button" variant="ghost" className="min-h-11 gap-2 text-xs text-muted-foreground" onClick={reset}><RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />{tr("clearAll")}</Button></div>
   </form>;

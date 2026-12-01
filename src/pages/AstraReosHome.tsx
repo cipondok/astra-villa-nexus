@@ -53,42 +53,42 @@ export default function AstraReosHome() {
               height={899}
               decoding="async"
               {...({ fetchpriority: "high" } as Record<string, string>)}
-              className="h-full w-full object-cover object-[60%_center]"
+              className="h-full w-full object-cover object-[62%_center]"
             />
             <div className="absolute inset-0" style={{ background: "var(--photo-scrim)" }} />
             <div className="absolute inset-0 hidden md:block" style={{ background: "var(--photo-scrim-side)" }} />
           </div>
 
-          <div className="mx-auto max-w-[1280px] px-4 sm:px-6 pt-12 pb-8 sm:pt-20 md:pt-24 md:pb-12 lg:pt-28">
-            <div className="max-w-2xl" style={{ color: "var(--on-photo)" }}>
+          <div className="mx-auto max-w-[1280px] px-4 sm:px-6 pt-10 pb-10 sm:pt-16 md:pt-20 md:pb-14 lg:pt-24 lg:pb-16">
+            <div className="max-w-[680px]" style={{ color: "var(--on-photo)" }}>
               <p className="text-[11px] sm:text-[12px] font-semibold tracking-[0.24em]" style={{ color: "var(--on-photo)" }}>
                 {t("marketHome.hero.eyebrow", "MARKETPLACE PROPERTI INDONESIA")}
               </p>
-              <h1 id="home-hero-heading" className="mk-display mt-3 text-[34px] min-[390px]:text-[38px] sm:text-[48px] lg:text-[58px] leading-[1.08]">
+              <h1 id="home-hero-heading" className="mk-display mt-3 text-[32px] min-[390px]:text-[36px] sm:text-[46px] lg:text-[56px] leading-[1.1] tracking-[-0.01em] text-balance">
                 {t("marketHome.hero.title", "Temukan Properti Impian Anda")}
               </h1>
-              <p className="mt-3 sm:mt-4 max-w-xl text-[15px] sm:text-[17px] leading-relaxed" style={{ color: "var(--on-photo-2)" }}>
+              <p className="mt-4 max-w-[560px] text-[15px] sm:text-[17px] leading-[1.6]" style={{ color: "var(--on-photo-2)" }}>
                 {t("marketHome.hero.subtitle", "Jelajahi rumah, villa, apartemen, tanah, dan properti komersial di seluruh Indonesia.")}
               </p>
             </div>
 
-            <div className="mt-7 sm:mt-10 max-w-[1100px]">
+            <div className="mt-8 sm:mt-10">
               <h2 className="sr-only">{t("marketHome.search.label", "Cari properti")}</h2>
               <HomeSearchPanel />
             </div>
 
-            <nav aria-label={t("marketHome.hero.services.label", "Jelajahi layanan ASTRA")} className="mt-8 sm:mt-12">
-              <ul className="grid grid-cols-4 lg:grid-cols-8 gap-x-2 gap-y-5 sm:gap-x-4">
+            <nav aria-label={t("marketHome.hero.services.label", "Jelajahi layanan ASTRA")} className="mt-8 sm:mt-10">
+              <ul className="grid grid-cols-4 lg:grid-cols-8 gap-x-1.5 gap-y-5 sm:gap-x-4 lg:gap-x-3">
                 {SERVICES.map(({ key, to, icon: Icon }) => (
                   <li key={key}>
                     <Link
                       to={to}
-                      className="group flex min-h-[44px] flex-col items-center gap-2 rounded-xl text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      className="group flex h-full min-h-[44px] min-w-0 flex-col items-center gap-2 rounded-xl p-1 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
-                      <span className="flex h-12 w-12 sm:h-16 sm:w-16 items-center justify-center rounded-2xl border border-primary/40 bg-card/25 backdrop-blur-sm transition-colors group-hover:border-primary group-hover:bg-card/40">
-                        <Icon className="h-5 w-5 sm:h-7 sm:w-7 text-primary" aria-hidden="true" />
+                      <span className="flex h-12 w-12 sm:h-14 sm:w-14 shrink-0 items-center justify-center rounded-2xl border border-primary/40 bg-card/25 backdrop-blur-sm transition-colors group-hover:border-primary group-hover:bg-card/40">
+                        <Icon className="h-5 w-5 sm:h-6 sm:w-6 text-primary" aria-hidden="true" />
                       </span>
-                      <span className="text-[11px] sm:text-[13px] font-semibold leading-tight" style={{ color: "var(--on-photo)" }}>
+                      <span className="max-w-full break-words text-[11px] sm:text-[13px] font-semibold leading-snug [hyphens:auto]" style={{ color: "var(--on-photo)" }}>
                         {t(`marketHome.hero.services.${key}`)}
                       </span>
                     </Link>
@@ -99,7 +99,7 @@ export default function AstraReosHome() {
           </div>
         </section>
 
-        <div className="mx-auto max-w-[1280px] px-4 sm:px-6 py-8 sm:py-12 space-y-12 sm:space-y-16">
+        <div className="mx-auto max-w-[1280px] px-4 sm:px-6 py-10 sm:py-14 space-y-12 sm:space-y-16">
           <CategoryShortcuts />
           <FeaturedListingsSection />
           <PopularLocations />
