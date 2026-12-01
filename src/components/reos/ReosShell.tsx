@@ -304,7 +304,8 @@ export function ReosHeader() {
 
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 10);
+    // Separate entry/exit points prevent header resizing from flickering near the top.
+    const onScroll = () => setScrolled(previous => previous ? window.scrollY > 16 : window.scrollY > 96);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -346,6 +347,7 @@ export function ReosHeader() {
   return (
     <>
       <header
+        data-compact={scrolled ? "true" : "false"}
         className={`reos-shell-header ${isHome ? "dark reos-header-onphoto" : ""} sticky top-0 z-40 bg-[var(--header)] text-[var(--text)] border-b border-[var(--line)] transition-shadow duration-300 ${scrolled ? "shadow-[var(--shadow-soft)]" : "shadow-[var(--shadow-lift)]"}`}
         style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
       >
@@ -362,7 +364,7 @@ export function ReosHeader() {
           </Button>
 
           <Link to="/" aria-label="ASTRA Villa home" className="flex items-center gap-2 min-[360px]:gap-2.5 shrink-0 min-h-11 min-w-11">
-            <img src={headerLogo} alt="" aria-hidden="true" width={56} height={40} decoding="async" className="h-9 sm:h-11 w-auto max-w-[64px] shrink-0 object-contain" />
+            <img src={headerLogo} alt="" aria-hidden="true" width={56} height={40} decoding="async" className={`w-auto max-w-[64px] shrink-0 object-contain transition-[height] duration-200 motion-reduce:transition-none ${scrolled ? "h-7 sm:h-8" : "h-9 sm:h-11"}`} />
             <BrandWordmark />
           </Link>
 
@@ -614,7 +616,7 @@ export function ReosHeader() {
           </div>
         </div>
 
-        <div className="hidden md:block border-t border-border bg-background/40">
+        <div className="reos-market-row hidden md:block border-t border-border bg-background/40">
           <div className="mx-auto max-w-[1280px] px-4 sm:px-6 h-12 flex items-center justify-between gap-3">
           <nav aria-label={t("marketHome.nav.mainNav", "Navigasi utama")} className="min-w-0">
             <ul className="flex items-center gap-1 lg:gap-1.5">
