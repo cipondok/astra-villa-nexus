@@ -129,8 +129,6 @@ body {
   flex-direction: column;
   min-height: 100vh !important;
   min-height: -webkit-fill-available;
-  overflow-x: hidden;
-  overflow-y: scroll !important;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   scrollbar-gutter: stable !important;
@@ -150,7 +148,7 @@ footer {
 @supports (-webkit-touch-callout: none) {
   /* iOS Safari only - Prevent layout shifts */
   html, body {
-    overflow-x: hidden;
+    overflow-x: clip;
     position: relative;
   }
 }
@@ -183,10 +181,15 @@ html[data-scroll-locked="1"] {
   overflow: visible !important;
 }
 
-/* Global safeguard: always keep vertical scrollbar visible */
-html, body {
+/* Global safeguard: always keep vertical scrollbar visible.
+   Only <html> scrolls; <body> stays overflow-visible so the sticky header pins to the viewport. */
+html {
+  overflow-x: clip;
   overflow-y: scroll !important;
   scrollbar-gutter: stable !important;
+}
+body {
+  overflow: visible !important;
 }
 
 /* Touch phones/tablets use overlay scrollbars: never reserve a gutter strip on the right edge. */
@@ -211,7 +214,7 @@ html, body {
   min-height: 100vh;
   min-height: -webkit-fill-available;
   width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Mobile-optimized professional styles */
