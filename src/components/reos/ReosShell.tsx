@@ -654,7 +654,7 @@ export function ReosHeader() {
           <SheetDescription className="sr-only">{t("marketHome.nav.mainNav", "Navigasi utama")}</SheetDescription>
               <div className="flex items-center justify-between px-4 h-14 shrink-0 border-b border-[var(--line)]">
                 <Link to="/" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-2 min-h-11">
-                  <img src={headerLogo} alt="" aria-hidden="true" className="h-8 w-8 rounded-full object-contain shadow-sm" />
+                  <img src={headerLogo} alt="" aria-hidden="true" className="h-8 w-auto max-w-[48px] object-contain" />
                   <span className="font-semibold tracking-[0.18em] text-[14px]">ASTRA<span className="reos-gold ml-1">VILLA</span></span>
                 </Link>
                 <Button variant="ghost"

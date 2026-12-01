@@ -184,7 +184,7 @@ class PushNotificationService {
       if (Notification.permission === 'granted') {
         new Notification(payload.title, {
           body: payload.body,
-          icon: payload.icon || '/icon-192x192.png',
+          icon: payload.icon || '/icon-192.png',
           badge: payload.badge,
           tag: payload.tag,
           data: payload.data
@@ -195,7 +195,7 @@ class PushNotificationService {
 
     await this.swRegistration.showNotification(payload.title, {
       body: payload.body,
-      icon: payload.icon || '/icon-192x192.png',
+      icon: payload.icon || '/icon-192.png',
       badge: payload.badge || '/badge-72x72.png',
       tag: payload.tag,
       data: payload.data
