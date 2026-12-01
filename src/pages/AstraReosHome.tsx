@@ -1,6 +1,8 @@
 import { useEffect } from "react";
-import heroImg from "@/assets/home/slide-1.webp";
-import heroSmall from "@/assets/home/slide-1-small.webp";
+import { Link } from "react-router-dom";
+import { Home, Box, BarChart3, Settings, Scale, Coins, Store, LineChart } from "lucide-react";
+import heroImg from "@/assets/home/sunset-villa.webp";
+import heroSmall from "@/assets/home/sunset-villa-small.webp";
 import { reosTokens } from "@/components/reos/ReosShell";
 import { useTranslation } from "@/i18n/useTranslation";
 import { HomeSearchPanel } from "@/components/home/market/HomeSearchPanel";
@@ -15,6 +17,17 @@ import { ListingCtaBand } from "@/components/home/market/ListingCtaBand";
    ReosHeader / ReosFooter rendered in App.tsx; title and meta
    description come from <LocalizedHead /> (seo.home).
    ============================================================ */
+
+const SERVICES = [
+  { key: "luxury", to: "/luxury", icon: Home },
+  { key: "tours", to: "/vr-tour", icon: Box },
+  { key: "invest", to: "/investment", icon: BarChart3 },
+  { key: "management", to: "/services", icon: Settings },
+  { key: "legal", to: "/legal-services", icon: Scale },
+  { key: "financing", to: "/kpr-calculator", icon: Coins },
+  { key: "vendors", to: "/marketplace", icon: Store },
+  { key: "intelligence", to: "/market-intelligence", icon: LineChart },
+] as const;
 
 export default function AstraReosHome() {
   const { t } = useTranslation();
@@ -33,11 +46,11 @@ export default function AstraReosHome() {
           <div className="absolute inset-0 -z-10 overflow-hidden">
             <img
               src={heroImg}
-              srcSet={`${heroSmall} 768w, ${heroImg} 1536w`}
+              srcSet={`${heroSmall} 768w, ${heroImg} 1600w`}
               sizes="100vw"
               alt={t("marketHome.hero.photoAlt", "Rumah modern dengan kolam renang dan taman tropis saat matahari terbenam")}
-              width={1536}
-              height={864}
+              width={1600}
+              height={899}
               decoding="async"
               {...({ fetchpriority: "high" } as Record<string, string>)}
               className="h-full w-full object-cover object-[60%_center]"
@@ -63,6 +76,26 @@ export default function AstraReosHome() {
               <h2 className="sr-only">{t("marketHome.search.label", "Cari properti")}</h2>
               <HomeSearchPanel />
             </div>
+
+            <nav aria-label={t("marketHome.hero.services.label", "Jelajahi layanan ASTRA")} className="mt-8 sm:mt-12">
+              <ul className="grid grid-cols-4 lg:grid-cols-8 gap-x-2 gap-y-5 sm:gap-x-4">
+                {SERVICES.map(({ key, to, icon: Icon }) => (
+                  <li key={key}>
+                    <Link
+                      to={to}
+                      className="group flex min-h-[44px] flex-col items-center gap-2 rounded-xl text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    >
+                      <span className="flex h-12 w-12 sm:h-16 sm:w-16 items-center justify-center rounded-2xl border border-primary/40 bg-card/25 backdrop-blur-sm transition-colors group-hover:border-primary group-hover:bg-card/40">
+                        <Icon className="h-5 w-5 sm:h-7 sm:w-7 text-primary" aria-hidden="true" />
+                      </span>
+                      <span className="text-[11px] sm:text-[13px] font-semibold leading-tight" style={{ color: "var(--on-photo)" }}>
+                        {t(`marketHome.hero.services.${key}`)}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
           </div>
         </section>
 

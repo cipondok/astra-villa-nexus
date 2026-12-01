@@ -2088,10 +2088,11 @@ const ko: TranslationMap = {
       mainNav: "주 메뉴",
     },
     hero: {
-      eyebrow: "인도네시아 부동산 마켓플레이스",
-      title: "꿈꾸던 부동산을 찾아보세요",
-      subtitle: "인도네시아 전역의 주택, 빌라, 아파트, 토지, 상업용 부동산을 둘러보세요.",
+      eyebrow: "인도네시아 차세대",
+      title: "부동산 운영 시스템",
+      subtitle: "인도네시아와 동남아시아에서 부동산을 사고, 팔고, 투자하고, 관리하고, 금융을 이용하세요.",
       photoAlt: "해질녘 수영장과 열대 정원이 있는 현대식 주택",
+      services: { label: "ASTRA 서비스 둘러보기", luxury: "럭셔리 빌라", tours: "3D·가상 투어", invest: "투자 기회", management: "부동산 관리", legal: "법률 및 규정 준수", financing: "금융 솔루션", vendors: "벤더 마켓플레이스", intelligence: "부동산 인텔리전스" },
     },
     search: {
       label: "부동산 검색",

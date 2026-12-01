@@ -2088,10 +2088,11 @@ const ja: TranslationMap = {
       mainNav: "メインナビゲーション",
     },
     hero: {
-      eyebrow: "インドネシア不動産マーケットプレイス",
-      title: "理想の物件を見つけよう",
-      subtitle: "インドネシア全土の住宅、ヴィラ、マンション、土地、商業物件を探せます。",
+      eyebrow: "インドネシアの次世代",
+      title: "不動産オペレーティングシステム",
+      subtitle: "インドネシアと東南アジアで不動産の売買・投資・管理・融資・体験を。",
       photoAlt: "夕暮れのプールと熱帯の庭がある現代的な住宅",
+      services: { label: "ASTRA のサービス", luxury: "高級ヴィラ", tours: "3D・バーチャルツアー", invest: "投資機会", management: "物件管理", legal: "法務・コンプライアンス", financing: "融資ソリューション", vendors: "ベンダーマーケット", intelligence: "不動産インテリジェンス" },
     },
     search: {
       label: "物件を検索",

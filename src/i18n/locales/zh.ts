@@ -2089,10 +2089,11 @@ const zh: TranslationMap = {
       mainNav: "主导航",
     },
     hero: {
-      eyebrow: "印度尼西亚房产市场",
-      title: "找到您的理想房产",
-      subtitle: "浏览印度尼西亚各地的住宅、别墅、公寓、土地和商业地产。",
+      eyebrow: "印度尼西亚新一代",
+      title: "房地产操作系统",
+      subtitle: "在印度尼西亚和东南亚买卖、投资、管理、融资与体验房产。",
       photoAlt: "日落时分带泳池和热带花园的现代住宅",
+      services: { label: "探索 ASTRA 服务", luxury: "豪华别墅", tours: "3D 与虚拟看房", invest: "投资机会", management: "物业管理", legal: "法律与合规", financing: "融资方案", vendors: "服务商市场", intelligence: "房产洞察" },
     },
     search: {
       label: "搜索房产",

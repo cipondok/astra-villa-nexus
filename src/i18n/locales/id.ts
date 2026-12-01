@@ -2255,10 +2255,11 @@ const id: TranslationMap = {
       mainNav: 'Navigasi utama',
     },
     hero: {
-      eyebrow: 'MARKETPLACE PROPERTI INDONESIA',
-      title: 'Temukan Properti Impian Anda',
-      subtitle: 'Jelajahi rumah, villa, apartemen, tanah, dan properti komersial di seluruh Indonesia.',
+      eyebrow: "GENERASI BERIKUTNYA DI INDONESIA",
+      title: "Sistem Operasi Real Estat",
+      subtitle: "Beli, jual, investasi, kelola, biayai, dan nikmati properti di seluruh Indonesia dan Asia Tenggara.",
       photoAlt: 'Rumah modern dengan kolam renang dan taman tropis saat matahari terbenam',
+      services: { label: "Jelajahi layanan ASTRA", luxury: "Villa Mewah", tours: "Tur 3D & Virtual", invest: "Peluang Investasi", management: "Manajemen Properti", legal: "Legal & Kepatuhan", financing: "Solusi Pembiayaan", vendors: "Marketplace Vendor", intelligence: "Intelijen Properti" },
     },
     search: {
       label: 'Cari properti', tabsLabel: 'Jenis pencarian', tabBuy: 'Beli', tabRent: 'Sewa', tabNew: 'Properti Baru',

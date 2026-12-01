@@ -2437,10 +2437,11 @@ const en: TranslationMap = {
       mainNav: 'Main navigation',
     },
     hero: {
-      eyebrow: 'INDONESIAN PROPERTY MARKETPLACE',
-      title: 'Find Your Dream Property',
-      subtitle: 'Explore houses, villas, apartments, land and commercial property across Indonesia.',
+      eyebrow: "INDONESIA'S NEXT-GENERATION",
+      title: "Real Estate Operating System",
+      subtitle: "Buy, sell, invest, manage, finance and experience property across Indonesia and Southeast Asia.",
       photoAlt: 'Modern house with a pool and tropical garden at sunset',
+      services: { label: "Explore ASTRA services", luxury: "Luxury Villas", tours: "3D & Virtual Tours", invest: "Investment Opportunities", management: "Property Management", legal: "Legal & Compliance", financing: "Financing Solutions", vendors: "Vendor Marketplace", intelligence: "Property Intelligence" },
     },
     search: {
       label: 'Search properties', tabsLabel: 'Search type', tabBuy: 'Buy', tabRent: 'Rent', tabNew: 'New Projects',
