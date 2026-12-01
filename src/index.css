@@ -256,7 +256,9 @@ body {
   .astra-pearl-white {
     /* ── ASTRA Pearl White — warm pearl surfaces + matte champagne gold ── */
     --surface-header: var(--card);
-    --surface-footer: var(--secondary);
+    --surface-footer: var(--surface-header);
+    --popup-opacity: 0.90;
+    --popup-backdrop: blur(18px);
     --auth-photo-overlay: 213 11% 19%;
     --auth-on-photo: 43 26% 95%;
     --background: 40 17.64705882% 96.66666667%;          /* warm-white page */
@@ -408,7 +410,9 @@ body {
     --shadow-control-hover: 0 2px 4px hsl(240 4% 5% / 0.36), 0 4px 9px hsl(240 4% 5% / 0.22);
     --shadow-control-active: 0 1px 1px hsl(240 4% 5% / 0.25);
     --surface-header: var(--background);
-    --surface-footer: var(--background);
+    --surface-footer: var(--surface-header);
+    --popup-opacity: 0.92;
+    --popup-backdrop: blur(18px);
     --background: 240 3.37078652% 17.45098039%;
     --foreground: 240 6% 97%;          /* near-white foreground */
     --card: 214.28571429 5.69105691% 24.11764706%;
@@ -3125,6 +3129,32 @@ html:not(.dark) [class*="shadow-accent"], html:not(.dark) [class*="shadow-orange
 :is(.animate-ping, .animate-pulse):is([class*="bg-amber"], [class*="bg-yellow"], [class*="bg-gold"], [class*="bg-primary"],
   [class*="text-amber"], [class*="text-yellow"], [class*="text-gold"], [class*="text-primary"]) {
   animation: none !important;
+}
+
+/* Shared frosted popup finish: opaque fallback, readable theme surfaces, no gloss. */
+:is(html, html.dark) :is([role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="tooltip"],
+  .glass-popup, .glass-menu, .glass-dropdown, .glass-tooltip, .modal-surface, .command-surface) {
+  background-color: hsl(var(--popover));
+  background-image: none;
+  color: hsl(var(--popover-foreground));
+  border-color: var(--line-gold);
+  box-shadow: var(--shadow-popover);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :is(html, html.dark) :is([role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="tooltip"],
+    .glass-popup, .glass-menu, .glass-dropdown, .glass-tooltip, .modal-surface, .command-surface) {
+    background-color: hsl(var(--popover) / var(--popup-opacity));
+    backdrop-filter: var(--popup-backdrop);
+    -webkit-backdrop-filter: var(--popup-backdrop);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :is(html, html.dark) :is([role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="tooltip"],
+    .glass-popup, .glass-menu, .glass-dropdown, .glass-tooltip, .modal-surface, .command-surface) {
+    background-color: hsl(var(--popover));
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 }
 
 /* Shared tactile controls: neutral, low elevation; links/menu text remain flat. */

@@ -102,3 +102,7 @@
 # Roadmap — Theme consistency
 - [x] Diagnose and remove the homepage header's forced dark palette
 - [x] Verify shared navigation, search, menus, dialogs and public page surfaces in both modes on desktop and phone
+
+# Roadmap — Frosted pop-ups
+- [x] Apply one theme-aware frosted popup finish and matching header/footer surface tokens
+- [x] Verify menus, search pop-ups and sign-in dialogs in both themes on desktop and phone
