@@ -127,21 +127,6 @@ export const reosTokens = `
     --on-photo-2: rgba(245,243,238,0.84);
     --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
   }
-  /* Homepage header sits on the navy hero (brand reference): deep-navy surfaces, warm-white text, gold accents. */
-  .reos .reos-shell-header.reos-header-onphoto {
-    --background: 219 44% 13%; --foreground: 40 23% 95%;
-    --card: 219 36% 18%; --card-foreground: 40 23% 95%;
-    --popover: 219 36% 18%; --popover-foreground: 40 23% 95%;
-    --muted: 219 32% 20%; --muted-foreground: 40 14% 80%;
-    --secondary: 219 32% 21%; --secondary-foreground: 40 23% 95%;
-    --accent: 219 32% 22%; --accent-foreground: 40 23% 95%;
-    --border: 219 26% 27%; --input: 219 26% 32%;
-    --surface-header: 219 44% 13%;
-    --header: hsl(219 44% 13%); --line: hsl(219 26% 24%);
-    --surface: hsl(219 36% 18%); --surface-2: hsl(219 36% 20%);
-    --text: hsl(40 23% 95%); --text-2: hsl(40 14% 80%); --text-3: hsl(40 10% 70%);
-    color-scheme: dark;
-  }
   .reos .mk-display { font-family: var(--font-display); font-weight: 600; letter-spacing: 0; }
   .reos .mk-label { display:block; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.14em; color: var(--text-2); margin-bottom: 6px; }
   .reos .mk-field { width:100%; height:48px; border-radius:12px; background: var(--inset); border:1px solid var(--line); color: var(--text); font-size:15px; padding-left:12px; padding-right:12px; outline:none; transition: border-color 160ms ease; }
@@ -348,7 +333,7 @@ export function ReosHeader() {
     <>
       <header
         data-compact={scrolled ? "true" : "false"}
-        className={`reos-shell-header ${isHome ? "dark reos-header-onphoto" : ""} sticky top-0 z-40 bg-[var(--header)] text-[var(--text)] border-b border-[var(--line)] transition-shadow duration-300 ${scrolled ? "shadow-[var(--shadow-soft)]" : "shadow-[var(--shadow-lift)]"}`}
+        className={`reos-shell-header sticky top-0 z-40 bg-[var(--header)] text-[var(--text)] border-b border-[var(--line)] transition-shadow duration-300 ${scrolled ? "shadow-[var(--shadow-soft)]" : "shadow-[var(--shadow-lift)]"}`}
         style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
       >
         <div

@@ -98,3 +98,7 @@
 - [x] Update shared light/dark palette and dependent marketplace/admin aliases
 - [x] Apply soft theme-aware button elevation with hover, focus, pressed and disabled states
 - [x] Verify key pages, search, theme persistence, desktop/mobile and available checks without publishing
+
+# Roadmap — Theme consistency
+- [x] Diagnose and remove the homepage header's forced dark palette
+- [x] Verify shared navigation, search, menus, dialogs and public page surfaces in both modes on desktop and phone
