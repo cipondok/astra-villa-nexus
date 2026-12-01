@@ -7,6 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Search, ChevronDown, Building2, BedDouble, Ruler, Banknote, RotateCcw, Check, Home, CalendarDays, Layers } from "lucide-react";
 import { useTranslation } from "@/i18n/useTranslation";
 import { LocationCombobox } from "./LocationCombobox";
+import { RentalSearchFields } from "./RentalSearchFields";
+import { emptyRentalSearch, rentalCopy, rentalDates, type RentalSearch } from "@/lib/rentalSearch";
 import { BEDROOM_OPTIONS, PROPERTY_TYPES, PROPERTY_TYPE_GROUPS, buildPropertySearchUrl, priceRangesFor, type SearchTab } from "@/lib/propertySearch";
 
 function FilterControl({ label, value, icon, open, onOpenChange, children, onReset, resetLabel, doneLabel }: {
@@ -38,7 +40,7 @@ function FilterControl({ label, value, icon, open, onOpenChange, children, onRes
 }
 
 export function HomeSearchPanel() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const navigate = useNavigate();
   const [tab, setTab] = useState<SearchTab>("buy");
   const [location, setLocation] = useState("");
@@ -53,11 +55,14 @@ export function HomeSearchPanel() {
   const [priceMin, setPriceMin] = useState("");
   const [priceMax, setPriceMax] = useState("");
   const [open, setOpen] = useState("");
+  const [rental, setRental] = useState<RentalSearch>({ ...emptyRentalSearch, period: "monthly" });
+  const rentCopy = rentalCopy[language === "id" ? "id" : "en"];
   const tr = (key: string) => t(`marketHome.search.${key}`);
   const resetPrice = () => { setPrice(""); setPriceMin(""); setPriceMax(""); };
   const reset = () => {
     setLocation(""); setType(""); setGroup("homes"); resetPrice(); setBeds(""); setBaths("");
     setAreaKind("building"); setAreaMin(""); setAreaMax(""); setOpen("");
+    setRental({ ...emptyRentalSearch });
   };
   const changeTab = (next: SearchTab) => {
     if ((next === "rent") !== (tab === "rent")) resetPrice();
@@ -65,7 +70,8 @@ export function HomeSearchPanel() {
   };
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
-    navigate(buildPropertySearchUrl({ tab, location, type, price, beds, baths, areaKind, areaMin, areaMax, priceMin, priceMax }));
+    if (tab === "rent" && rental.period && !rentalDates(rental)) return;
+    navigate(buildPropertySearchUrl({ tab, location, type, price, beds, baths, areaKind, areaMin, areaMax, priceMin, priceMax, rental }));
   };
   const priceOptions = priceRangesFor(tab === "rent" ? "rent" : "sale");
   const selectedPrice = priceOptions.find(option => option.id === price);
@@ -105,7 +111,7 @@ export function HomeSearchPanel() {
               </TabsContent>)}
             </Tabs>
           </FilterControl>
-          <FilterControl {...common("price", resetPrice)} label={tr("price")} value={priceMin || priceMax ? `Rp ${rangeLabel(priceMin, priceMax, "")}` : selectedPrice ? t(`marketHome.prices.${selectedPrice.id}`, selectedPrice.label) : tr("anyPrice")} icon={<Banknote className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />}>
+          <FilterControl {...common("price", resetPrice)} label={tab === "rent" ? rentCopy.monthlyPrice : tr("price")} value={priceMin || priceMax ? `Rp ${rangeLabel(priceMin, priceMax, "")}` : selectedPrice ? t(`marketHome.prices.${selectedPrice.id}`, selectedPrice.label) : tr("anyPrice")} icon={<Banknote className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />}>
             <label htmlFor="home-price-preset" className="mb-1.5 block text-xs text-muted-foreground">{tr("priceOptions")}</label>
             <select id="home-price-preset" className="mb-4 h-11 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" value={price} onChange={e => { setPrice(e.target.value); setPriceMin(""); setPriceMax(""); }}>
               <option value="">{tr("anyPrice")}</option>{priceOptions.map(option => <option key={option.id} value={option.id}>{t(`marketHome.prices.${option.id}`, option.label)}</option>)}
@@ -127,6 +133,7 @@ export function HomeSearchPanel() {
           </FilterControl>
         <div className="flex justify-end"><Button type="button" variant="ghost" className="min-h-11 gap-2 text-xs text-muted-foreground" onClick={reset}><RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />{tr("clearAll")}</Button></div>
       </div>
+      {tab === "rent" && <div className="mt-4"><RentalSearchFields value={rental} onChange={setRental} /></div>}
     </div>
   </form>;
 }

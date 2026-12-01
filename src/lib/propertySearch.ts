@@ -3,6 +3,8 @@
  * ids and the listings page (/properties, /dijual, /disewa, /new-projects) reads them.
  */
 
+import { RENTAL_QUERY_KEYS, writeRentalSearch, type RentalSearch } from "./rentalSearch";
+
 export type SearchTab = "buy" | "rent" | "new";
 
 export interface PriceRange {
@@ -69,7 +71,7 @@ export function readSearchRange(min?: string | number | null, max?: string | num
 
 /** Route presets, language, sort and view are browsing context, not a submitted search. */
 export function hasPropertySearchFilters(params: URLSearchParams): boolean {
-  const textKeys = ["q", "query", "location", "tag", "collection", "intent", "listing_type"];
+  const textKeys = ["q", "query", "location", "tag", "collection", "intent", "listing_type", ...RENTAL_QUERY_KEYS];
   return textKeys.some((key) => Boolean(params.get(key)?.trim()))
     || Boolean(params.get("type")?.trim() && params.get("type")?.toLowerCase() !== "all")
     || Boolean(findPriceRange(params.get("price")))
@@ -90,10 +92,11 @@ export interface SearchInput {
   areaMax?: number | string;
   priceMin?: number | string;
   priceMax?: number | string;
+  rental?: RentalSearch;
 }
 
 /** Builds the listings URL for a homepage search. Empty values are left out. */
-export function buildPropertySearchUrl({ tab, location, type, price, beds, baths, areaKind, areaMin, areaMax, priceMin, priceMax }: SearchInput): string {
+export function buildPropertySearchUrl({ tab, location, type, price, beds, baths, areaKind, areaMin, areaMax, priceMin, priceMax, rental }: SearchInput): string {
   const base = tab === "rent" ? "/disewa" : tab === "new" ? "/new-projects" : "/dijual";
   const params = new URLSearchParams();
   const loc = (location ?? "").trim();
@@ -118,6 +121,7 @@ export function buildPropertySearchUrl({ tab, location, type, price, beds, baths
     if (customPrice.min !== undefined) params.set("price_min", String(customPrice.min));
     if (customPrice.max !== undefined) params.set("price_max", String(customPrice.max));
   }
+  if (tab === "rent" && rental) writeRentalSearch(params, rental);
   const qs = params.toString();
   return qs ? `${base}?${qs}` : base;
 }

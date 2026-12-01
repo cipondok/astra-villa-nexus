@@ -106,3 +106,8 @@
 # Roadmap — Frosted pop-ups
 - [x] Apply one theme-aware frosted popup finish and matching header/footer surface tokens
 - [x] Verify menus, search pop-ups and sign-in dialogs in both themes on desktop and phone
+
+# Roadmap — Rental search
+- [x] Add monthly/yearly duration, start/end date calculation and rental filters
+- [x] Carry rental preferences into listing results using existing listing attributes
+- [x] Test date rules and verify desktop/mobile searches without publishing

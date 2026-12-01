@@ -21,6 +21,8 @@ import { LOCATION_SUGGESTIONS } from "@/data/locationSuggestions";
 import { findPriceRange, priceRangesFor, hasPropertySearchFilters, readSearchRange } from "@/lib/propertySearch";
 import { propertyPath } from "@/lib/propertySeo";
 import { useTranslation } from "@/i18n/useTranslation";
+import { RentalSearchFields } from "@/components/home/market/RentalSearchFields";
+import { readRentalSearch, writeRentalSearch, rentalDates, rentalCopy, rentalListingFilters, RENTAL_QUERY_KEYS, type RentalSearch } from "@/lib/rentalSearch";
 
 /* Location suggestions for the <datalist> come from the shared list used by the homepage search. */
 
@@ -154,7 +156,7 @@ const PATH_PRESETS: Record<string, { listingType?: string; collection?: string; 
 };
 
 export default function Properties() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const preset = PATH_PRESETS[pathname] ?? {};
@@ -179,11 +181,22 @@ export default function Properties() {
   const areaKind = params.get("area_kind") === "land" ? "land" : "building";
   const areaBounds = readSearchRange(params.get("area_min"), params.get("area_max"));
   const priceBounds = readSearchRange(params.get("price_min"), params.get("price_max"));
+  const rental = readRentalSearch(params);
+  const rentalFilters = listingType === "rent" ? rentalListingFilters(rental) : null;
+  const rentalKey = rentalFilters ? JSON.stringify(rentalFilters) : "";
+  const rentCopy = rentalCopy[language === "id" ? "id" : "en"];
+  const rentDates = listingType === "rent" ? rentalDates(rental) : null;
   const viewMode: "grid" | "list" = (params.get("view") === "list" ? "list" : "grid");
 
   const [filterOpen, setFilterOpen] = useState(false);
   const [searchInput, setSearchInput] = useState(q);
   const [locationInput, setLocationInput] = useState(location);
+  const [rentalDraft, setRentalDraft] = useState<RentalSearch>(rental);
+  const rentalParamsKey = new URLSearchParams(RENTAL_QUERY_KEYS.flatMap(key => {
+    const value = params.get(key);
+    return value === null ? [] : [[key, value]];
+  })).toString();
+  useEffect(() => { setRentalDraft(readRentalSearch(new URLSearchParams(rentalParamsKey))); }, [rentalParamsKey]);
 
   useEffect(() => { setSearchInput(q); }, [q]);
   useEffect(() => { setLocationInput(location); }, [location]);
@@ -199,7 +212,7 @@ export default function Properties() {
   const sentinelTriggerCountRef = useRef(0);
   const duplicatesDetectedRef = useRef(0); // duplicate REQUESTS (same page in flight twice)
   const duplicateRowsRef = useRef(0);      // duplicate ROWS returned across pages
-  const filtersKey = `${q}|${location}|${tag}|${collection}|${intent}|${type}|${sort}|${listingType}|${priceRangeId}|${minBeds}|${minBaths}|${areaKind}|${areaBounds.min}|${areaBounds.max}|${priceBounds.min}|${priceBounds.max}|${pageSize}`;
+  const filtersKey = `${q}|${location}|${tag}|${collection}|${intent}|${type}|${sort}|${listingType}|${priceRangeId}|${minBeds}|${minBaths}|${areaKind}|${areaBounds.min}|${areaBounds.max}|${priceBounds.min}|${priceBounds.max}|${rentalKey}|${pageSize}`;
   const filtersKeyRef = useRef(filtersKey);
   // Reset counters when the query key changes (new search / filter set).
   useEffect(() => {
@@ -230,7 +243,7 @@ export default function Properties() {
     fetchNextPage,
     hasNextPage,
   } = useInfiniteQuery({
-    queryKey: ["reos-properties", { q, location, tag, collection, intent, type, sort, listingType, priceRangeId, minBeds, minBaths, areaKind, areaBounds, priceBounds, pageSize }],
+    queryKey: ["reos-properties", { q, location, tag, collection, intent, type, sort, listingType, priceRangeId, minBeds, minBaths, areaKind, areaBounds, priceBounds, rentalKey, pageSize }],
     initialPageParam: 0,
     queryFn: async ({ pageParam = 0 }): Promise<Listing[]> => {
       const pageIndex = pageParam as number;
@@ -278,6 +291,13 @@ export default function Properties() {
       }
       if (type !== "all") query = query.eq("property_type", type);
       if (listingType) query = query.eq("listing_type", listingType);
+      if (rentalFilters) {
+        if (rentalFilters.period) query = query.contains("rental_periods", [rentalFilters.period]);
+        if (rentalFilters.minimumDays !== undefined) query = query.or(`minimum_rental_days.is.null,minimum_rental_days.lte.${rentalFilters.minimumDays}`);
+        if (rentalFilters.furnishing.length) query = query.in("furnishing", rentalFilters.furnishing);
+        if (rentalFilters.parking) query = query.gte("garage_count", 1);
+        if (rentalFilters.onlineBooking) query = query.eq("online_booking_enabled", true);
+      }
       const appliedPrice = priceBounds.min !== undefined || priceBounds.max !== undefined ? priceBounds : priceRange;
       if (appliedPrice?.min != null) query = query.gte("price", appliedPrice.min);
       if (appliedPrice?.max != null) query = query.lte("price", appliedPrice.max);
@@ -396,10 +416,19 @@ export default function Properties() {
   if (areaBounds.max !== undefined) activeChips.push({ key: "area_max", label: `${t(`marketHome.search.${areaKind}Area`)} ≤ ${areaBounds.max} m²` });
   if (priceBounds.min !== undefined) activeChips.push({ key: "price_min", label: `≥ Rp ${priceBounds.min.toLocaleString("id-ID")}` });
   if (priceBounds.max !== undefined) activeChips.push({ key: "price_max", label: `≤ Rp ${priceBounds.max.toLocaleString("id-ID")}` });
+  if (listingType === "rent") {
+    if (rental.period && rentDates) activeChips.push({ key: "rental_period", label: `${rentCopy[rental.period]} · ${rentDates.months} ${rentCopy.months}` });
+    if (rentDates?.end) activeChips.push({ key: "rental_start", label: `${rental.start} → ${rentDates.end}` });
+    if (rental.furnishing) activeChips.push({ key: "furnishing", label: rentCopy[rental.furnishing] });
+    if (rental.parking) activeChips.push({ key: "parking", label: rentCopy.parking });
+    if (rental.onlineBooking) activeChips.push({ key: "online_booking", label: rentCopy.onlineBooking });
+  }
 
   const removeParam = (key: string) => {
     const next = new URLSearchParams(params);
     next.delete(key);
+    if (key === "rental_period") ["rental_duration", "rental_start", "rental_end"].forEach(name => next.delete(name));
+    if (key === "rental_start") next.delete("rental_end");
     setParams(next);
   };
 
@@ -407,7 +436,16 @@ export default function Properties() {
     const next = new URLSearchParams(params);
     if (value && value !== "all") next.set(key, value);
     else next.delete(key);
+    if (key === "listing_type" && value !== "rent") RENTAL_QUERY_KEYS.forEach(name => next.delete(name));
     setParams(next);
+  };
+
+  const updateRental = (value: RentalSearch) => {
+    setRentalDraft(value);
+    if (value.period && !rentalDates(value)) return;
+    const next = new URLSearchParams(params);
+    writeRentalSearch(next, value);
+    setParams(next, { replace: true });
   };
 
   const submitSearch = (e: React.FormEvent) => {
@@ -626,6 +664,8 @@ export default function Properties() {
           </div>
         </div>
 
+        {listingType === "rent" && <div className="mt-4"><RentalSearchFields value={rentalDraft} onChange={updateRental} /></div>}
+
         {filterOpen && (
           <div className="mt-3 reos-card p-4 sm:p-5 space-y-5">
             {/* Property Type */}
@@ -749,7 +789,7 @@ export default function Properties() {
             {/* Price Range */}
             <div>
               <div className="flex items-center justify-between mb-3">
-                <div className="text-[10px] uppercase tracking-[0.22em] text-[var(--text-2)]">Price Range</div>
+                <div className="text-[10px] uppercase tracking-[0.22em] text-[var(--text-2)]">{listingType === "rent" ? rentCopy.monthlyPrice : "Price Range"}</div>
                 {priceRangeId && (
                   <button
                     onClick={() => removeParam("price")}
