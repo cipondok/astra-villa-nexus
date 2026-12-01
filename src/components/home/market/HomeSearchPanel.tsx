@@ -83,7 +83,7 @@ export function HomeSearchPanel() {
           value={i === 0 ? min : max} onChange={e => (i === 0 ? setMin : setMax)(e.target.value)} />
       </div>)}
     </div>;
-  return <form onSubmit={submit} aria-label={tr("label")} className="mk-search rounded-xl border border-[var(--line-gold)] bg-[var(--surface)] p-3 shadow-[var(--shadow-soft)] sm:p-5 lg:p-6">
+  return <form onSubmit={submit} aria-label={tr("label")} className="mk-search rounded-2xl border border-[var(--line-gold)] border-t-4 border-t-primary bg-[var(--surface)] p-3 shadow-[var(--shadow-soft)] sm:p-5 lg:p-6">
     <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-[minmax(240px,auto)_minmax(0,1.5fr)_minmax(0,1fr)]">
       <div className="min-w-0">
         <span className="mk-label">{tr("tabsLabel")}</span>
