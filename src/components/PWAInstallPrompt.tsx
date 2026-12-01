@@ -5,7 +5,8 @@ import { Download, X, Wifi, WifiOff, RefreshCw } from 'lucide-react';
 import { usePWA } from '@/hooks/usePWA';
 import { toast } from '@/hooks/use-toast';
 import { useBrandingLogo } from '@/hooks/useBrandingLogo';
-import astraLogoFallback from '@/assets/astra-villa-logo.png';
+import astraEmblem from "@/assets/brand/astra-emblem.webp.asset.json";
+const astraLogoFallback = astraEmblem.url;
 
 const PWAInstallPrompt = () => {
   const { canInstall, isInstalled, isOnline, updateAvailable, installPWA, reloadForUpdate } = usePWA();

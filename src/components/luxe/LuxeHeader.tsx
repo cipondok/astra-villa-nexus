@@ -6,7 +6,8 @@ import {
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 import { useBrandingLogo } from "@/hooks/useBrandingLogo";
-import brandLogoFallback from "@/assets/astra-logo-optimized.png";
+import astraEmblem from "@/assets/brand/astra-emblem.webp.asset.json";
+const brandLogoFallback = astraEmblem.url;
 import { LUXE_NAV_LINKS, LUXE_NAV_LINKS_AUTH, type LuxeNavLink } from "./navLinks";
 import { LuxeThemeToggle } from "./LuxeThemeToggle";
 import { NotificationBell } from "@/components/notifications/NotificationBell";

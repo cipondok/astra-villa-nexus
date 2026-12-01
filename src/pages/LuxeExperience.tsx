@@ -9,7 +9,8 @@ import {
 } from "lucide-react";
 import { SEOHead } from "@/components/SEOHead";
 import heroImg from "@/assets/luxe-hero-bali.jpg";
-import brandLogoFallback from "@/assets/astra-logo-optimized.png";
+import astraEmblem from "@/assets/brand/astra-emblem.webp.asset.json";
+const brandLogoFallback = astraEmblem.url;
 import { useBrandingLogo } from "@/hooks/useBrandingLogo";
 import villa1 from "@/assets/luxe-villa-1.jpg";
 import villa2 from "@/assets/luxe-villa-2.jpg";

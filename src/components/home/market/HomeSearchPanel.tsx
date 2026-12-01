@@ -4,7 +4,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, ChevronDown, Building2, BedDouble, Ruler, Banknote, RotateCcw, Check } from "lucide-react";
+import { Search, ChevronDown, Building2, BedDouble, Ruler, Banknote, RotateCcw, Check, Home, CalendarDays, Layers } from "lucide-react";
 import { useTranslation } from "@/i18n/useTranslation";
 import { LocationCombobox } from "./LocationCombobox";
 import { BEDROOM_OPTIONS, PROPERTY_TYPES, PROPERTY_TYPE_GROUPS, buildPropertySearchUrl, priceRangesFor, type SearchTab } from "@/lib/propertySearch";
@@ -83,49 +83,50 @@ export function HomeSearchPanel() {
           value={i === 0 ? min : max} onChange={e => (i === 0 ? setMin : setMax)(e.target.value)} />
       </div>)}
     </div>;
-  return <form onSubmit={submit} aria-label={tr("label")} className="mk-search rounded-2xl border border-[var(--line-gold)] border-t-4 border-t-primary bg-[var(--surface)] p-3 shadow-[var(--shadow-soft)] sm:p-5 lg:p-6">
-    <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-[minmax(240px,auto)_minmax(0,1.5fr)_minmax(0,1fr)]">
-      <div className="min-w-0">
-        <span className="mk-label">{tr("tabsLabel")}</span>
-        <Tabs value={tab} onValueChange={value => { if (value === "buy" || value === "rent" || value === "new") changeTab(value); }}>
-          <TabsList aria-label={tr("tabsLabel")} className="h-12 w-full gap-1 rounded-lg border border-border bg-muted p-0.5 md:w-auto">
-            {(["buy", "rent", "new"] as const).map(value => <TabsTrigger key={value} value={value} className="min-h-11 flex-1 px-3 text-sm data-[state=active]:bg-background data-[state=active]:text-primary-strong data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-primary/60">{tr(value === "buy" ? "tabBuy" : value === "rent" ? "tabRent" : "tabNew")}</TabsTrigger>)}
-          </TabsList>
-        </Tabs>
+  const tabIcons = { buy: Home, rent: CalendarDays, new: Layers } as const;
+  return <form onSubmit={submit} aria-label={tr("label")} className="mk-search">
+    {/* Floating tab strip sits on the photo above the form card (brand reference). */}
+    <Tabs value={tab} onValueChange={value => { if (value === "buy" || value === "rent" || value === "new") changeTab(value); }}>
+      <TabsList aria-label={tr("tabsLabel")} className="flex sm:inline-flex h-auto w-full justify-start gap-1 rounded-b-none rounded-t-2xl border border-b-0 border-border bg-card p-1.5 sm:w-auto sm:p-2">
+        {(["buy", "rent", "new"] as const).map(value => { const Icon = tabIcons[value]; return <TabsTrigger key={value} value={value} className="min-h-11 flex-1 gap-2 rounded-xl px-3 text-sm font-semibold text-foreground sm:flex-none sm:px-6 sm:text-[15px] data-[state=active]:bg-primary/15 data-[state=active]:text-primary-strong data-[state=active]:shadow-none data-[state=active]:ring-0"><Icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />{tr(value === "buy" ? "tabBuy" : value === "rent" ? "tabRent" : "tabNew")}</TabsTrigger>; })}
+      </TabsList>
+    </Tabs>
+    <div className="rounded-2xl rounded-tl-none border border-border bg-card p-3 text-card-foreground shadow-[var(--shadow-popover)] sm:rounded-tr-2xl sm:p-4 lg:p-5">
+      <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(170px,auto)] lg:gap-4">
+        <LocationCombobox value={location} onChange={setLocation} label={tr("location")} placeholder={tr("locationPlaceholder")} suggestionsLabel={tr("suggestions")} clearLabel={tr("clearLocation")} />
+          <FilterControl {...common("type", () => setType(""))} label={tr("type")} value={type ? t(`marketHome.types.${type}`) : tr("anyType")} icon={<Building2 className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />}>
+            <Tabs value={group} onValueChange={setGroup}>
+              <TabsList className="mb-3 grid h-12 w-full grid-cols-3 p-0.5">
+                {PROPERTY_TYPE_GROUPS.map(item => <TabsTrigger key={item.id} value={item.id} className="min-h-11 px-2 text-xs">{tr(item.id === "land" ? "plots" : item.id)}</TabsTrigger>)}
+              </TabsList>
+              {PROPERTY_TYPE_GROUPS.map(item => <TabsContent key={item.id} value={item.id} className="grid grid-cols-2 gap-2">
+                {PROPERTY_TYPES.filter(option => (item.types as readonly string[]).includes(option.id)).map(option =>
+                  <Button type="button" key={option.id} variant="outline" aria-pressed={type === option.id} className="min-h-11 h-auto whitespace-normal px-2 py-2 text-sm" onClick={() => { setType(option.id); if (option.id === "land") setAreaKind("land"); }}>{t(`marketHome.types.${option.id}`, option.label)}</Button>)}
+              </TabsContent>)}
+            </Tabs>
+          </FilterControl>
+          <FilterControl {...common("price", resetPrice)} label={tr("price")} value={priceMin || priceMax ? `Rp ${rangeLabel(priceMin, priceMax, "")}` : selectedPrice ? t(`marketHome.prices.${selectedPrice.id}`, selectedPrice.label) : tr("anyPrice")} icon={<Banknote className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />}>
+            <label htmlFor="home-price-preset" className="mb-1.5 block text-xs text-muted-foreground">{tr("priceOptions")}</label>
+            <select id="home-price-preset" className="mb-4 h-11 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" value={price} onChange={e => { setPrice(e.target.value); setPriceMin(""); setPriceMax(""); }}>
+              <option value="">{tr("anyPrice")}</option>{priceOptions.map(option => <option key={option.id} value={option.id}>{t(`marketHome.prices.${option.id}`, option.label)}</option>)}
+            </select>
+            {numericRange("price", priceMin, priceMax, value => { setPriceMin(value); setPrice(""); }, value => { setPriceMax(value); setPrice(""); }, "Rp")}
+          </FilterControl>
+        <Button type="submit" className="mk-focus h-12 w-full gap-2 px-8 text-[15px] font-semibold reos-cta sm:col-span-2 lg:col-span-1"><Search className="h-5 w-5" aria-hidden="true" />{tr("submit")}</Button>
       </div>
-      <LocationCombobox value={location} onChange={setLocation} label={tr("location")} placeholder={tr("locationPlaceholder")} suggestionsLabel={tr("suggestions")} clearLabel={tr("clearLocation")} />
-      <FilterControl {...common("type", () => setType(""))} label={tr("type")} value={type ? t(`marketHome.types.${type}`) : tr("anyType")} icon={<Building2 className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />}>
-        <Tabs value={group} onValueChange={setGroup}>
-          <TabsList className="mb-3 grid h-12 w-full grid-cols-3 p-0.5">
-            {PROPERTY_TYPE_GROUPS.map(item => <TabsTrigger key={item.id} value={item.id} className="min-h-11 px-2 text-xs">{tr(item.id === "land" ? "plots" : item.id)}</TabsTrigger>)}
-          </TabsList>
-          {PROPERTY_TYPE_GROUPS.map(item => <TabsContent key={item.id} value={item.id} className="grid grid-cols-2 gap-2">
-            {PROPERTY_TYPES.filter(option => (item.types as readonly string[]).includes(option.id)).map(option =>
-              <Button type="button" key={option.id} variant="outline" aria-pressed={type === option.id} className="min-h-11 h-auto whitespace-normal px-2 py-2 text-sm" onClick={() => { setType(option.id); if (option.id === "land") setAreaKind("land"); }}>{t(`marketHome.types.${option.id}`, option.label)}</Button>)}
-          </TabsContent>)}
-        </Tabs>
-      </FilterControl>
+      <div className="mt-3 grid grid-cols-1 items-end gap-3 border-t border-border pt-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,280px)_minmax(0,280px)_1fr]">
+          <FilterControl {...common("area", () => { setAreaMin(""); setAreaMax(""); })} label={tr("area")} value={areaMin || areaMax ? `${tr(`${areaKind}Area`)} · ${rangeLabel(areaMin, areaMax, "m²")}` : tr("anyArea")} icon={<Ruler className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />}>
+            <div className="mb-4 grid grid-cols-2 gap-2">{(["building", "land"] as const).map(kind => <Button type="button" key={kind} variant="outline" aria-pressed={areaKind === kind} className="min-h-11 px-2 text-xs" onClick={() => setAreaKind(kind)}>{tr(`${kind}Area`)}</Button>)}</div>
+            {numericRange("area", areaMin, areaMax, setAreaMin, setAreaMax, "m²")}
+          </FilterControl>
+          <FilterControl {...common("rooms", () => { setBeds(""); setBaths(""); })} label={tr("rooms")} value={beds || baths ? `${beds || "0"}+ ${tr("beds")} · ${baths || "0"}+ ${tr("baths")}` : tr("anyRooms")} icon={<BedDouble className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />}>
+            {([{ label: tr("beds"), value: beds, set: setBeds }, { label: tr("baths"), value: baths, set: setBaths }]).map(room => <fieldset key={room.label} className="mb-4 last:mb-0">
+              <legend className="mb-2 text-xs font-medium">{room.label} · {tr("minimum")}</legend>
+              <div className="grid grid-cols-3 gap-2">{["", ...BEDROOM_OPTIONS.map(String)].map(value => <Button type="button" key={value} variant="outline" aria-pressed={room.value === value} className="min-h-11" onClick={() => room.set(value)}>{value ? `${value}+` : tr("anyBeds")}</Button>)}</div>
+            </fieldset>)}
+          </FilterControl>
+        <div className="flex justify-end"><Button type="button" variant="ghost" className="min-h-11 gap-2 text-xs text-muted-foreground" onClick={reset}><RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />{tr("clearAll")}</Button></div>
+      </div>
     </div>
-    <div className="mt-4 grid grid-cols-1 items-end gap-4 border-t border-[var(--line)] pt-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.2fr)_minmax(160px,auto)]">
-      <FilterControl {...common("area", () => { setAreaMin(""); setAreaMax(""); })} label={tr("area")} value={areaMin || areaMax ? `${tr(`${areaKind}Area`)} · ${rangeLabel(areaMin, areaMax, "m²")}` : tr("anyArea")} icon={<Ruler className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />}>
-        <div className="mb-4 grid grid-cols-2 gap-2">{(["building", "land"] as const).map(kind => <Button type="button" key={kind} variant="outline" aria-pressed={areaKind === kind} className="min-h-11 px-2 text-xs" onClick={() => setAreaKind(kind)}>{tr(`${kind}Area`)}</Button>)}</div>
-        {numericRange("area", areaMin, areaMax, setAreaMin, setAreaMax, "m²")}
-      </FilterControl>
-      <FilterControl {...common("rooms", () => { setBeds(""); setBaths(""); })} label={tr("rooms")} value={beds || baths ? `${beds || "0"}+ ${tr("beds")} · ${baths || "0"}+ ${tr("baths")}` : tr("anyRooms")} icon={<BedDouble className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />}>
-        {([{ label: tr("beds"), value: beds, set: setBeds }, { label: tr("baths"), value: baths, set: setBaths }]).map(room => <fieldset key={room.label} className="mb-4 last:mb-0">
-          <legend className="mb-2 text-xs font-medium">{room.label} · {tr("minimum")}</legend>
-          <div className="grid grid-cols-3 gap-2">{["", ...BEDROOM_OPTIONS.map(String)].map(value => <Button type="button" key={value} variant="outline" aria-pressed={room.value === value} className="min-h-11" onClick={() => room.set(value)}>{value ? `${value}+` : tr("anyBeds")}</Button>)}</div>
-        </fieldset>)}
-      </FilterControl>
-      <FilterControl {...common("price", resetPrice)} label={tr("price")} value={priceMin || priceMax ? `Rp ${rangeLabel(priceMin, priceMax, "")}` : selectedPrice ? t(`marketHome.prices.${selectedPrice.id}`, selectedPrice.label) : tr("anyPrice")} icon={<Banknote className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />}>
-        <label htmlFor="home-price-preset" className="mb-1.5 block text-xs text-muted-foreground">{tr("priceOptions")}</label>
-        <select id="home-price-preset" className="mb-4 h-11 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" value={price} onChange={e => { setPrice(e.target.value); setPriceMin(""); setPriceMax(""); }}>
-          <option value="">{tr("anyPrice")}</option>{priceOptions.map(option => <option key={option.id} value={option.id}>{t(`marketHome.prices.${option.id}`, option.label)}</option>)}
-        </select>
-        {numericRange("price", priceMin, priceMax, value => { setPriceMin(value); setPrice(""); }, value => { setPriceMax(value); setPrice(""); }, "Rp")}
-      </FilterControl>
-      <Button type="submit" className="mk-focus h-12 w-full gap-2 px-8 text-[15px] font-semibold reos-cta sm:col-span-2 lg:col-span-1"><Search className="h-5 w-5" aria-hidden="true" />{tr("submit")}</Button>
-    </div>
-    <div className="mt-2 flex justify-end"><Button type="button" variant="ghost" className="min-h-11 gap-2 text-xs text-muted-foreground" onClick={reset}><RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />{tr("clearAll")}</Button></div>
   </form>;
 }

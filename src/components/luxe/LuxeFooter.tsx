@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { useBrandingLogo } from "@/hooks/useBrandingLogo";
-import brandLogoFallback from "@/assets/astra-logo-optimized.png";
+import astraEmblem from "@/assets/brand/astra-emblem.webp.asset.json";
+const brandLogoFallback = astraEmblem.url;
 
 const FOOTER_COLUMNS: [string, [string, string][]][] = [
   ["Discover", [["Villas","/properties"],["Collections","/properties?collection=curated"],["Destinations","/area-guides"],["Editorial","/community"]]],

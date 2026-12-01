@@ -26,6 +26,22 @@ import { useNotifications } from "@/contexts/NotificationContext";
 import { useFavorites } from "@/hooks/useFavorites";
 import { useTranslation } from "@/i18n/useTranslation";
 import { formatDistanceToNow } from "date-fns";
+import astraEmblem from "@/assets/brand/astra-emblem.webp.asset.json";
+
+/** The ASTRA Villa gold "A" emblem supplied by the owner (Branding → logo), used when no override is saved. */
+export const ASTRA_EMBLEM_URL = astraEmblem.url;
+
+/** Typographic lockup next to the emblem: "ASTRA Villa" with a ruled "PROPERTY" line, as in the brand reference. */
+function BrandWordmark({ size = "md" }: { size?: "md" | "lg" }) {
+  return (
+    <span className="block leading-none">
+      <span className={`block whitespace-nowrap font-bold tracking-[-0.01em] ${size === "lg" ? "text-[22px]" : "text-[17px] min-[360px]:text-[18px] sm:text-[21px]"}`}>ASTRA Villa</span>
+      <span className="mt-1 flex items-center gap-1.5 text-[10px] font-medium tracking-[0.34em] opacity-80" aria-hidden="true">
+        <span className="h-px w-3 bg-current" />PROPERTY<span className="h-px w-3 bg-current" />
+      </span>
+    </span>
+  );
+}
 
 
 
@@ -104,12 +120,27 @@ export const reosTokens = `
   /* Photo overlays use a deep architectural navy in both themes so text on photos keeps its contrast. */
   .reos {
     --photo-navy: 18,28,46;   /* #121C2E deep navy (overlay only, never a page background) */
-    --photo-scrim: linear-gradient(180deg, rgba(var(--photo-navy),0.66) 0%, rgba(var(--photo-navy),0.44) 38%, rgba(var(--photo-navy),0.82) 100%);
-    --photo-scrim-side: linear-gradient(90deg, rgba(var(--photo-navy),0.82) 0%, rgba(var(--photo-navy),0.46) 55%, rgba(var(--photo-navy),0.12) 100%);
+    --photo-scrim: linear-gradient(180deg, rgba(var(--photo-navy),0.78) 0%, rgba(var(--photo-navy),0.30) 30%, rgba(var(--photo-navy),0.18) 55%, rgba(var(--photo-navy),0.80) 100%);
+    --photo-scrim-side: linear-gradient(90deg, rgba(var(--photo-navy),0.72) 0%, rgba(var(--photo-navy),0.38) 45%, rgba(var(--photo-navy),0) 75%);
     --tile-scrim: linear-gradient(180deg, rgba(var(--photo-navy),0) 40%, rgba(var(--photo-navy),0.84) 100%);
     --on-photo: #F5F3EE;
     --on-photo-2: rgba(245,243,238,0.84);
     --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  }
+  /* Homepage header sits on the navy hero (brand reference): deep-navy surfaces, warm-white text, gold accents. */
+  .reos .reos-shell-header.reos-header-onphoto {
+    --background: 219 44% 13%; --foreground: 40 23% 95%;
+    --card: 219 36% 18%; --card-foreground: 40 23% 95%;
+    --popover: 219 36% 18%; --popover-foreground: 40 23% 95%;
+    --muted: 219 32% 20%; --muted-foreground: 40 14% 80%;
+    --secondary: 219 32% 21%; --secondary-foreground: 40 23% 95%;
+    --accent: 219 32% 22%; --accent-foreground: 40 23% 95%;
+    --border: 219 26% 27%; --input: 219 26% 32%;
+    --surface-header: 219 44% 13%;
+    --header: hsl(219 44% 13%); --line: hsl(219 26% 24%);
+    --surface: hsl(219 36% 18%); --surface-2: hsl(219 36% 20%);
+    --text: hsl(40 23% 95%); --text-2: hsl(40 14% 80%); --text-3: hsl(40 10% 70%);
+    color-scheme: dark;
   }
   .reos .mk-display { font-family: var(--font-display); font-weight: 600; letter-spacing: 0; }
   .reos .mk-label { display:block; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.14em; color: var(--text-2); margin-bottom: 6px; }
@@ -197,7 +228,7 @@ export function ReosHeader() {
     return pathname === p && (!q || search.replace(/^\?/, "") === q);
   };
   const { theme, toggleTheme } = useTheme();
-  const { logoUrl: headerLogo } = useBrandingLogo("headerLogo", "/astra-logo.png");
+  const { logoUrl: headerLogo } = useBrandingLogo("headerLogo", ASTRA_EMBLEM_URL);
   const { data: userRoles = [] } = useUserRoles();
   const dashboardPath = resolveDashboardPath(userRoles);
   const canManage = canManageProperties(userRoles);
@@ -315,7 +346,7 @@ export function ReosHeader() {
   return (
     <>
       <header
-        className={`reos-shell-header sticky top-0 z-40 bg-[var(--header)] border-b border-[var(--line)] transition-shadow duration-300 ${scrolled ? "shadow-[var(--shadow-soft)]" : "shadow-[var(--shadow-lift)]"}`}
+        className={`reos-shell-header ${isHome ? "dark reos-header-onphoto" : ""} sticky top-0 z-40 bg-[var(--header)] text-[var(--text)] border-b border-[var(--line)] transition-shadow duration-300 ${scrolled ? "shadow-[var(--shadow-soft)]" : "shadow-[var(--shadow-lift)]"}`}
         style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
       >
         <div
@@ -331,11 +362,8 @@ export function ReosHeader() {
           </Button>
 
           <Link to="/" aria-label="ASTRA Villa home" className="flex items-center gap-2 min-[360px]:gap-2.5 shrink-0 min-h-11 min-w-11">
-            <img src={headerLogo} alt="ASTRA Villa" width={40} height={40} className="h-9 w-9 sm:h-11 sm:w-11 shrink-0 object-contain" />
-            <div className="leading-none">
-              <div className="font-semibold tracking-[0.06em] min-[360px]:tracking-[0.16em] sm:tracking-[0.18em] text-[13px] min-[360px]:text-[15px] whitespace-nowrap">ASTRA<span className="reos-gold ml-1">VILLA</span></div>
-              <div className="text-[10px] tracking-[0.3em] text-[var(--text-2)] mt-1.5">PROPERTY</div>
-            </div>
+            <img src={headerLogo} alt="" aria-hidden="true" width={56} height={40} decoding="async" className="h-9 sm:h-11 w-auto max-w-[64px] shrink-0 object-contain" />
+            <BrandWordmark />
           </Link>
 
           <form role="search" aria-label={t("marketHome.search.label", "Cari properti")}
@@ -743,7 +771,7 @@ export function ReosHeader() {
 
 export function ReosFooter() {
   const { t } = useTranslation();
-  const { logoUrl } = useBrandingLogo("footerLogo", "/astra-logo.png");
+  const { logoUrl } = useBrandingLogo("footerLogo", ASTRA_EMBLEM_URL);
   type FooterLink = { label: string; to: string };
   const columns: { title: string; links: FooterLink[] }[] = [
     {
@@ -802,8 +830,8 @@ export function ReosFooter() {
         <div className="grid gap-8 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] pb-8 md:pb-10 border-b border-border">
           <div className="max-w-lg">
             <Link to="/" aria-label="ASTRA Villa home" className="mk-focus inline-flex min-h-11 items-center gap-3 rounded">
-              <img src={logoUrl} alt="" width={48} height={48} loading="lazy" className="size-12 object-contain" />
-              <span className="text-lg font-semibold text-foreground">ASTRA <span className="text-foreground">VILLA</span></span>
+              <img src={logoUrl} alt="" width={64} height={48} loading="lazy" decoding="async" className="h-12 w-auto max-w-[72px] object-contain" />
+              <span className="text-foreground"><BrandWordmark size="lg" /></span>
             </Link>
             <p className="mt-4 max-w-md text-sm leading-6 text-muted-foreground">{t("marketHome.footer.tagline", "Marketplace properti Indonesia untuk mencari, membandingkan, dan memasang iklan rumah, villa, apartemen, tanah, dan properti komersial.")}</p>
           </div>
