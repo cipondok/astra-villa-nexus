@@ -27,7 +27,7 @@
 
 - ThemeProvider defaults to system preference and resolves OS changes in React state; prepaint head logic uses the same fallback; why: controls and native inputs must agree with the visible theme without a first-load flash.
 - Shared navigation uses a brand/search/action row and a desktop marketplace row with an ecosystem menu; phone menus and footer groups use existing Radix primitives; why: preserve all destinations without crowded controls or custom focus handling.
-- Shared REOS header compacts its row heights after scrolling with separate entry/exit thresholds, retaining navigation and phone touch targets; why: save screen space without flickering or hiding controls.
+- Shared REOS header becomes one compact row after scrolling with separate entry/exit thresholds; desktop navigation moves into the existing drawer and phone touch targets remain intact; why: save screen space without flickering or losing destinations.
 - Selected privileged workers use the shared server-verified access gate before processing input; property-action guards verify live inventory and active representation; why: service-role operations must not trust caller identities or property references.
 - Spreadsheet exports encode every cell through safeCsv; why: quoting alone does not prevent spreadsheet formula execution.
 - Approval, verification and financial fields use private database triggers, and AI-writing entitlements are read server-side; why: direct table writes must not bypass application checks.

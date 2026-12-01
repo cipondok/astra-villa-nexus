@@ -2819,9 +2819,9 @@ header.reos-shell-header > div:first-child {
 header.reos-shell-header .reos-market-row > div { transition: height 200ms ease; }
 header.reos-shell-header[data-compact="true"] {
   --reos-brand-row-h: 52px;
-  --reos-header-h: 96px;
+  --reos-header-h: 52px;
 }
-header.reos-shell-header[data-compact="true"] .reos-market-row > div { height: 44px; }
+header.reos-shell-header[data-compact="true"] .reos-market-row { display: none; }
 @media (max-width: 767px) {
   header.reos-shell-header[data-compact="true"] {
     --reos-brand-row-h: 48px;

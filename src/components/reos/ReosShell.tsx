@@ -359,7 +359,7 @@ export function ReosHeader() {
             type="button" onClick={() => setMobileMenuOpen(true)}
             aria-label={t("shell.openMenu")} aria-haspopup="dialog"
             aria-expanded={mobileMenuOpen} aria-controls="reos-mobile-drawer"
-            className="md:hidden order-last shrink-0 rounded-lg border border-border hover:bg-muted">
+            className={`${scrolled ? "inline-flex" : "md:hidden"} order-last shrink-0 rounded-lg border border-border hover:bg-muted`}>
             <Menu className="h-5 w-5" aria-hidden="true" />
           </Button>
 
