@@ -1,0 +1,14 @@
+ALTER FUNCTION public.check_rental_availability(uuid[],date,date) SET SCHEMA private;
+GRANT USAGE ON SCHEMA private TO anon,authenticated;
+CREATE FUNCTION public.check_rental_availability(_property_ids uuid[],_start date,_end date) RETURNS TABLE(property_id uuid,available boolean) LANGUAGE sql STABLE SECURITY INVOKER SET search_path='' AS $$ SELECT * FROM private.check_rental_availability(_property_ids,_start,_end); $$;
+REVOKE ALL ON FUNCTION public.check_rental_availability(uuid[],date,date) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.check_rental_availability(uuid[],date,date) TO anon,authenticated,service_role;
+DROP POLICY IF EXISTS "Users can create bookings" ON public.rental_bookings;
+DROP POLICY IF EXISTS customers_manage_own_bookings ON public.rental_bookings;
+DROP POLICY IF EXISTS customers_view_own_bookings_full ON public.rental_bookings;
+DROP POLICY IF EXISTS admins_view_all_bookings ON public.rental_bookings;
+DROP POLICY IF EXISTS rental_owners_read ON public.rental_bookings;
+DROP POLICY IF EXISTS rental_owners_update ON public.rental_bookings;
+CREATE POLICY rental_participants_read ON public.rental_bookings FOR SELECT TO authenticated USING(customer_id=auth.uid() OR private.can_manage_rental(property_id) OR private.is_listing_admin());
+CREATE POLICY rental_renter_request ON public.rental_bookings FOR INSERT TO authenticated WITH CHECK(customer_id=auth.uid());
+CREATE POLICY rental_participants_update ON public.rental_bookings FOR UPDATE TO authenticated USING(customer_id=auth.uid() OR private.can_manage_rental(property_id) OR private.is_listing_admin()) WITH CHECK(customer_id=auth.uid() OR private.can_manage_rental(property_id) OR private.is_listing_admin());

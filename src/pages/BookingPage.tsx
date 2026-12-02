@@ -12,6 +12,8 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import Navigation from "@/components/Navigation";
 import BookingSystem from "@/components/booking/BookingSystem";
+import RentalInquiryForm from "@/components/rental/RentalInquiryForm";
+import { isPubliclyVisible } from "@/lib/listingReview";
 import { 
   MapPin, 
   Calendar as CalendarIcon,
@@ -47,6 +49,11 @@ interface Property {
   minimum_rental_days?: number;
   online_booking_enabled?: boolean;
   booking_type?: string;
+  listing_type?: string;
+  owner_id?: string | null;
+  approval_status?: string | null;
+  status?: string | null;
+  is_demo?: boolean | null;
 }
 
 const BookingPage = () => {
@@ -394,12 +401,9 @@ const BookingPage = () => {
 
           {/* Booking Form */}
           <div className="lg:col-span-1">
-            <BookingSystem 
-              property={property} 
-              onBookingComplete={(bookingId) => {
-                navigate(`/booking-success?booking_id=${bookingId}`);
-              }}
-            />
+            {property.listing_type === 'rent' && isPubliclyVisible(property, false) && property.owner_id ? (
+              <RentalInquiryForm propertyId={property.id} propertyTitle={property.title} monthlyPrice={property.price} ownerId={property.owner_id} />
+            ) : <p className="text-sm text-muted-foreground">Properti ini belum menerima permintaan sewa.</p>}
           </div>
         </div>
       </div>

@@ -50,6 +50,9 @@ interface RentalBooking {
   terms_accepted: boolean;
   created_at: string;
   updated_at: string;
+  rental_period?: string | null;
+  rental_duration?: number | null;
+  confirmed_at?: string | null;
   property?: {
     title: string;
     location: string;
@@ -70,16 +73,17 @@ const RentalBookingManager = () => {
   const [statusFilter, setStatusFilter] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
 
-  const { data: bookings, isLoading } = useQuery({
+  const { data: bookings, isLoading, error: bookingsError, refetch } = useQuery({
     queryKey: ['rental-bookings', user?.id],
     queryFn: async () => {
       if (!user) return [];
       
       // Fetch bookings where user is either the agent or property owner
-      const { data: properties } = await supabase
+      const { data: properties, error: propertyError } = await supabase
         .from('properties')
         .select('id')
-        .or(`agent_id.eq.${user.id},owner_id.eq.${user.id}`);
+        .eq('owner_id', user.id);
+      if (propertyError) throw propertyError;
         
       if (!properties?.length) return [];
       
@@ -89,14 +93,16 @@ const RentalBookingManager = () => {
         .from('rental_bookings')
         .select(`
           *,
-          property:properties(title, location, property_type),
-          customer:profiles!rental_bookings_customer_id_fkey(full_name, email, phone)
+          property:properties(title, location, property_type)
         `)
         .in('property_id', propertyIds)
         .order('created_at', { ascending: false });
       
       if (error) throw error;
-      return data || [];
+      return (data || []).map(booking => {
+        const contact = booking.contact_details as Record<string, unknown> | null;
+        return { ...booking, customer: { full_name: String(contact?.full_name || contact?.fullName || 'Penyewa'), email: String(contact?.email || ''), phone: String(contact?.phone || '') } };
+      });
     },
     enabled: !!user,
   });
@@ -115,6 +121,10 @@ const RentalBookingManager = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['rental-bookings'] });
+      queryClient.invalidateQueries({ queryKey: ['rental-availability'] });
+      queryClient.invalidateQueries({ queryKey: ['reos-properties'] });
+      queryClient.invalidateQueries({ queryKey: ['owner-calendar'] });
+      queryClient.invalidateQueries({ queryKey: ['my-rental-inquiries'] });
       toast({
         title: "Booking updated successfully",
         description: "The booking status has been updated.",
@@ -123,7 +133,7 @@ const RentalBookingManager = () => {
     onError: (error) => {
       toast({
         title: "Failed to update booking",
-        description: "An error occurred while updating the booking.",
+        description: error instanceof Error ? error.message : String((error as { message?: string }).message || 'Requested dates may already be booked.'),
         variant: "destructive",
       });
     }
@@ -215,6 +225,10 @@ const RentalBookingManager = () => {
     );
   }
 
+  if (bookingsError) return <div role="alert" className="space-y-3 text-sm text-destructive">
+    <p>Permintaan sewa gagal dimuat.</p><Button variant="outline" onClick={() => refetch()}>Coba lagi</Button>
+  </div>;
+
   return (
     <div className="space-y-6">
       {/* Header and Filters */}
@@ -224,7 +238,7 @@ const RentalBookingManager = () => {
             <Calendar className="h-5 w-5" />
             Rental Booking Management
           </CardTitle>
-          <div className="flex gap-4 mt-4">
+          <div className="flex flex-col sm:flex-row gap-4 mt-4">
             <div className="flex-1">
               <Input
                 placeholder="Search by property or customer name..."
@@ -266,7 +280,7 @@ const RentalBookingManager = () => {
             <div className="space-y-4">
               {filteredBookings.map((booking) => (
                 <div key={booking.id} className="border rounded-lg p-4 hover:bg-muted/50 transition-colors">
-                  <div className="flex items-start justify-between mb-4">
+                  <div className="flex flex-wrap gap-3 items-start justify-between mb-4">
                     <div>
                       <h3 className="font-semibold text-lg">{booking.property?.title}</h3>
                       <p className="text-sm text-muted-foreground">{booking.property?.location}</p>
@@ -300,7 +314,7 @@ const RentalBookingManager = () => {
                     </div>
                     <div>
                       <span className="text-muted-foreground">Duration:</span>
-                      <p className="font-medium">{booking.total_days} days</p>
+                      <p className="font-medium">{booking.rental_duration ? `${booking.rental_duration} ${booking.rental_period === 'yearly' ? 'tahun' : 'bulan'} · ` : ''}{booking.total_days} days</p>
                     </div>
                     <div>
                       <span className="text-muted-foreground">Total Amount:</span>
@@ -318,14 +332,14 @@ const RentalBookingManager = () => {
                     </div>
                   )}
 
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                  <div className="flex flex-wrap gap-3 items-center justify-between">
+                    <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
                       <span>Booking Type: {booking.booking_type}</span>
                       <span>Contact: {booking.contact_method}</span>
                       <span>Created: {format(new Date(booking.created_at), 'dd MMM yyyy')}</span>
                     </div>
                     
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2 [&_button]:min-h-11">
                       {/* Contact Actions */}
                       {booking.customer?.phone && (
                         <Button 
@@ -367,6 +381,7 @@ const RentalBookingManager = () => {
                           <Button 
                             size="sm" 
                             onClick={() => handleStatusChange(booking.id, 'confirmed')}
+                            disabled={updateBookingMutation.isPending}
                             className="bg-chart-1 hover:bg-chart-1/90"
                           >
                             <CheckCircle className="h-3 w-3 mr-1" />
@@ -376,6 +391,7 @@ const RentalBookingManager = () => {
                             size="sm" 
                             variant="destructive"
                             onClick={() => handleStatusChange(booking.id, 'cancelled')}
+                            disabled={updateBookingMutation.isPending}
                           >
                             <XCircle className="h-3 w-3 mr-1" />
                             Cancel
@@ -383,16 +399,7 @@ const RentalBookingManager = () => {
                         </>
                       )}
 
-                      {booking.booking_status === 'confirmed' && booking.payment_status === 'pending' && (
-                        <Button 
-                          size="sm" 
-                          onClick={() => handlePaymentStatusChange(booking.id, 'paid')}
-                          className="bg-primary hover:bg-primary/90"
-                        >
-                          <DollarSign className="h-3 w-3 mr-1" />
-                          Mark Paid
-                        </Button>
-                      )}
+                      {booking.booking_status === 'confirmed' && <Button size="sm" variant="destructive" disabled={updateBookingMutation.isPending} onClick={() => handleStatusChange(booking.id, 'cancelled')}><XCircle className="h-3 w-3 mr-1" />Cancel</Button>}
 
                       <Button 
                         size="sm" 

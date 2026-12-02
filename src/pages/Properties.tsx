@@ -23,6 +23,7 @@ import { propertyPath } from "@/lib/propertySeo";
 import { useTranslation } from "@/i18n/useTranslation";
 import { RentalSearchFields } from "@/components/home/market/RentalSearchFields";
 import { readRentalSearch, writeRentalSearch, rentalDates, rentalCopy, rentalListingFilters, RENTAL_QUERY_KEYS, type RentalSearch } from "@/lib/rentalSearch";
+import { fetchRentalAvailability, rentalDetailSearch, availabilityCopy } from "@/lib/rentalAvailability";
 
 /* Location suggestions for the <datalist> come from the shared list used by the homepage search. */
 
@@ -100,6 +101,8 @@ type Listing = {
   is_featured: boolean | null;
   is_demo?: boolean | null;
   status: string | null;
+  rentalSearch?: string;
+  rentalAvailability?: 'available' | 'unavailable' | 'unknown';
 };
 
 function formatPrice(n: number | null | undefined): string {
@@ -183,7 +186,7 @@ export default function Properties() {
   const priceBounds = readSearchRange(params.get("price_min"), params.get("price_max"));
   const rental = readRentalSearch(params);
   const rentalFilters = listingType === "rent" ? rentalListingFilters(rental) : null;
-  const rentalKey = rentalFilters ? JSON.stringify(rentalFilters) : "";
+  const rentalKey = rentalFilters ? JSON.stringify({ ...rentalFilters, start: rental.start, end: rentalDates(rental)?.end }) : "";
   const rentCopy = rentalCopy[language === "id" ? "id" : "en"];
   const rentDates = listingType === "rent" ? rentalDates(rental) : null;
   const viewMode: "grid" | "list" = (params.get("view") === "list" ? "list" : "grid");
@@ -346,6 +349,18 @@ export default function Properties() {
       }
 
       const rows = (data ?? []) as Listing[];
+      if (listingType === 'rent') {
+        const search = rentalDetailSearch(rental);
+        rows.forEach(row => { row.rentalSearch = search; });
+        if (rental.start && rentDates?.end && rows.length) {
+          try {
+            const availability = await fetchRentalAvailability(rows.map(row => row.id), rental.start, rentDates.end);
+            rows.forEach(row => { row.rentalAvailability = availability.has(row.id) ? availability.get(row.id) ? 'available' : 'unavailable' : 'unavailable'; });
+          } catch {
+            rows.forEach(row => { row.rentalAvailability = 'unknown'; });
+          }
+        }
+      }
       // Count duplicates against previously-seen ids for this filter set.
       let duplicates = 0;
       for (const r of rows) {
@@ -1032,6 +1047,15 @@ function VirtualizedGrid({
 /* Subcomponents                                            */
 /* -------------------------------------------------------- */
 
+function RentalAvailabilityLabel({ listing }: { listing: Listing }) {
+  const { language } = useTranslation();
+  if (!listing.rentalAvailability) return null;
+  const copy = availabilityCopy[language === 'id' ? 'id' : 'en'];
+  return <p className={cn('text-xs leading-relaxed', listing.rentalAvailability === 'unavailable' ? 'text-destructive' : 'text-muted-foreground')}>
+    {copy[listing.rentalAvailability]}
+  </p>;
+}
+
 function VillaCard({ listing, index }: { listing: Listing; index: number }) {
   const img =
     listing.cover_image ||
@@ -1053,7 +1077,7 @@ function VillaCard({ listing, index }: { listing: Listing; index: number }) {
       viewport={{ once: true, margin: "-40px" }}
       transition={{ duration: 0.55, delay: Math.min(index * 0.05, 0.3), ease: [0.22, 1, 0.36, 1] }}
     >
-      <Link to={propertyPath(listing)} className="block group">
+      <Link to={`${propertyPath(listing)}${listing.rentalSearch || ''}`} className="block group">
         <div className="reos-card overflow-hidden flex flex-col h-full transition-all duration-300 hover:border-[var(--line-strong)] hover:shadow-[0_24px_60px_-28px_rgba(198,166,107,0.25)]">
           <div className="relative aspect-[4/5] overflow-hidden bg-[var(--surface-2)]">
             {/* Skeleton shimmer — visible until image decodes. Sits behind the img so no flash. */}
@@ -1119,6 +1143,7 @@ function VillaCard({ listing, index }: { listing: Listing; index: number }) {
           </div>
 
           <div className="p-4 md:p-5 flex flex-col gap-3 flex-1">
+            <RentalAvailabilityLabel listing={listing} />
             <h3 className="text-[18px] leading-tight tracking-tight text-[var(--text)] font-semibold line-clamp-1 group-hover:reos-gold transition-colors">
               {listing.title ?? "Untitled Villa"}
             </h3>
@@ -1285,7 +1310,7 @@ function VillaCardList({ listing, index }: { listing: Listing; index: number }) 
       viewport={{ once: true, margin: "-40px" }}
       transition={{ duration: 0.45, delay: Math.min(index * 0.03, 0.2), ease: [0.22, 1, 0.36, 1] }}
     >
-      <Link to={propertyPath(listing)} className="block group">
+      <Link to={`${propertyPath(listing)}${listing.rentalSearch || ''}`} className="block group">
         <article className="reos-card overflow-hidden flex flex-col sm:flex-row transition-all duration-300 hover:border-[var(--line-strong)] hover:shadow-[0_24px_60px_-28px_rgba(198,166,107,0.25)]">
           <div className="relative w-full sm:w-[220px] md:w-[240px] shrink-0 aspect-square overflow-hidden bg-[var(--surface-2)] sm:m-3 sm:rounded-xl">
             <div
@@ -1335,6 +1360,7 @@ function VillaCardList({ listing, index }: { listing: Listing; index: number }) 
           </div>
 
           <div className="flex-1 min-w-0 p-5 md:p-6 flex flex-col gap-3">
+            <RentalAvailabilityLabel listing={listing} />
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0">
                 <p className="text-[10px] uppercase tracking-[0.22em] text-[var(--text-3)] mb-1">From</p>

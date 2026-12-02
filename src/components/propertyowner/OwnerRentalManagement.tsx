@@ -11,6 +11,7 @@ import RentalReviewsRankings from "@/components/rental/RentalReviewsRankings";
 import RentalSpecialRequests from "@/components/rental/RentalSpecialRequests";
 import { useOwnerRentalData } from "@/hooks/useOwnerRentalData";
 import { getCurrencyFormatterShort } from "@/stores/currencyStore";
+import RentalBookingManager from "@/components/rental/RentalBookingManager";
 
 const OwnerRentalManagement = () => {
   const {
@@ -115,6 +116,7 @@ const OwnerRentalManagement = () => {
         </TabsContent>
 
         <TabsContent value="requests">
+          <RentalBookingManager />
           <RentalSpecialRequests requests={specialRequests} />
         </TabsContent>
 

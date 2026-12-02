@@ -111,3 +111,9 @@
 - [x] Add monthly/yearly duration, start/end date calculation and rental filters
 - [x] Carry rental preferences into listing results using existing listing attributes
 - [x] Test date rules and verify desktop/mobile searches without publishing
+
+# Roadmap — Rental availability and owner confirmation
+- [ ] Connect search dates to private booking-backed availability and preserve dates through booking requests
+- [ ] Enable owner confirmation with server-side date calculation, access checks and overlap prevention
+- [ ] Test date/availability rules and preview flows without publishing
+- [ ] Verify a real renter-to-owner booking — blocked: no genuine approved rental inventory or supported signed-in test session

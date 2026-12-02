@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
+import { useLocation, Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription,
@@ -16,9 +17,14 @@ import { cn } from '@/lib/utils';
 import {
   CalendarIcon, Home, User, Phone, Mail, MessageSquare, Clock, Users, Loader2, Eye, Key,
 } from 'lucide-react';
-import { format, addMonths, differenceInDays } from 'date-fns';
+import { format } from 'date-fns';
 import { id as idLocale } from 'date-fns/locale';
 import { toast } from 'sonner';
+import { Checkbox } from '@/components/ui/checkbox';
+import { RentalSearchFields } from '@/components/home/market/RentalSearchFields';
+import { readRentalSearch, rentalDates, type RentalSearch } from '@/lib/rentalSearch';
+import { fetchRentalAvailability, rentalRequestDates, availabilityCopy } from '@/lib/rentalAvailability';
+import { useTranslation } from '@/i18n/useTranslation';
 
 interface RentalInquiryFormProps {
   propertyId: string;
@@ -35,9 +41,17 @@ const RentalInquiryForm: React.FC<RentalInquiryFormProps> = ({
 }) => {
   const { user } = useAuth();
   const queryClient = useQueryClient();
+  const location = useLocation();
+  const { language } = useTranslation();
+  const copy = availabilityCopy[language === 'id' ? 'id' : 'en'];
   const [open, setOpen] = useState(false);
   const [moveInDate, setMoveInDate] = useState<Date>();
-  const [duration, setDuration] = useState('12');
+  const [rental, setRental] = useState<RentalSearch>(() => {
+    const initial = readRentalSearch(new URLSearchParams(location.search));
+    return { ...initial, period: initial.period || 'monthly' as const };
+  });
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [submitted, setSubmitted] = useState<{ id: string; check_in_date: string; check_out_date: string; booking_status: string } | null>(null);
   const [occupants, setOccupants] = useState('1');
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
@@ -45,16 +59,23 @@ const RentalInquiryForm: React.FC<RentalInquiryFormProps> = ({
   const [message, setMessage] = useState('');
   const [bookingType, setBookingType] = useState<'viewing' | 'booking'>(inquiryType);
 
-  const checkOutDate = moveInDate ? addMonths(moveInDate, parseInt(duration)) : undefined;
-  const totalDays = moveInDate && checkOutDate ? differenceInDays(checkOutDate, moveInDate) : 0;
-  const totalAmount = monthlyPrice ? monthlyPrice * parseInt(duration) : 0;
+  const dates = rentalDates(rental);
+  const requestDates = rentalRequestDates(rental);
+  const totalAmount = monthlyPrice && dates ? monthlyPrice * dates.months : 0;
+  const isViewing = bookingType === 'viewing';
+  const { data: availability, isFetching: checkingAvailability, error: availabilityError, refetch } = useQuery({
+    queryKey: ['rental-availability', propertyId, rental.start, dates?.end],
+    queryFn: () => fetchRentalAvailability([propertyId], rental.start, dates?.end || ''),
+    enabled: open && !isViewing && !!requestDates && !submitted,
+    staleTime: 0, retry: 1,
+  });
+  const available = availability?.get(propertyId) === true;
 
   const submitInquiry = useMutation({
     mutationFn: async () => {
       if (!user?.id) throw new Error('Login diperlukan');
-      if (!moveInDate) throw new Error('Tanggal move-in wajib diisi');
-
       if (bookingType === 'viewing') {
+        if (!moveInDate) throw new Error('Tanggal viewing wajib diisi');
         // Use property_bookings for viewing requests
         const { error } = await supabase.from('property_bookings').insert({
           property_id: propertyId,
@@ -70,42 +91,44 @@ const RentalInquiryForm: React.FC<RentalInquiryFormProps> = ({
           status: 'pending',
         });
         if (error) throw error;
+        return null;
       } else {
+        if (!requestDates || !termsAccepted) throw new Error('Pilih periode, tanggal mulai, dan setujui syarat sewa');
+        const freshAvailability = await fetchRentalAvailability([propertyId], requestDates.check_in_date, requestDates.check_out_date);
+        if (freshAvailability.get(propertyId) !== true) throw new Error(copy.unavailable);
         // Use rental_bookings for booking requests
-        const { error } = await supabase.from('rental_bookings').insert({
+        const { data, error } = await supabase.from('rental_bookings').insert({
           property_id: propertyId,
           customer_id: user.id,
-          agent_id: agentId || null,
           booking_type: 'inquiry',
-          check_in_date: format(moveInDate, 'yyyy-MM-dd'),
-          check_out_date: checkOutDate ? format(checkOutDate, 'yyyy-MM-dd') : format(addMonths(moveInDate, 12), 'yyyy-MM-dd'),
-          total_days: totalDays || 365,
+          ...requestDates,
           base_price: monthlyPrice || 0,
           total_amount: totalAmount || 0,
-          deposit_amount: Math.floor((totalAmount || 0) * 0.3),
           contact_method: 'platform',
           contact_details: { full_name: fullName, phone, email, occupants: parseInt(occupants) },
           special_requests: message || null,
           booking_status: 'pending',
           payment_status: 'unpaid',
-          terms_accepted: true,
-        });
+          terms_accepted: termsAccepted,
+        }).select('id,check_in_date,check_out_date,booking_status').single();
         if (error) throw error;
+        return data;
       }
     },
-    onSuccess: () => {
+    onSuccess: (saved) => {
       queryClient.invalidateQueries({ queryKey: ['my-rental-inquiries'] });
       queryClient.invalidateQueries({ queryKey: ['rental-bookings'] });
+      queryClient.invalidateQueries({ queryKey: ['owner-calendar'] });
       toast.success(bookingType === 'viewing' ? 'Permintaan viewing berhasil dikirim!' : 'Permintaan booking berhasil dikirim!');
-      setOpen(false);
-      resetForm();
+      if (saved) setSubmitted(saved);
+      else { setOpen(false); resetForm(); }
     },
     onError: (err: Error) => toast.error(err.message),
   });
 
   const resetForm = () => {
     setMoveInDate(undefined);
-    setDuration('12');
+    setTermsAccepted(false);
     setOccupants('1');
     setFullName('');
     setPhone('');
@@ -116,12 +139,11 @@ const RentalInquiryForm: React.FC<RentalInquiryFormProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) { toast.error('Silakan login terlebih dahulu'); return; }
-    if (!moveInDate) { toast.error('Pilih tanggal move-in'); return; }
+    if (isViewing && !moveInDate) { toast.error('Pilih tanggal viewing'); return; }
+    if (!isViewing && (!requestDates || !available || checkingAvailability || !termsAccepted)) return;
     if (!fullName.trim()) { toast.error('Nama lengkap wajib diisi'); return; }
     submitInquiry.mutate();
   };
-
-  const isViewing = bookingType === 'viewing';
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -142,10 +164,14 @@ const RentalInquiryForm: React.FC<RentalInquiryFormProps> = ({
           <DialogDescription className="text-xs line-clamp-1">{propertyTitle}</DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        {submitted ? <div className="space-y-4" role="status">
+          <p className="font-medium text-primary">{copy.pending}</p>
+          <p className="text-sm">{submitted.check_in_date} → {submitted.check_out_date}</p>
+          <Button variant="outline" className="min-h-11 w-full" onClick={() => setOpen(false)}>Tutup</Button>
+        </div> : <form onSubmit={handleSubmit} className="space-y-4">
           {/* Type Toggle */}
           <div className="flex gap-1.5 p-1 bg-muted rounded-xl">
-            <button
+            <Button variant="ghost"
               type="button"
               onClick={() => setBookingType('viewing')}
               className={cn(
@@ -154,8 +180,8 @@ const RentalInquiryForm: React.FC<RentalInquiryFormProps> = ({
               )}
             >
               <Eye className="h-3.5 w-3.5" /> Request Viewing
-            </button>
-            <button
+            </Button>
+            <Button variant="ghost"
               type="button"
               onClick={() => setBookingType('booking')}
               className={cn(
@@ -164,11 +190,11 @@ const RentalInquiryForm: React.FC<RentalInquiryFormProps> = ({
               )}
             >
               <Key className="h-3.5 w-3.5" /> Book Rental
-            </button>
+            </Button>
           </div>
 
           {/* Move-in / Viewing Date */}
-          <div className="space-y-1.5">
+          {isViewing && <div className="space-y-1.5">
             <Label className="text-xs font-semibold">
               {isViewing ? 'Tanggal Viewing *' : 'Tanggal Move-in *'}
             </Label>
@@ -184,33 +210,22 @@ const RentalInquiryForm: React.FC<RentalInquiryFormProps> = ({
                   mode="single"
                   selected={moveInDate}
                   onSelect={setMoveInDate}
-                  disabled={(date) => date < new Date()}
+                  disabled={(date) => format(date, 'yyyy-MM-dd') < format(new Date(), 'yyyy-MM-dd')}
                   initialFocus
                   className={cn("p-3 pointer-events-auto")}
                 />
               </PopoverContent>
             </Popover>
-          </div>
+          </div>}
 
           {/* Duration (only for booking) */}
           {!isViewing && (
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <Label className="text-xs font-semibold">
-                  <Clock className="h-3 w-3 inline mr-1" /> Durasi Sewa
-                </Label>
-                <Select value={duration} onValueChange={setDuration}>
-                  <SelectTrigger className="h-10 rounded-xl"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="1">1 Bulan</SelectItem>
-                    <SelectItem value="3">3 Bulan</SelectItem>
-                    <SelectItem value="6">6 Bulan</SelectItem>
-                    <SelectItem value="12">12 Bulan</SelectItem>
-                    <SelectItem value="24">24 Bulan</SelectItem>
-                    <SelectItem value="36">36 Bulan</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+            <div className="space-y-3">
+              <RentalSearchFields value={rental} onChange={setRental} booking />
+              {requestDates && <div role="status" className="text-xs text-muted-foreground space-y-2">
+                <p>{checkingAvailability ? copy.checking : availabilityError ? copy.error : available ? copy.available : copy.unavailable}</p>
+                {availabilityError && <Button type="button" variant="outline" className="min-h-11" onClick={() => refetch()}>{copy.retry}</Button>}
+              </div>}
               <div className="space-y-1.5">
                 <Label className="text-xs font-semibold">
                   <Users className="h-3 w-3 inline mr-1" /> Jumlah Penghuni
@@ -236,7 +251,7 @@ const RentalInquiryForm: React.FC<RentalInquiryFormProps> = ({
               </div>
               <div className="flex justify-between text-xs">
                 <span className="text-muted-foreground">Durasi</span>
-                <span className="font-medium">{duration} bulan</span>
+                <span className="font-medium">{dates?.months} bulan</span>
               </div>
               <div className="flex justify-between text-sm font-bold border-t border-primary/10 pt-1 mt-1">
                 <span>Estimasi Total</span>
@@ -284,12 +299,16 @@ const RentalInquiryForm: React.FC<RentalInquiryFormProps> = ({
             />
           </div>
 
+          {!isViewing && <label className="flex items-start gap-3 text-xs leading-relaxed">
+            <Checkbox checked={termsAccepted} onCheckedChange={value => setTermsAccepted(value === true)} aria-label="Setujui syarat sewa" />
+            <span>Saya menyetujui <Link to="/terms" className="text-primary underline">syarat sewa</Link>. Pemesanan menunggu konfirmasi pemilik; harga merupakan estimasi, belum termasuk biaya yang disepakati kemudian.</span>
+          </label>}
           {/* Submit */}
           <div className="flex gap-2 pt-2">
             <Button type="button" variant="outline" onClick={() => setOpen(false)} className="flex-1 h-10 rounded-xl">
               Batal
             </Button>
-            <Button type="submit" disabled={submitInquiry.isPending} className="flex-1 h-10 rounded-xl">
+            <Button type="submit" disabled={submitInquiry.isPending || (!isViewing && (!available || checkingAvailability || !requestDates || !termsAccepted))} className="flex-1 min-h-11 rounded-xl">
               {submitInquiry.isPending ? (
                 <Loader2 className="h-4 w-4 animate-spin mr-1.5" />
               ) : isViewing ? (
@@ -300,7 +319,7 @@ const RentalInquiryForm: React.FC<RentalInquiryFormProps> = ({
               {isViewing ? 'Kirim Request' : 'Ajukan Sewa'}
             </Button>
           </div>
-        </form>
+        </form>}
       </DialogContent>
     </Dialog>
   );

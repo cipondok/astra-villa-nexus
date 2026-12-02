@@ -53262,6 +53262,7 @@ export type Database = {
           cancelled_at: string | null
           check_in_date: string
           check_out_date: string
+          confirmed_at: string | null
           contact_details: Json | null
           contact_method: string | null
           created_at: string | null
@@ -53271,6 +53272,8 @@ export type Database = {
           id: string
           payment_status: string | null
           property_id: string | null
+          rental_duration: number | null
+          rental_period: string | null
           special_requests: string | null
           terms_accepted: boolean | null
           total_amount: number
@@ -53289,6 +53292,7 @@ export type Database = {
           cancelled_at?: string | null
           check_in_date: string
           check_out_date: string
+          confirmed_at?: string | null
           contact_details?: Json | null
           contact_method?: string | null
           created_at?: string | null
@@ -53298,6 +53302,8 @@ export type Database = {
           id?: string
           payment_status?: string | null
           property_id?: string | null
+          rental_duration?: number | null
+          rental_period?: string | null
           special_requests?: string | null
           terms_accepted?: boolean | null
           total_amount: number
@@ -53315,6 +53321,7 @@ export type Database = {
           cancelled_at?: string | null
           check_in_date?: string
           check_out_date?: string
+          confirmed_at?: string | null
           contact_details?: Json | null
           contact_method?: string | null
           created_at?: string | null
@@ -53324,6 +53331,8 @@ export type Database = {
           id?: string
           payment_status?: string | null
           property_id?: string | null
+          rental_duration?: number | null
+          rental_period?: string | null
           special_requests?: string | null
           terms_accepted?: boolean | null
           total_amount?: number
@@ -68913,6 +68922,13 @@ export type Database = {
       }
       check_ip_rate_limit: { Args: { p_ip_address: unknown }; Returns: boolean }
       check_is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      check_rental_availability: {
+        Args: { _end: string; _property_ids: string[]; _start: string }
+        Returns: {
+          available: boolean
+          property_id: string
+        }[]
+      }
       check_revenue_alerts: {
         Args: Record<PropertyKey, never>
         Returns: undefined

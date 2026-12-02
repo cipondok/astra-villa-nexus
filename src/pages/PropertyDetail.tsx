@@ -39,6 +39,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useTranslation } from "@/i18n/useTranslation";
 import { useSocialMediaSettings } from "@/hooks/useSocialMediaSettings";
 import { buildInquiryRow, validateInquiryContact } from "@/lib/propertyInquiry";
+import RentalInquiryForm from "@/components/rental/RentalInquiryForm";
 
 
 const GLBModelViewer = lazy(() => import("@/components/property/GLBModelViewer"));
@@ -750,7 +751,7 @@ const PropertyDetail = () => {
                 ref={scrolled ? ctaRef("reserve", "mini_bar") : undefined}
                 onClick={() => {
                   trackStickyClick("reserve", "booking_initiated");
-                  navigate(`/booking/${property.id}`);
+                  navigate(`/booking/${property.id}${routerLocation.search}`);
                 }}
                 className="px-6 md:px-10 py-3 bg-[color:var(--luxe-ink,#2B3036)] text-[var(--luxe-gold)] rounded-xl font-bold text-[11px] uppercase tracking-widest shadow-xl shadow-[color:var(--luxe-ink,#2B3036)]/20 hover:scale-[1.02] active:scale-[0.98] transition-all whitespace-nowrap"
                 tabIndex={scrolled ? 0 : -1}
@@ -1016,6 +1017,9 @@ const PropertyDetail = () => {
               </button>
 
               <div id="inquire-panel" className={cn("lg:block", inquireOpen ? "block" : "hidden")}>
+              {property.listing_type === 'rent' && enquiryOpen && <div className="mb-5">
+                <RentalInquiryForm propertyId={property.id} propertyTitle={property.title} monthlyPrice={property.price ?? undefined} ownerId={property.owner_id ?? undefined} />
+              </div>}
               {!enquiryOpen && (
                 <p role="note" className="mb-5 rounded-xl border border-luxe bg-luxe-glass px-4 py-3 text-[12px] text-luxe-mut">
                   {enquiryClosedReason}
@@ -1198,7 +1202,7 @@ const PropertyDetail = () => {
                     ref={ctaRef("reserve", "sidebar")}
                     onClick={() => {
                       trackClick({ cta: "reserve", placement: "sidebar", outcome: "booking_initiated" });
-                      navigate(`/booking/${property.id}`);
+                      navigate(`/booking/${property.id}${routerLocation.search}`);
                     }}
                     className="w-full bg-[var(--luxe-gold)]/10 border border-[var(--luxe-gold)]/50 py-3 rounded-xl text-[10px] uppercase tracking-[0.22em] font-bold text-[var(--luxe-gold)] hover:bg-[var(--luxe-gold)]/20 transition-all"
                   >
