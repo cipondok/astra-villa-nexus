@@ -54,6 +54,9 @@ BEGIN
     PERFORM set_config('request.jwt.claims',json_build_object('role','authenticated','sub',owner_user)::text,true);
     UPDATE public.rental_bookings SET booking_status='cancelled' WHERE id=first_booking;
     IF NOT EXISTS(SELECT 1 FROM public.check_rental_availability(ARRAY[listing],'2032-02-01','2032-03-01') WHERE available=true) THEN RAISE EXCEPTION 'Cancellation did not release inventory'; END IF;
+    UPDATE public.rental_bookings SET booking_status='confirmed' WHERE id=competing_booking;
+    IF NOT EXISTS(SELECT 1 FROM public.rental_bookings WHERE id=competing_booking AND booking_status='confirmed' AND confirmed_at IS NOT NULL) THEN RAISE EXCEPTION 'Re-confirmation on freed dates failed'; END IF;
+    IF NOT EXISTS(SELECT 1 FROM public.check_rental_availability(ARRAY[listing],'2032-02-01','2032-03-01') WHERE available=false) THEN RAISE EXCEPTION 'Re-confirmed stay missing from availability'; END IF;
     RAISE EXCEPTION 'rental_regression_rollback';
   EXCEPTION WHEN raise_exception THEN
     IF SQLERRM<>'rental_regression_rollback' THEN RAISE; END IF;
